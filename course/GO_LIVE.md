@@ -2,6 +2,71 @@
 
 This is the plan to turn the course into a public website and installable app that can earn money. It says what already exists, what was built for launch, what only you can do (accounts, money, legal), and the order to do it in.
 
+## 0. December 2026: review results, free hosting and ads
+
+### What the full review checked and fixed
+
+| Check | Result |
+|---|---|
+| Every recorded command (all lessons) | 54 non-zero exits reviewed; most are deliberate (lessons that teach errors). Real faults fixed where the tools exist here; see "still needs you" for three Kubernetes lessons |
+| Lab engine replay (`node tools/labtest.js`) | 354 match, 60 known small differences, unchanged |
+| Lab challenges (`node tools/challengetest.js`) | 18 of 18 pass |
+| Payment server (`node server/test.mjs`) | 16 of 16 pass |
+| Lesson structure (418 files): front matter, quizzes, fences, blocks | Clean |
+| Links and layout, desktop and phone, all 444 lessons | No broken links, no sideways scroll |
+| **Start-up speed** | **Fixed.** It took about 7 s on a fast computer and about 63 s on a typical phone processor, because all lessons were built on load. Lessons now ship as data and are built when their track opens: 0.75 s and 3.5 s |
+| Direct links to a lesson (`#aws-3`) | **Fixed.** The page never scrolled to the lesson (an older bug) |
+| Public site | **Fixed.** Lesson pages built from full content; new page per track (`/learn/<track>/`); sitemap now 473 URLs |
+| cloudsenior-8 recorded output | **Fixed.** "Permission denied" from stale `/tmp` files; re-recorded with real Terraform |
+| Quiz data | Escaped so an answer containing `</script>` cannot break the page |
+| Private details in the public build | Your first name and phrases such as "your Enterprise Vault notes" are replaced in the public site |
+| Repository | 38 Python package files (14 MB) committed by mistake were removed |
+
+### What still needs you
+
+1. **The repository is public, including `transcripts/`** (other people's words, kept only as study material). Recommended: make the repository private (GitHub: Settings, General, Danger zone, Change visibility). Cloudflare Pages works with private repositories on the free plan. Removing the folder from Git history is possible too, but rewrites history, so decide first.
+2. **Three Kubernetes lessons** (kubernetes-2, kubernetes-4, cloudsenior-13) show failures from a broken lab cluster at recording time (for example `wget: bad address 'web'` in the Services lesson). Re-recording needs a Kubernetes cluster in the build machine; installing one was blocked by the session's safety settings. Allow it (or run `tools/lab-up.sh` on a machine with the lab) and they can be re-recorded in minutes.
+3. **"Enterprise Vault" as the example product** appears in 39 lessons. Personal phrasings are already replaced; decide whether to keep the product name (it is a real trademark) or switch to a neutral "archive service".
+4. **Fill in `site.config.json`**: your name or business name, support email, postal address, and the domain once you have it. The legal pages are templates; have them reviewed before taking money.
+5. Two test files at the repository root, `one.txt` and `two.txt`, are not part of the course; delete them if they are not yours to keep.
+
+### Free hosting: Cloudflare Pages (cost ₹0)
+
+Why Cloudflare Pages: free plan with unlimited bandwidth, 20,000 files per site (this site has about 480) and 25 MiB per file (the app is 13.7 MB), and it builds from a private repository. GitHub Pages is also free, but only for public repositories on the free plan. Check the live limits page before launch; limits change.
+
+1. Merge this branch into `main` (or choose this branch as the production branch below).
+2. Create a free Cloudflare account, open **Workers & Pages**, **Create**, **Pages**, **Connect to Git**, and pick the repository.
+3. Build settings: **Build command** `python3 course/build_site.py`, **Build output directory** `course/site`, environment variable `PYTHON_VERSION` = `3.11`. The build uses only Python's standard library and the recorded outputs in the repository; it was tested from a clean copy as a normal user.
+4. Deploy. The site appears at `https://<project-name>.pages.dev`. Every push to the production branch rebuilds it.
+5. Put that address in `"domain"` in `site.config.json` and push, so canonical links and `sitemap.xml` are correct.
+6. Add the site to **Google Search Console** (free), submit `sitemap.xml`, and check indexing over the following weeks.
+
+If you keep the repository public, the existing GitHub Pages workflow (`.github/workflows/deploy-site.yml`) also works: Settings, Pages, Source: GitHub Actions, then merge to `main`.
+
+### Can it earn money from ads?
+
+Yes, eventually, but not entirely for free and not quickly.
+
+- **A domain is effectively required.** AdSense works with sites you own at the root domain and an `ads.txt` file there. Shared addresses such as `*.pages.dev` or `*.github.io` are not your root domain, and developers report rejections for them. Plan on a domain: often under ₹200 for the first year and about ₹700 to ₹1,200 a year after, depending on the name and registrar. Hosting stays free.
+- **Approval needs**: original content (this course has plenty), a privacy policy and contact page (generated), enough real pages (473), and you must be 18 or older. Visitors from the EU, the UK and Switzerland must see a certified consent message; Google's own consent tool in AdSense is free.
+- **What it pays**: published estimates for Indian technology and education pages vary widely, from about ₹40 to over ₹800 per 1,000 page views. Plan with about ₹100 per 1,000 page views and measure your own rate. Visitors from the US and Europe pay several times more than Indian ones.
+
+| Monthly page views | At ₹100 per 1,000 |
+|---|---|
+| 10,000 | about ₹1,000 |
+| 100,000 | about ₹10,000 |
+| 1,000,000 | about ₹1,00,000 |
+
+New sites usually take three to six months to get meaningful search traffic.
+
+**Recommended path**
+
+1. **Now (₹0):** launch in `free` mode on Cloudflare Pages, submit the sitemap, and share lessons where learners are (LinkedIn posts, short videos of the lab, college groups, Reddit and Discord communities for DevOps and AI).
+2. **At about 20,000 to 30,000 page views a month:** buy a domain, switch `"mode"` to `"ads"` (or `"hybrid"`, where ₹49 removes ads), set `adsense_client` and `adsense_slot`, and apply to AdSense. The site already places ads at the end of each lesson in the app, on every static lesson page and on track pages, and writes `ads.txt`.
+3. **In parallel:** the ₹49 one-time unlock (section 4) usually earns more per visitor than ads; it needs Razorpay KYC and the payment worker on Cloudflare Workers (also free at this scale).
+
+Sources checked in December 2026: Cloudflare Pages limits (developers.cloudflare.com/pages/platform/limits), AdSense ads.txt guidance (support.google.com/adsense/answer/9785052), and published Indian RPM estimates (upgrowth.in, ranktracker.com). Re-check them before launch.
+
 ## 1. Short answers to your questions
 
 | Question | Answer |
@@ -14,7 +79,7 @@ This is the plan to turn the course into a public website and installable app th
 
 ## 2. What exists today
 
-- **358 lessons in 26 tracks**: Linux, networking, Git, Python, Docker, Jenkins, Ansible, Terraform, Kubernetes, monitoring, Windows, cloud, senior cloud, incident scenarios, DevOps question bank, databases and distributed systems, senior DevOps questions, data engineering, AI agents and several AI deep-dive tracks.
+- **444 lessons in 33 tracks** (434 in 32 on the public site, which leaves out the lecture notes): Linux, networking, Git, Python, Docker, Jenkins, Ansible, Terraform, Kubernetes, monitoring, cloud, AWS hands-on, Windows, security and DevSecOps, data engineering, SQL practice, system design, databases and distributed systems, AI agents, AI deep dives, AI and agent security, coding-interview practice, question banks and scenarios.
 - **In-browser practice lab** with about 110 commands, practice files, challenges with automatic checking, and Python.
 - **Quizzes, flashcards with spaced repetition, notes, study maps and round-up lessons.**
 - Commands shown with "Real output" were actually run and recorded.
