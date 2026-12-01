@@ -63,8 +63,22 @@ for t in tracks:
 out = ["<title>Agent School</title>", fonts,
        "<style>\n/* Layout concept: a classroom. Whiteboard in light mode, blackboard in dark mode. */\n" + rd("style.css") + "</style>",
        rd("shell.html")]
-out += [c[2] for c in chapter_html]
+# Lessons are shipped as data and turned into page elements only when their track is opened: building all of them up front
+# took over a minute on a phone. Each section keeps a light stub (title, track, quiz id) so progress, navigation and links work.
+BODIES, PREQ = {}, {}
+def lazify(html_text):
+    m = re.match(r'(<section class="chapter" id="([a-z]+-\d+)"[^>]*>)(<header class="chapter-head">.*?</header>)(.*)</section>\s*$', html_text, re.S)
+    if not m: return html_text                                # the hand-written legacy chapters stay as they are
+    open_tag, lid, head, body = m.groups()
+    q = re.search(r'<script type="application/json" class="quizdata" data-for="[^"]+">(.*?)</script>', body, re.S)
+    if q:
+        PREQ[lid] = json.loads(q.group(1)); body = body[:q.start()] + body[q.end():]
+    BODIES[lid] = body
+    stub_quiz = f'<div class="quiz" data-quiz="{lid}" data-stub="1" hidden></div>' if '<div class="quiz"' in body else ""
+    return open_tag + head + '<div class="lazybody"></div>' + stub_quiz + "</section>"
+out += [lazify(c[2]) for c in chapter_html]
 out.append(rd("tail.html"))
+out.append('<script type="application/json" id="lessonbodies">' + json.dumps(BODIES, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\u0021--") + "</script>")
 subprocess.run([sys.executable, os.path.join(here, "gen_traces.py")], check=True, stdout=subprocess.DEVNULL)
 import glossary
 out.append("<script>window.CMDREF=" + json.dumps(list(glossary.GLOSSARY.values()), ensure_ascii=False).replace("</", "<\\/") + ";</script>")
@@ -72,6 +86,7 @@ out.append("<script>window.STUDYMAPS=" + json.dumps(studymaps, ensure_ascii=Fals
 out.append("<script>window.TRACES=" + rd("traces.json") + ";window.TRACKS=" + json.dumps(tracks) + ";</script>")
 if SITE_JSON: out.append("<script>window.SITE=" + SITE_JSON.replace("</", "<\\/") + ";</script>")
 out.append("<script>\n" + rd("common.js") + "\n</script>")
+out.append("<script>Object.assign(window.Q, " + json.dumps(PREQ, ensure_ascii=False).replace("</", "<\\/") + ");</script>")
 for j in sorted(glob.glob(os.path.join(src, "js", "ch[0-9][0-9].js"))) + sorted(glob.glob(os.path.join(src, "js", "w_*.js"))):
     out.append("<script>\n(function(){\n\"use strict\";\nvar $=H.$,$$=H.$$,esc=H.esc;\n" + open(j, encoding="utf-8").read() + "\n})();\n</script>")
 out.append("<script>H.init();</script>")

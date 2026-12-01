@@ -99,6 +99,19 @@ function start(){
   shell(); banner();
   var tok = null; try{ tok = localStorage.getItem(LKEY); }catch(e){}
   verify(tok).then(function(p){ if(p) unlock(); else if(S.mode === "paid") lock(); ads(); });
+  /* lessons are built when their track opens: lock (paid mode) and add ad slots to them as they appear */
+  if(H.onHydrate) H.onHydrate(function(secs){
+    if(S.mode === "paid" && !paid){
+      secs.forEach(function(c){
+        if(!c.classList.contains("locked")) return;
+        c.classList.remove("locked");
+        $$(".lk-hide", c).forEach(function(k){ k.classList.remove("lk-hide"); });
+        $$(".paywall", c).forEach(function(w){ w.parentNode.removeChild(w); });
+      });
+      lock();
+    }
+    ads();
+  });
   addEventListener("hashchange", function(){ setTimeout(function(){ $$("#chips a").forEach(mark); ads(); }, 0); });
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else setTimeout(start, 0);

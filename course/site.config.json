@@ -6,8 +6,12 @@
   "mode": "free",
   "price_inr": 49,
   "free_lessons_per_track": 3,
-  "free_tracks": ["reference"],
-  "exclude_tracks": ["lectures"],
+  "free_tracks": [
+    "reference"
+  ],
+  "exclude_tracks": [
+    "lectures"
+  ],
   "api_base": "",
   "license_public_jwk": null,
   "adsense_client": "",
@@ -19,7 +23,53 @@
     "country": "India"
   },
   "replace": [
-    ["Connect it to a real task in your own Enterprise Vault work.", "Connect it to a real task in your own work or project."],
-    ["The AI and Python tracks are built from public talks and your own study notes.", "The AI and Python tracks are built from public talks and study notes."]
+    [
+      "Connect it to a real task in your own Enterprise Vault work.",
+      "Connect it to a real task in your own work or project."
+    ],
+    [
+      "The AI and Python tracks are built from public talks and your own study notes.",
+      "The AI and Python tracks are built from public talks and study notes."
+    ],
+    [
+      "Every lesson uses your own Enterprise Vault world as the example, so the code always has a meaning you recognise",
+      "Every lesson uses one realistic support scenario, an email-archiving product, as the example, so the code always has a meaning you recognise"
+    ],
+    [
+      "Even if your Enterprise Vault servers run Windows",
+      "Even if your servers run Windows"
+    ],
+    [
+      "your EV configuration",
+      "your product configuration"
+    ],
+    [
+      "the chapters also draw on your Enterprise Vault notes",
+      "the chapters also draw on other study notes"
+    ],
+    [
+      "Capstone: design your Enterprise Vault agent",
+      "Capstone: design a support agent for an archiving product"
+    ],
+    [
+      "Mapping this to your Enterprise Vault agent",
+      "Mapping this to the capstone agent"
+    ],
+    [
+      "Rohan Student",
+      "Asha Student"
+    ],
+    [
+      "rohan@laptop",
+      "asha@laptop"
+    ],
+    [
+      "./greet.sh Rohan",
+      "./greet.sh Asha"
+    ],
+    [
+      "Hello, Rohan",
+      "Hello, Asha"
+    ]
   ]
 }

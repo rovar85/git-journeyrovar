@@ -105,6 +105,32 @@ window.H = (function(){
     var tracks = window.TRACKS || [], byId = {};
     tracks.forEach(function(t){byId[t.id]=t});
     var chapters = $$(".chapter");
+    /* ---- lessons arrive as data; a track's lessons become page elements when it is first opened ---- */
+    var BODIES = null, hydrateHooks = [];
+    function bodies(){
+      if(BODIES === null){ var el = document.getElementById("lessonbodies"); try{ BODIES = el ? JSON.parse(el.textContent) : {}; }catch(e){ BODIES = {}; } if(el) el.parentNode.removeChild(el); }
+      return BODIES;
+    }
+    function hydrate(list){
+      var done = [];
+      list.forEach(function(c){
+        var slot = c.querySelector(":scope > .lazybody"); if(!slot) return;
+        var b = bodies()[c.id]; if(b === undefined) return;
+        var tpl = document.createElement("template"); tpl.innerHTML = b;
+        slot.parentNode.replaceChild(tpl.content, slot);
+        var stub = c.querySelector(':scope > .quiz[data-stub]'); if(stub) stub.parentNode.removeChild(stub);
+        delete BODIES[c.id]; done.push(c);
+      });
+      if(!done.length) return done;
+      done.forEach(decorate);
+      if(H.labDecorate) H.labDecorate();
+      if(H.studyDecorate) H.studyDecorate(done);
+      hydrateHooks.forEach(function(f){ try{ f(done); }catch(e){} });
+      return done;
+    }
+    H.hydrate = hydrate;
+    H.hydrateAll = function(){ return hydrate(chapters); };
+    H.onHydrate = function(f){ hydrateHooks.push(f); };
     function inTrack(t){return chapters.filter(function(c){return c.dataset.track===t})}
     function quizId(c){var q=$(".quiz",c);return q?q.dataset.quiz:null}
     function isDone(c){var id=quizId(c);return id?H.store("agentschool-"+id)!==null&&H.store("agentschool-"+id)!==undefined:false}
@@ -155,6 +181,7 @@ window.H = (function(){
         hub.hidden=true; head.hidden=true; chips.innerHTML="";
         return;
       }
+      if(view!=="hub") hydrate(inTrack(view));
       chapters.forEach(function(c){c.hidden=(c.dataset.track!==view)});
       hub.hidden=(view!=="hub");
       head.hidden=(view==="hub");
@@ -176,7 +203,7 @@ window.H = (function(){
       else if(h&&h!=="hub"&&h!=="top"){var el=document.getElementById(h);if(el&&el.classList.contains("chapter")){view=el.dataset.track;focus=el}}
       var changed=(view!==current)||(document.body.dataset.view===undefined);
       if(changed)showView(view);
-      if(focus){setTimeout(function(){focus.scrollIntoView({block:"start"});scrollBy(0,-56)},0)}
+      if(focus){var go=function(){var y=focus.getBoundingClientRect().top+scrollY-56;scrollTo({top:y,behavior:"instant"})};setTimeout(go,0);if(changed)setTimeout(go,400)}
       else if(changed||!h){scrollTo(0,0)}
       onScroll();
     }
@@ -197,26 +224,28 @@ window.H = (function(){
     addEventListener("scroll",onScroll,{passive:true});
     addEventListener("hashchange",route);
 
-    if(H.studyDecorate)H.studyDecorate(chapters);
+    if(H.studyDecorate)H.studyDecorate(chapters.filter(function(c){return !c.querySelector(":scope > .lazybody")}));
     if(H.labDecorate)H.labDecorate();
 
+    $$("script.quizdata").forEach(function(sc){try{Q[sc.dataset.for]=JSON.parse(sc.textContent)}catch(e){}});
+    function decorate(root){
     /* ---- code players, widgets, terminals, copy buttons ---- */
-    $$('.tracer[data-trace]').forEach(function(el){var T=window.TRACES&&window.TRACES[el.dataset.trace]; if(T)H.tracer(el,T)});
-    $$("[data-widget]").forEach(function(el){var f=window.W&&window.W[el.dataset.widget]; if(f){try{f(el)}catch(e){el.innerHTML='<p style="color:var(--bad)">This demo failed to load.</p>'}} else {el.innerHTML='<p style="color:var(--muted)">(demo not available)</p>'}});
-    $$(".codewrap").forEach(function(w){
+    $$('.tracer[data-trace]',root).forEach(function(el){var T=window.TRACES&&window.TRACES[el.dataset.trace]; if(T)H.tracer(el,T)});
+    $$("[data-widget]",root).forEach(function(el){var f=window.W&&window.W[el.dataset.widget]; if(f){try{f(el)}catch(e){el.innerHTML='<p style="color:var(--bad)">This demo failed to load.</p>'}} else {el.innerHTML='<p style="color:var(--muted)">(demo not available)</p>'}});
+    $$(".codewrap",root).forEach(function(w){
       if(w.querySelector(".copy"))return;
       var b=document.createElement("button");b.type="button";b.className="copy";b.textContent="Copy";
       b.addEventListener("click",function(){H.copy(b,w.querySelector("code").textContent)});w.appendChild(b);
     });
-    $$(".term").forEach(function(t){
+    $$(".term",root).forEach(function(t){
       if(!t.querySelector(".term-bar")) return;
       var b=document.createElement("button");b.type="button";b.className="copy";b.textContent="Copy commands";
       b.addEventListener("click",function(){H.copy(b,t.dataset.copy||"")});t.querySelector(".term-bar").appendChild(b);
     });
 
     /* ---- quizzes (data from chapter scripts or inline JSON) ---- */
-    $$("script.quizdata").forEach(function(sc){try{Q[sc.dataset.for]=JSON.parse(sc.textContent)}catch(e){}});
-    $$(".quiz").forEach(function(box){
+    $$(".quiz",root).forEach(function(box){
+      if(box.dataset.stub||box.dataset.built)return;box.dataset.built=1;
       var id=box.dataset.quiz, qs=Q[id]; if(!qs) {box.hidden=true;return}
       var got=0,done=0,score=$(".score",box);
       qs.forEach(function(q,qi){
@@ -238,6 +267,8 @@ window.H = (function(){
       });
     });
 
+    }
+    decorate(document);
     route();
   };
   return H;

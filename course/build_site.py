@@ -32,18 +32,29 @@ tmp = os.path.join(out, "_app.html")
 env = dict(os.environ, COURSE_EXCLUDE=",".join(cfg.get("exclude_tracks", [])), COURSE_OUT=tmp, COURSE_SITE=json.dumps(site))
 subprocess.run([sys.executable, os.path.join(here, "build.py")], check=True, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 frag = open(tmp, encoding="utf-8").read(); os.remove(tmp)
+# lesson bodies travel as JSON (built into the page only when a track is opened); unpack them so the same edits apply to them
+bm = re.search(r'<script type="application/json" id="lessonbodies">(.*?)</script>', frag, re.S)
+BODIES = json.loads(bm.group(1)) if bm else {}
+if bm: frag = frag[:bm.start()] + "@@LESSONBODIES@@" + frag[bm.end():]
 for a, b in cfg.get("replace", []):
-    if a not in frag: warn.append("replace text not found: " + a[:50])
+    if a not in frag and not any(a in v for v in BODIES.values()): warn.append("replace text not found: " + a[:50])
     frag = frag.replace(a, b)
+    BODIES = {k: v.replace(a, b) for k, v in BODIES.items()}
 ids = set(re.findall(r'<section class="chapter" id="([^"]+)"', frag)) | set(re.findall(r'"id": "([a-z]+)"', frag))
 def drop_dead_links(m):                                   # links into tracks that were left out of this build become plain text
     return m.group(0) if m.group(1) in ids or m.group(1) in ("hub", "study", "top") or m.group(1).startswith("study/") else m.group(2)
-frag, dead = re.subn(r'<a href="#([^"]+)"[^>]*>(.*?)</a>', drop_dead_links, frag, flags=re.S), None
-frag = frag[0]
+LINK = re.compile(r'<a href="#([^"]+)"[^>]*>(.*?)</a>', re.S)
+frag = LINK.sub(drop_dead_links, frag)
+BODIES = {k: LINK.sub(drop_dead_links, v) for k, v in BODIES.items()}
+frag_app = frag.replace("@@LESSONBODIES@@", '<script type="application/json" id="lessonbodies">' + json.dumps(BODIES, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\u0021--") + "</script>")
+def unpack(m):                                            # full sections for the static pages and checks below
+    b = BODIES.get(m.group(2))
+    return m.group(1) + b + "</section>" if b is not None else m.group(0)
+frag = re.sub(r'(<section class="chapter" id="([^"]+)"[^>]*><header class="chapter-head">.*?</header>)<div class="lazybody"></div>(?:<div class="quiz" data-quiz="[^"]+" data-stub="1" hidden></div>)?</section>', unpack, frag.replace("@@LESSONBODIES@@", ""), flags=re.S)
 head_end = frag.index("</style>") + len("</style>")
 css = re.search(r"<style>(.*?)</style>", frag, re.S).group(1)
 fonts = re.search(r'(<link rel="preconnect".*?rel="stylesheet">)', frag, re.S).group(1)
-body = frag[head_end:]
+body = frag_app[frag_app.index("</style>") + len("</style>"):]
 body = body.replace("<title>Agent School</title>", "")
 build_id = hashlib.sha256(frag.encode()).hexdigest()[:12]
 def head(title, desc, path, depth=0, extra=""):
@@ -73,7 +84,7 @@ tracks = json.loads(re.search(r"window\.TRACKS=(\[.*?\]);</script>", frag, re.S)
 tname = {t["id"]: t["name"] for t in tracks}
 slug = lambda s: re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", html.unescape(s).lower())).strip("-")[:70]
 lessons = []
-for m in re.finditer(r'<section class="chapter" id="([^"]+)" data-track="([^"]+)" data-n="(\d+)"(.*?)>(.*?)</section>', body, re.S):
+for m in re.finditer(r'<section class="chapter" id="([^"]+)" data-track="([^"]+)" data-n="(\d+)"(.*?)>(.*?)</section>', frag[head_end:], re.S):
     cid, track, n, attrs, inner = m.groups()
     road = re.search(r'data-road="([^"]*)"', attrs); sub = re.search(r'data-sub="([^"]*)"', attrs)
     title = html.unescape(road.group(1)) if road else cid
@@ -103,6 +114,18 @@ for l in lessons:
 idx = "".join(f'<h2 id="{t["id"]}">{E(t["name"])}</h2><p>{E(t["blurb"])}</p><ol class="lessonlist">' + "".join(f'<li><a href="../{l["url"]}">{E(l["title"])}</a></li>' for l in by_track.get(t["id"], [])) + "</ol>" for t in tracks if by_track.get(t["id"]))
 os.makedirs(os.path.join(out, "learn"), exist_ok=True)
 open(os.path.join(out, "learn", "index.html"), "w", encoding="utf-8").write(head(f'All lessons | {cfg["name"]}', f'Every lesson of {cfg["name"]}, by track.', "learn/", 1, '<link rel="stylesheet" href="../assets/site.css">\n') + f'<body class="static"><div class="cta"><span>{E(cfg["tagline"])}</span><a href="../index.html">Start learning →</a></div><div class="wrap"><h1 style="margin-top:28px">All lessons</h1>{idx}{footer("../")}</div></body></html>')
+
+for t in tracks:                                          # one page per track, so /learn/<track>/ is a real page and a good landing page
+    ls = by_track.get(t["id"])
+    if not ls: continue
+    tb = "../../"
+    items = "".join(f'<li><a href="{tb}{l["url"]}">{E(l["title"])}</a>' + (f'<br><small class="muted">{E(l["sub"])}</small>' if l["sub"] else "") + "</li>" for l in ls)
+    tp = (head(f'{t["name"]} | {cfg["name"]}', t["blurb"], f'learn/{t["id"]}/', 2, f'<link rel="stylesheet" href="{tb}assets/site.css">\n{adsnip}\n')
+          + f'<body class="static"><div class="cta"><span>{E(t.get("why", ""))}</span><a href="{tb}index.html#{t["id"]}">Start this track in the live lab →</a></div><div class="wrap">'
+          + f'<p class="crumbs"><a href="{tb}index.html">{E(cfg["name"])}</a> › <a href="{tb}learn/">All lessons</a></p><h1 style="margin-top:18px">{E(t["name"])}</h1>'
+          + f'<p class="lede">{E(t["blurb"])}</p><p class="muted">{E(t.get("level", ""))} · {len(ls)} lessons</p><ol class="lessonlist" style="columns:1">{items}</ol>{adslot}</div>{footer(tb)}</body>\n</html>\n')
+    os.makedirs(os.path.join(out, "learn", t["id"]), exist_ok=True)
+    open(os.path.join(out, "learn", t["id"], "index.html"), "w", encoding="utf-8").write(tp)
 
 # ---- 3. information and legal pages (templates: have them reviewed before taking payments) -------------------------------------
 O = cfg["owner"]; price = cfg.get("price_inr", 49)
@@ -161,7 +184,7 @@ self.addEventListener("fetch", (e) => {
   }));
 });
 """ % build_id)
-urls = [""] + ["learn/"] + [l["url"] for l in lessons] + [p + ".html" for p in ("about", "privacy", "terms", "refund", "contact")]
+urls = [""] + ["learn/"] + [f"learn/{t}/" for t in by_track] + [l["url"] for l in lessons] + [p + ".html" for p in ("about", "privacy", "terms", "refund", "contact")]
 open(os.path.join(out, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{E(DOMAIN)}/{E(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
 open(os.path.join(out, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
 open(os.path.join(out, "_headers"), "w").write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/assets/*\n  Cache-Control: public, max-age=86400\n")

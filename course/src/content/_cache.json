@@ -6015,12 +6015,12 @@
      "x": 0
     },
     {
-     "c": "$ printf 'variable \"x\" {\\ntype=string\\n}\\n' > /tmp/unformatted.tf",
-     "o": "bash: line 114: /tmp/unformatted.tf: Permission denied",
-     "x": 1
+     "c": "$ printf 'variable \"x\" {\\ntype=string\\n}\\n' > ~/lab/unformatted.tf",
+     "o": "",
+     "x": 0
     },
     {
-     "c": "$ terraform fmt -check /tmp/unformatted.tf > /dev/null; echo \"an unformatted file makes fmt -check exit with code $? (the pipeline fails)\"",
+     "c": "$ terraform fmt -check ~/lab/unformatted.tf > /dev/null; echo \"an unformatted file makes fmt -check exit with code $? (the pipeline fails)\"",
      "o": "an unformatted file makes fmt -check exit with code 3 (the pipeline fails)",
      "x": 0
     }
@@ -6042,13 +6042,13 @@
      "x": 0
     },
     {
-     "c": "$ terraform apply -auto-approve > /tmp/first-apply.log 2>&1 &",
+     "c": "$ terraform apply -auto-approve > ~/lab/first-apply.log 2>&1 &",
      "o": "",
      "x": 0
     },
     {
      "c": "$ sleep 3",
-     "o": "bash: line 135: /tmp/first-apply.log: Permission denied",
+     "o": "",
      "x": 0
     },
     {
@@ -6058,7 +6058,7 @@
     },
     {
      "c": "$ terraform apply -auto-approve 2>&1 | sed 's/[\u2502\u2577\u2575]//g' | grep -E \"Error: Error acquiring the state lock|Lock Info|Operation:\" | sed 's/^ *//' | head -3",
-     "o": "",
+     "o": "Error: Error acquiring the state lock\nLock Info:\nOperation: OperationTypeApply",
      "x": 0
     },
     {
@@ -6067,7 +6067,7 @@
      "x": 0
     },
     {
-     "c": "$ grep \"Apply complete\" /tmp/first-apply.log",
+     "c": "$ grep \"Apply complete\" ~/lab/first-apply.log",
      "o": "Apply complete! Resources: 1 added, 0 changed, 0 destroyed.",
      "x": 0
     }
@@ -6089,7 +6089,7 @@
      "x": 0
     },
     {
-     "c": "$ cat > detect.sh <<'EOF'\n> #!/bin/bash\n> status=0\n> for s in \"$@\"; do\n>   (cd \"$s\" && terraform plan -detailed-exitcode -input=false > /tmp/plan-$s.log 2>&1)\n>   case $? in\n>     0) echo \"[ ok    ] $s: no drift\" ;;\n>     2) echo \"[ DRIFT ] $s: $(grep -E 'Plan:' /tmp/plan-$s.log)\"; status=2 ;;\n>     *) echo \"[ ERROR ] $s: plan failed\"; status=1 ;;\n>   esac\n> done\n> exit $status\n> EOF",
+     "c": "$ cat > detect.sh <<'EOF'\n> #!/bin/bash\n> status=0\n> for s in \"$@\"; do\n>   (cd \"$s\" && terraform plan -detailed-exitcode -input=false > ~/lab/plan-$s.log 2>&1)\n>   case $? in\n>     0) echo \"[ ok    ] $s: no drift\" ;;\n>     2) echo \"[ DRIFT ] $s: $(grep -E 'Plan:' ~/lab/plan-$s.log)\"; status=2 ;;\n>     *) echo \"[ ERROR ] $s: plan failed\"; status=1 ;;\n>   esac\n> done\n> exit $status\n> EOF",
      "o": "",
      "x": 0
     },
@@ -6100,7 +6100,7 @@
     },
     {
      "c": "$ ./detect.sh network platform archive; echo \"detector exit code: $?   (non-zero would fail the scheduled job and notify the owner)\"",
-     "o": "./detect.sh: line 4: /tmp/plan-network.log: Permission denied\n[ ERROR ] network: plan failed\n./detect.sh: line 4: /tmp/plan-platform.log: Permission denied\n[ ERROR ] platform: plan failed\n./detect.sh: line 4: /tmp/plan-archive.log: Permission denied\n[ ERROR ] archive: plan failed\ndetector exit code: 1   (non-zero would fail the scheduled job and notify the owner)",
+     "o": "[ ok    ] network: no drift\n[ ok    ] platform: no drift\n[ DRIFT ] archive: Plan: 1 to add, 0 to change, 1 to destroy.\ndetector exit code: 2   (non-zero would fail the scheduled job and notify the owner)",
      "x": 0
     },
     {
@@ -6109,7 +6109,7 @@
      "x": 0
     },
     {
-     "c": "$ grep -E \"must be replaced|settings.conf|input\" /tmp/plan-archive.log | sed -E 's/^ *//' | head -3",
+     "c": "$ grep -E \"must be replaced|settings.conf|input\" ~/lab/plan-archive.log | sed -E 's/^ *//' | head -3",
      "o": "# terraform_data.config must be replaced\n~ input            = <<-EOT",
      "x": 0
     },
@@ -6120,7 +6120,7 @@
     }
    ]
   ],
-  "key": "63df06f27f738612"
+  "key": "351f8a66e27a4bb0"
  },
  "cloudsenior-9": {
   "blocks": [

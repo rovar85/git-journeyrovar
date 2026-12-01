@@ -138,8 +138,8 @@ Also run the cheap gates the pipeline would run:
 cd ~/lab/cs/iac/modules/bucket
 terraform fmt -check -diff > /dev/null && echo "fmt: formatted correctly" || echo "fmt: needs formatting"
 terraform validate | grep -E "Success|Error"
-printf 'variable "x" {\ntype=string\n}\n' > /tmp/unformatted.tf
-terraform fmt -check /tmp/unformatted.tf > /dev/null; echo "an unformatted file makes fmt -check exit with code $? (the pipeline fails)"
+printf 'variable "x" {\ntype=string\n}\n' > ~/lab/unformatted.tf
+terraform fmt -check ~/lab/unformatted.tf > /dev/null; echo "an unformatted file makes fmt -check exit with code $? (the pipeline fails)"
 ```
 
 ## 4. State: the part that breaks at scale
@@ -164,12 +164,12 @@ resource "terraform_data" "slow" {
 }
 EOF
 terraform init > /dev/null 2>&1
-terraform apply -auto-approve > /tmp/first-apply.log 2>&1 &
+terraform apply -auto-approve > ~/lab/first-apply.log 2>&1 &
 sleep 3
 echo "--- a second apply while the first still holds the lock:"
 terraform apply -auto-approve 2>&1 | sed 's/[│╷╵]//g' | grep -E "Error: Error acquiring the state lock|Lock Info|Operation:" | sed 's/^ *//' | head -3
 wait
-grep "Apply complete" /tmp/first-apply.log
+grep "Apply complete" ~/lab/first-apply.log
 ```
 
 The second run was **refused with the lock holder's details**, which is exactly what protects shared state when two pipeline runs or two engineers collide. With a **remote backend** the lock is shared across machines; the **local** backend used here only protects one machine, which is one reason local state is for experiments only.
@@ -203,10 +203,10 @@ cat > detect.sh <<'EOF'
 #!/bin/bash
 status=0
 for s in "$@"; do
-  (cd "$s" && terraform plan -detailed-exitcode -input=false > /tmp/plan-$s.log 2>&1)
+  (cd "$s" && terraform plan -detailed-exitcode -input=false > ~/lab/plan-$s.log 2>&1)
   case $? in
     0) echo "[ ok    ] $s: no drift" ;;
-    2) echo "[ DRIFT ] $s: $(grep -E 'Plan:' /tmp/plan-$s.log)"; status=2 ;;
+    2) echo "[ DRIFT ] $s: $(grep -E 'Plan:' ~/lab/plan-$s.log)"; status=2 ;;
     *) echo "[ ERROR ] $s: plan failed"; status=1 ;;
   esac
 done
@@ -215,7 +215,7 @@ EOF
 chmod +x detect.sh
 ./detect.sh network platform archive; echo "detector exit code: $?   (non-zero would fail the scheduled job and notify the owner)"
 echo "--- what changed in 'archive':"
-grep -E "must be replaced|settings.conf|input" /tmp/plan-archive.log | sed -E 's/^ *//' | head -3
+grep -E "must be replaced|settings.conf|input" ~/lab/plan-archive.log | sed -E 's/^ *//' | head -3
 for s in network platform archive; do (cd $s && terraform destroy -auto-approve > /dev/null 2>&1); done
 ```
 

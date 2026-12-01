@@ -309,7 +309,7 @@ def convert(path, track_id, track_name, number):
            + "\n".join(final) +
            f'<div class="quiz" data-quiz="{lesson_id}"><h3>Quick check: did it stick?</h3><div class="score" hidden></div></div>'
            + labsetup_html(lesson_id, ctx.setup)
-           + (f'<script type="application/json" class="quizdata" data-for="{lesson_id}">{json.dumps(ctx.quizzes)}</script>' if ctx.quizzes else "")
+           + (f'<script type="application/json" class="quizdata" data-for="{lesson_id}">' + json.dumps(ctx.quizzes).replace("</", "<\\/") + '</script>' if ctx.quizzes else "")
            + "</section>")
     return sec
 

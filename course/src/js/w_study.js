@@ -23,13 +23,27 @@ function chapterFor(track, n){
 function trackName(id){ var t = (window.TRACKS || []).filter(function(x){ return x.id === id; })[0]; return t ? t.name : id; }
 
 /* ---------- gather the lessons and make the cards ---------- */
-function collect(){
-  if(STUDY.cards) return STUDY.cards;
-  var cards = [], seenCmd = {};
-  STUDY.chapters = [];
+function meta(){
+  if(STUDY.chapters.length) return;
   H.$$(".chapter").forEach(function(el){
     var c = {id: el.id, track: el.dataset.track, n: Number(el.dataset.n), title: el.dataset.road || el.dataset.title || el.id, el: el};
     STUDY.chapters.push(c); STUDY.byId[c.id] = c;
+  });
+}
+function collect(){
+  if(STUDY.cards) return STUDY.cards;
+  if(H.hydrateAll) H.hydrateAll();                 /* lessons are built on demand; flashcards need all of them */
+  meta();
+  var cards = [], seenCmd = {};
+  STUDY.chapters.forEach(function(c){ cardsOf(c, seenCmd).forEach(function(x){ cards.push(x); }); });
+  STUDY.cards = cards;
+  var hubDue = H.$("#study-due");
+  if(hubDue){ var k = counts(); hubDue.textContent = k.total + " flashcards made from the lessons; " + k.due + " due now."; }
+  return cards;
+}
+function cardsOf(c, seenCmd){
+  var el = c.el, cards = [];
+  {
     var qd = H.$("script.quizdata", el), qs = null;
     if(qd){ try{ qs = JSON.parse(qd.textContent); }catch(e){} }
     if(!qs && window.Q) qs = window.Q[c.id];
@@ -62,8 +76,7 @@ function collect(){
         cards.push({id: hash("cmd" + cmd), lesson: c.id, track: c.track, type: "cmd", front: "What does this do, and when would you use it?  " + cmd, back: txt(dd)});
       });
     });
-  });
-  STUDY.cards = cards;
+  }
   return cards;
 }
 function cardState(id){ return jget("card-" + id, null); }
@@ -87,11 +100,11 @@ var LOOP = [
   ["x", "Round 2", "Redid it with scenarios, new tools and edge cases."]
 ];
 function decorate(chapters){
-  collect();
+  meta();
   chapters.forEach(function(el){
-    var id = el.id, head = H.$(".chapter-head", el); if(!head) return;
+    var id = el.id, head = H.$(".chapter-head", el); if(!head || H.$(".loopbox", el)) return;
     var box = document.createElement("div"); box.className = "loopbox";
-    var state = jget("loop-" + id, {}), n = counts(function(c){ return c.lesson === id; }).total;
+    var state = jget("loop-" + id, {}), n = STUDY.cards ? counts(function(c){ return c.lesson === id; }).total : cardsOf(STUDY.byId[id] || {el: el, id: id, track: el.dataset.track}, {}).length;
     box.innerHTML = '<div class="loopline"><b>Study loop</b>' + LOOP.map(function(s){
         return '<label title="' + H.esc(s[2]) + '"><input type="checkbox" data-k="' + s[0] + '"' + (state[s[0]] ? " checked" : "") + '> ' + s[1] + '</label>';
       }).join("") +
@@ -104,8 +117,6 @@ function decorate(chapters){
     var timer = null;
     ta.addEventListener("input", function(){ clearTimeout(timer); timer = setTimeout(function(){ H.store(KEY + "notes-" + id, ta.value); }, 400); });
   });
-  var hubDue = H.$("#study-due");
-  if(hubDue){ var c = counts(); hubDue.textContent = c.total + " flashcards made from the lessons; " + c.due + " due now."; }
 }
 
 /* ---------- the Study view ---------- */
@@ -320,12 +331,26 @@ function notebookTab(body){
   });
 }
 
+/* counts for one track without building every lesson of the course (its own lessons are built when the track opens) */
+function trackCounts(track){
+  meta();
+  var seen = {}, now = Date.now(), r = {total: 0, due: 0, fresh: 0, mastered: 0, missed: 0};
+  STUDY.chapters.forEach(function(ch){
+    if(ch.track !== track) return;
+    cardsOf(ch, seen).forEach(function(c){
+      var s = cardState(c.id); r.total++;
+      if(!s){ r.fresh++; r.due++; } else { if(s.due <= now) r.due++; if(s.box >= 4) r.mastered++; if(s.wrong > 0 && s.box < 4) r.missed++; }
+    });
+  });
+  return r;
+}
+
 /* ---------- widget: drill box inside each round-up lesson ---------- */
 (window.TRACKS || []).forEach(function(t){
   window.W["drill_" + t.id] = function(el){
     el.innerHTML = '<div class="board ask"><span class="tag">Flashcards for this track</span><p class="dbcount">Counting the cards made from this track\'s lessons...</p></div>';
     setTimeout(function(){
-      var c = counts(function(x){ return x.track === t.id; }), p = H.$(".dbcount", el);
+      var c = STUDY.cards ? counts(function(x){ return x.track === t.id; }) : trackCounts(t.id), p = H.$(".dbcount", el);
       p.innerHTML = '<b>' + c.total + '</b> cards (quiz questions, recap gaps, commands, explain prompts), <b>' + c.due + '</b> due or new, <b>' + c.missed + '</b> missed. ' +
         '<a class="btn" href="#study/drill/' + t.id + '">Drill this track</a> <a class="btn ghost" href="#study/maps/' + t.id + '">Open the sketch pad and map</a>';
     }, 0);
