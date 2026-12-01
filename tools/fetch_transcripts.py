@@ -7,6 +7,10 @@ Run this on YOUR computer (YouTube blocks the cloud sandbox this course is built
     python tools/fetch_transcripts.py            # writes transcripts/09-lecture-*.md
     git add transcripts && git commit -m "Add lecture transcripts" && git push
 
+Or give a list file (lines: "NN slug video_id"); transcripts go next to the list file:
+
+    python tools/fetch_transcripts.py transcripts/security/links.txt
+
 Files that already exist are skipped, so the script is safe to re-run.
 Output format matches the existing transcripts: a title line, a Source line, then paragraphs.
 """
@@ -57,11 +61,23 @@ def to_markdown(title, video_id, segments):
     return head + "\n\n".join(paragraphs) + "\n"
 
 
+def jobs():
+    """(label, video id, output path) for each video: the built-in lecture list, or a list file given as an argument."""
+    if len(sys.argv) > 1:
+        out = os.path.dirname(os.path.abspath(sys.argv[1]))
+        for line in open(sys.argv[1], encoding="utf-8"):
+            if line.strip() and not line.startswith("#"):
+                number, label, video_id = line.split()[:3]
+                yield label, video_id, os.path.join(out, f"{number}-{label}.md")
+    else:
+        for number, label, video_id in LECTURES:
+            yield label, video_id, os.path.join(OUT, f"09-lecture-{number}-{label}.md")
+
+
 def main():
-    os.makedirs(OUT, exist_ok=True)
     failures = 0
-    for number, label, video_id in LECTURES:
-        path = os.path.join(OUT, f"09-lecture-{number}-{label}.md")
+    for label, video_id, path in jobs():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         if os.path.exists(path):
             print("skip (exists):", os.path.basename(path))
             continue
