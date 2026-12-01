@@ -738,6 +738,11 @@ M["secops"] = dict(
   H("Protect the platform", "Policy as code for Dockerfiles, Pods and cloud plans.", 9),
   H("Gate every change", "One CI gate with reviewed, expiring exceptions.", 10),
   H("Detect and respond", "Log detections, timelines, the incident lifecycle, interview answers.", 11),
+  H("The 2025 list", "OWASP Top 10 2025 mapped to lessons; fail closed on exceptional conditions.", 12),
+  H("Identity in depth", "OAuth, OIDC, SSO, passkeys; RBAC, ABAC, ACL; never one layer of checks.", 13, 14),
+  H("API doors", "Rate limits, CORS, CSRF, XSS, SSRF and cloud metadata.", 15),
+  H("Real attacks", "Phished maintainers, package worms, dependency confusion, AI as a supplier.", 16),
+  H("No implicit trust", "Zero trust gateways; containers as Linux processes; cluster security layers.", 17, 18),
  ],
  tips=["Run the attack first, then the fix, and say in one sentence why the fix works.", "Keep a list of every control with the threat it stops.", "Re-run the pipeline lesson after changing any earlier script.", "Only ever test systems you own or have written permission to test.", "For interviews, practise the four answers in the last lesson out loud."],
  docs=[D("OWASP Top 10", "https://owasp.org/Top10/"), D("OWASP Cheat Sheet Series", "https://cheatsheetseries.owasp.org/"), D("NIST SP 800-63B (passwords)", "https://pages.nist.gov/800-63-3/sp800-63b.html"), D("SLSA", "https://slsa.dev/"), D("NIST SP 800-61 (incident handling)", "https://csrc.nist.gov/pubs/sp/800/61/r3/final")],
@@ -762,6 +767,26 @@ M["aws"] = dict(
  tips=["Create a budget alert before anything else in a real account.", "Run each script, then delete the moto lines only when you have a sandbox account and a budget.", "Tear down after every session; check the NAT gateway twice.", "Say the CLI equivalent of each boto3 call out loud.", "Draw the shop's architecture from memory after the last lesson."],
  docs=[D("AWS Well-Architected Framework", "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"), D("IAM policy evaluation logic", "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"), D("boto3 documentation", "https://boto3.amazonaws.com/v1/documentation/api/latest/index.html"), D("AWS CLI command reference", "https://awscli.amazonaws.com/v2/documentation/api/latest/index.html"), D("moto", "https://docs.getmoto.org/")],
  round2=["Rebuild the VPC from lesson 4 as a CloudFormation template.", "Add the Lambda function and alarms to the project stack.", "Write a least-privilege policy for the ECS task role from scratch.", "Explain multi-AZ vs read replica vs backup in one minute.", "Estimate the monthly cost of the project with the AWS pricing calculator."],
+)
+
+M["aisec"] = dict(
+ title="One agent, attacked through every door it has",
+ intro="Follow a single AI agent from the text it reads to the actions it takes, and put a control at every step: input, context, tools, identity, memory, other agents, output and the data it leaves behind.",
+ hops=[
+  H("Why AI is different", "Instructions and data share one stream; agents act; three OWASP lists.", 1),
+  H("Text that steers", "Direct, indirect and hidden prompt injection; structure beats persuasion.", 2),
+  H("The LLM list", "Ten LLM risks; output handling, prompt leakage, tenant isolation, budgets.", 3),
+  H("Three legs", "Private data + untrusted content + a way out; cut a leg.", 4),
+  H("Agents acting", "Identity, delegation, memory provenance, cascades, approvals.", 5),
+  H("Tools and servers", "MCP Top 10: poisoning, rug pulls, token passthrough, shadow servers.", 6),
+  H("Contain", "Own identities, just-in-time access, egress allow-lists, sandboxes.", 7),
+  H("Review", "Threat model an agent and mitigate proactively, reactively, detectively.", 8),
+  H("Leftovers", "Shadow data, embedding inversion, retention and encryption.", 9),
+  H("Both sides", "AI finding bugs and exploits; fuzzing; patch faster.", 10),
+ ],
+ tips=["For every agent you build, make the trifecta table before writing code.", "Turn each attack in this track into a test that must fail in CI.", "Read tool descriptions of every MCP server you install, as the model will.", "Practise explaining prompt injection to a non-technical manager in one minute.", "Only test systems you own or are authorised to test."],
+ docs=[D("OWASP Top 10 for LLM Applications", "https://genai.owasp.org/llm-top-10/"), D("OWASP GenAI Security Project (agentic)", "https://genai.owasp.org/"), D("The lethal trifecta (Simon Willison)", "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"), D("MCP security best practices", "https://modelcontextprotocol.io/specification/draft/basic/security_best_practices"), D("CaMeL: defeating prompt injections by design", "https://arxiv.org/abs/2503.18813")],
+ round2=["Threat-model an agent you use daily and rank five risks.", "Build the planner plus quarantined reader for an email assistant.", "Write an MCP client check that pins tool hashes.", "Design just-in-time access for a coding agent.", "Explain embedding inversion and its controls in two minutes."],
 )
 
 _ql = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qbank_lessons.json")))["lessons"]

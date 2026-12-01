@@ -2883,6 +2883,43 @@
     "lessons": [
      11
     ]
+   },
+   {
+    "label": "The 2025 list",
+    "text": "OWASP Top 10 2025 mapped to lessons; fail closed on exceptional conditions.",
+    "lessons": [
+     12
+    ]
+   },
+   {
+    "label": "Identity in depth",
+    "text": "OAuth, OIDC, SSO, passkeys; RBAC, ABAC, ACL; never one layer of checks.",
+    "lessons": [
+     13,
+     14
+    ]
+   },
+   {
+    "label": "API doors",
+    "text": "Rate limits, CORS, CSRF, XSS, SSRF and cloud metadata.",
+    "lessons": [
+     15
+    ]
+   },
+   {
+    "label": "Real attacks",
+    "text": "Phished maintainers, package worms, dependency confusion, AI as a supplier.",
+    "lessons": [
+     16
+    ]
+   },
+   {
+    "label": "No implicit trust",
+    "text": "Zero trust gateways; containers as Linux processes; cluster security layers.",
+    "lessons": [
+     17,
+     18
+    ]
    }
   ],
   "tips": [
@@ -3033,6 +3070,118 @@
    "Write a least-privilege policy for the ECS task role from scratch.",
    "Explain multi-AZ vs read replica vs backup in one minute.",
    "Estimate the monthly cost of the project with the AWS pricing calculator."
+  ]
+ },
+ "aisec": {
+  "title": "One agent, attacked through every door it has",
+  "intro": "Follow a single AI agent from the text it reads to the actions it takes, and put a control at every step: input, context, tools, identity, memory, other agents, output and the data it leaves behind.",
+  "hops": [
+   {
+    "label": "Why AI is different",
+    "text": "Instructions and data share one stream; agents act; three OWASP lists.",
+    "lessons": [
+     1
+    ]
+   },
+   {
+    "label": "Text that steers",
+    "text": "Direct, indirect and hidden prompt injection; structure beats persuasion.",
+    "lessons": [
+     2
+    ]
+   },
+   {
+    "label": "The LLM list",
+    "text": "Ten LLM risks; output handling, prompt leakage, tenant isolation, budgets.",
+    "lessons": [
+     3
+    ]
+   },
+   {
+    "label": "Three legs",
+    "text": "Private data + untrusted content + a way out; cut a leg.",
+    "lessons": [
+     4
+    ]
+   },
+   {
+    "label": "Agents acting",
+    "text": "Identity, delegation, memory provenance, cascades, approvals.",
+    "lessons": [
+     5
+    ]
+   },
+   {
+    "label": "Tools and servers",
+    "text": "MCP Top 10: poisoning, rug pulls, token passthrough, shadow servers.",
+    "lessons": [
+     6
+    ]
+   },
+   {
+    "label": "Contain",
+    "text": "Own identities, just-in-time access, egress allow-lists, sandboxes.",
+    "lessons": [
+     7
+    ]
+   },
+   {
+    "label": "Review",
+    "text": "Threat model an agent and mitigate proactively, reactively, detectively.",
+    "lessons": [
+     8
+    ]
+   },
+   {
+    "label": "Leftovers",
+    "text": "Shadow data, embedding inversion, retention and encryption.",
+    "lessons": [
+     9
+    ]
+   },
+   {
+    "label": "Both sides",
+    "text": "AI finding bugs and exploits; fuzzing; patch faster.",
+    "lessons": [
+     10
+    ]
+   }
+  ],
+  "tips": [
+   "For every agent you build, make the trifecta table before writing code.",
+   "Turn each attack in this track into a test that must fail in CI.",
+   "Read tool descriptions of every MCP server you install, as the model will.",
+   "Practise explaining prompt injection to a non-technical manager in one minute.",
+   "Only test systems you own or are authorised to test."
+  ],
+  "docs": [
+   {
+    "label": "OWASP Top 10 for LLM Applications",
+    "url": "https://genai.owasp.org/llm-top-10/"
+   },
+   {
+    "label": "OWASP GenAI Security Project (agentic)",
+    "url": "https://genai.owasp.org/"
+   },
+   {
+    "label": "The lethal trifecta (Simon Willison)",
+    "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+   },
+   {
+    "label": "MCP security best practices",
+    "url": "https://modelcontextprotocol.io/specification/draft/basic/security_best_practices"
+   },
+   {
+    "label": "CaMeL: defeating prompt injections by design",
+    "url": "https://arxiv.org/abs/2503.18813"
+   }
+  ],
+  "round2": [
+   "Threat-model an agent you use daily and rank five risks.",
+   "Build the planner plus quarantined reader for an email assistant.",
+   "Write an MCP client check that pins tool hashes.",
+   "Design just-in-time access for a coding agent.",
+   "Explain embedding inversion and its controls in two minutes."
   ]
  },
  "qbank": {

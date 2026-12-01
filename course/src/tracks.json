@@ -116,7 +116,7 @@
   "name": "Security and DevSecOps",
   "group": "4 · Run in production",
   "level": "Beginner to professional · after Linux and Python",
-  "blurb": "Eleven lessons: how attackers think and how to rank risk, passwords and hashing, cryptography with openssl, injection, authentication and access control, secrets, the software supply chain, code scanning with Bandit, container and cloud policies, a security gate in CI, and detecting and responding to an attack. Each lesson attacks a deliberately weak example, then fixes it.",
+  "blurb": "Eighteen lessons: how attackers think, passwords and passkeys, cryptography, injection, authentication and authorization models, API security (SSRF, CORS, CSRF, XSS, rate limits), secrets, the supply chain and the 2025 npm attacks, code scanning, container, Kubernetes and cloud policies, zero trust, a security gate in CI, detection and response, and the OWASP Top 10 2025. Each lesson attacks a deliberately weak example, then fixes it.",
   "why": "Every DevOps, cloud and developer role now owns security in its pipeline. These are the checks interviewers ask about and the mistakes behind real breaches."
  },
  {
@@ -182,6 +182,14 @@
   "level": "Intermediate to expert · needs Docker and Kubernetes",
   "blurb": "GPUs and memory, prefill and decode, the KV cache, measuring TTFT and ITL, vLLM and Triton and Dynamo, parallelism, SLOs and autoscaling, GitOps with Argo CD, KEDA, MLflow and Kubeflow, and AI observability with Prometheus, Grafana and OpenTelemetry.",
   "why": "Serving models is where DevOps meets AI: the stack from your roadmap and your tool list, with runnable calculators, simulators and a real GitOps loop."
+ },
+ {
+  "id": "aisec",
+  "name": "AI and agent security",
+  "group": "6 · AI",
+  "level": "Intermediate to professional · after Security and DevSecOps and the AI track",
+  "blurb": "Ten lessons on attacking and defending AI systems: prompt injection (direct, indirect, hidden), the OWASP Top 10 for LLM apps, agentic apps and MCP, the lethal trifecta, agent identity and memory, MCP tool poisoning and rug pulls, sandboxing and zero trust for agents, threat modelling an agent, shadow data and embedding leaks, and AI in attack and defence.",
+  "why": "Every company is shipping AI features and agents, and most security teams are still learning how they break. These skills are in short supply."
  },
  {
   "id": "lectures",

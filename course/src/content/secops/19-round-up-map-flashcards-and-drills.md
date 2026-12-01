@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 11 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 18 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -34,6 +34,11 @@ Follow a single shop from design to an incident: model the threats, protect the 
 6. **Protect the platform**: Policy as code for Dockerfiles, Pods and cloud plans. Lessons: [9](#secops-9).
 7. **Gate every change**: One CI gate with reviewed, expiring exceptions. Lessons: [10](#secops-10).
 8. **Detect and respond**: Log detections, timelines, the incident lifecycle, interview answers. Lessons: [11](#secops-11).
+9. **The 2025 list**: OWASP Top 10 2025 mapped to lessons; fail closed on exceptional conditions. Lessons: [12](#secops-12).
+10. **Identity in depth**: OAuth, OIDC, SSO, passkeys; RBAC, ABAC, ACL; never one layer of checks. Lessons: [13](#secops-13), [14](#secops-14).
+11. **API doors**: Rate limits, CORS, CSRF, XSS, SSRF and cloud metadata. Lessons: [15](#secops-15).
+12. **Real attacks**: Phished maintainers, package worms, dependency confusion, AI as a supplier. Lessons: [16](#secops-16).
+13. **No implicit trust**: Zero trust gateways; containers as Linux processes; cluster security layers. Lessons: [17](#secops-17), [18](#secops-18).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/secops), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 
