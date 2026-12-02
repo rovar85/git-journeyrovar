@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Security wants one allowlist across every developer laptop, a record of each host an agent reached, and proof that no developer can widen the list. Compare local policy on each laptop with an organization policy from the governance product. What changes on a laptop the moment a policy becomes active, and what does one audit record hold?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Local policy gives each laptop its own preset and rules, a per-host `policy log`, and a developer who can add a global allow at will, so it fails the third requirement. An organization policy is written centrally, reaches the daemon within 5 minutes, and from then on only organization allow rules grant access: local and kit allow rules go inactive, local and kit deny rules still apply, and a local deny even beats an organization approval requirement. The daemon then writes one JSONL audit record per decision, holding metadata such as the decision, the resource, the deny reason, the action type and the agent, and never prompt content, agent output or parameter values; the cost is a paid subscription, and the coverage is local sandboxes only.
 :::
 
@@ -70,8 +73,11 @@ It covers local sandboxes only; a cloud sandbox uses its own account and policy 
 
 `docker-agent run --sandbox agent.yaml` prints a launch summary, creates the VM, and dies with `Error: creating session store: migration failed even after database reset: failed to create migrations table: attempt to write a readonly database (1032)`. An earlier attempt was refused for `--data-dir` pointing at the home directory, and the very first model call of the day returned `403 Blocked by network policy`. Explain all three, and say what the launch summary should have told you before the run.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Three causes, none of them the agent file. With `--sandbox`, a data directory outside the workspace is refused, because only the workspace is writable from the VM. The 403 means the model host was not on the persistent allowlist: `docker-agent sandbox allow localhost:12434` fixes it, and the port is `localhost` because the proxy rewrites `host.docker.internal` to `localhost` before it checks the rule. The readonly database is SQLite failing to write through the `virtiofs` workspace mount on this host, although `mount` lists it `rw`; a plain Python `sqlite3` write on the same mount fails the same way, and the VM stays running after the error, so you remove it yourself.
 :::
 
@@ -114,8 +120,11 @@ The data directory sits on the workspace mount, listed as `rw`. SQLite could not
 
 Your composition is one workload and two mixins. Mixin A allows `api.example.com` outright. Mixin B allows `api.example.com` with `methods: [GET]` only and denies `DELETE` on it. Next week mixin A ships a version that removes one of its deny entries and adds a `credential@1`. Predict the merged grant set, say which updates apply silently, and design the review step.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Allow entries union per phase, deny entries union per phase, and deny wins on the result. A's unbounded host allow swallows B's bounded `GET` entry, because the union of an unbounded grant and a bounded one is the unbounded grant, while B's `DELETE` deny survives and wins. Every grant maps onto one normalized set that the consumer stores in its lock file, and a candidate version whose set stays inside the stored set applies silently; any widening stops for approval, and a removed deny and a new credential are both on that list, so A's new version stops twice.
 :::
 
@@ -165,8 +174,11 @@ The widening list is explicit: a new allow entry, a removed deny entry, a new cr
 
 A coordinator agent runs in CI with `--exec --json`. The event stream shows the same `run_background_agent` call five times, each answered with `The user rejected the tool call.`, then `Error: Agent terminated: detected 5 consecutive identical calls to run_background_agent`. The same agent file worked on a laptop that morning. Explain the chain, fix it for unattended runs, and add the check that would have caught the change before CI did.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Headless means nobody is there to answer a `tool_call_confirmation`, so the runtime turned the prompt into a rejection; `run_background_agent` prompted because its label is `unknown`, the file set no safety mode, and no `allow` pattern named it, and the model repeated the call until `max_consecutive_tool_calls`, whose default is 5, ended the run with exit 1. Fix it with `--safety restricted` plus `allow` rules for `run_background_agent` and for the tools the background sub-agent itself calls, because inside a running task a call that would ask is denied automatically; `transfer_task` needs nothing, since it is the one tool always approved without a prompt. Guard it with two recorded sessions and `docker-agent sessions diff --fail-on-divergence -- -1 -2`, which compares tool calls, ignores prose and stops at the first divergence.
 :::
 
@@ -219,8 +231,11 @@ Record a run with `--record=PATH` and `--models-gateway`, replay with `--fake`, 
 
 Take-home. Six engineers run coding agents against one repository. Requirements: agents reach the package registry and one internal API, and on that API only `GET` and `POST`, never `DELETE`; an agent can never change hooks or scripts in the host repository; one shared provider key exists and never enters a VM; a new contributor gets the same setup from a checked-in file and sees a plan before anything runs; and every host an agent reached must be explainable afterwards. Deliver the policy choice, the kit, the environment file, the secret handling, the tests you ship and the evidence a reviewer should expect.
 
+:::note How to answer it
+Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Initialize one global preset and record `sbx policy ls --wide --json` before trusting it. Put the shared hosts in a kit's `network-policy@2` as bounded entries with `hosts` and `methods` plus a `DELETE` deny, so the grant travels with the kit reference and arrives as `created_via: provisioned`, not as six laptops' local allows. Use clone mode through the environment file's workspace object so the host repository enters read-only, store the key with `sbx secret set` and let `credential@1` bind it so the VM sees `proxy-managed`, and check in `sbxenv.yaml` with `sbx env plan` as the gate. Test with `check network --json` for an allowed, a denied and an unmatched host, with a real request from inside for the method rule, and hand over the plan, the policy listing, the check results and the `policy log` rows.
 :::
 
@@ -275,8 +290,11 @@ The plan output, the policy listing with version and date, the kit descriptor an
 
 The balanced preset allows `github.com:443` and `**.github.com:443`. A reviewer argues that an agent which reads a private repository can post its contents into an issue or a gist on that same allowed host, so the allowlist is theatre. Evaluate the claim, state what the product can and cannot see on that connection, and design the narrowing.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The claim holds for host rules: a host allow permits every request to that host with any method, path and body, the vendor's own staff said in 2026 that an issue body or a gist on an allowed host is not blocked, and the manual records the claim as disputed with no capture that tests it. On an allowed connection the proxy runs `forward-bypass`, a tunnel with no inspection and no credential injection; it terminates TLS only to speak on a blocked host or to inject on a host with a bound credential. The narrowing is an HTTP rule, a kit's `network-policy@2` entry with `methods` and `paths` or an organization HTTP rule, plus less to read in the first place: clone mode with secrets outside the repository, and deny-all with approvals so an unexpected host waits for a person.
 :::
 

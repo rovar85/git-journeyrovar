@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A ten class classifier trains for many epochs, and the cross-entropy loss sits at about 2.3 the whole time, on training data and on validation data. Nothing crashes. What does that number tell you, and in which order do you debug?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Minus the natural log of one tenth is about 2.3, the loss of a model that gives every class the same probability, and the lesson's table reads a loss stuck there as a uniform prediction with no usable signal. The mean alone does not say why. Run the one batch overfit test first: a failure points at the loss, the backward pass, the optimizer hookup or misaligned labels, and a pass sends you to the data path to check that labels line up with inputs. Only then look at the learning rate, the gradients and the architecture.
 :::
 
@@ -73,8 +76,11 @@ for step in range(50):
 
 The loss falls for a few steps and then swings up and down. Read the loop, name the bug, explain the mechanism, and say where the fix goes.
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The loop never zeroes the gradients, so each backward call adds the new gradient on top of all the earlier ones. The step applies a growing sum, which acts like a learning rate that rises at every step, and the loss oscillates. Add the optimizer's zero_grad call before backward, which is where the lesson's correct loop puts it.
 :::
 
@@ -123,8 +129,11 @@ Gradient accumulation across several small batches emulates one large batch: run
 
 You are about to launch a multi-day training run on a new architecture with a new data pipeline. Design a check that runs in about 30 seconds and must pass before the run starts. List the classes of bugs it catches and the ones it does not.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Take one small batch of 8 to 32 samples and train on it alone for a few hundred steps. The loss must fall to near zero and the training accuracy must reach 100 percent. A pass shows that the loss function, the backward pass and the optimizer hookup work, and that the model can fit this batch, but not that each input has its correct label, because a model can memorize a wrong but consistent pairing as well. It says nothing about generalization, leakage or the full data loader, so it is the first gate and not the last.
 :::
 
@@ -175,8 +184,11 @@ Run it at startup on a fixed batch, assert the final loss is below the threshold
 
 After a few hundred steps at a high learning rate, a ReLU network's loss stops falling. You log the activations after each ReLU, and in two layers more than half of them are exactly zero on every batch. Explain what happened to those units, why they cannot come back on their own, and what you change.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 First confirm that the units are dead and not only sparse: over a large sample, a dead unit is zero on every input. A ReLU unit whose pre-activation is negative for every input outputs zero and has a derivative of zero, so it receives no gradient and its weights never move again. A large update, driven by the high learning rate, pushed those units' weights and biases far enough negative that no input brings them back. Lower the learning rate, re-initialize the dead units or the dead layers, and move to an activation with a gradient on the negative side, such as a leaky variant or GELU.
 :::
 
@@ -222,8 +234,11 @@ Some zeros are normal; ReLU is meant to be sparse. Count, over a large sample, t
 
 A transformer recipe starts the learning rate at zero and ramps it linearly up to the peak during the first steps, then decays it with a cosine. A teammate wants to start at the peak to save those steps. Explain what the ramp protects, how long it should be, and how to write it down so the recipe scales to a longer run.
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The first updates are the fragile ones: the weights sit near their initialization, Adam's running estimates of the gradient mean and variance are built from a handful of samples, and the gradient norm is large and noisy. A full size step on that footing diverges or drops the model into a plateau it never leaves. Warmup keeps the effective step small until the statistics settle, over about 1 to 5 percent of the total steps, and the schedule should express that length as a fraction of the run rather than as a fixed step count.
 :::
 
@@ -272,8 +287,11 @@ Log the gradient norm next to the learning rate at each step. In a well tuned wa
 
 A transformer with Kaiming-initialized weights trains without trouble at 20 layers and diverges at 126 layers with the same recipe. Nothing else changed. Explain why depth breaks it even with a variance preserving initialization, and what the GPT-2 style fix does.
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Kaiming keeps the variance constant through each sub-layer, but a residual block adds the sub-layer's output back onto its input, and the variance of a sum of independent terms adds. With N residual additions the stream's variance grows in proportion to N, so a deeper stack carries a larger residual signal, and the attention logits and feed-forward activations built from it grow with it. The GPT-2 fix scales the weights of the layers that write into the residual stream by 1 over the square root of 2N, so the accumulated variance stays the same at any depth.
 :::
 
@@ -324,8 +342,11 @@ Push random tokens through the untrained model and log the residual stream magni
 
 A team ports a vision training recipe to a transformer and keeps batch normalization. Training is unstable, and text generation with one sequence at a time produces garbage. Explain why transformers use layer normalization instead, and when you would go a step further to RMSNorm.
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Batch normalization normalizes each feature across the batch, so its statistics depend on the batch size and on which sequences share the batch; with small batches they are noisy, with a batch of one they are meaningless, and training and inference run different code paths. Layer normalization normalizes across the features of one sample, so it does not depend on the batch and is identical in both modes, which is what variable length sequences and single sequence generation need. RMSNorm drops the mean subtraction and the shift parameter, keeps the accuracy, and saves about 10 percent of the normalization cost, which is why most recent large language models use it.
 :::
 
@@ -368,8 +389,11 @@ The first published explanation, internal covariate shift, has been shown to be 
 
 A run trains for hours with a smooth loss. Then, within three logging intervals, the loss jumps, becomes inf, and every value after that is NaN. The same recipe worked on a smaller model. Give your ranked list of causes, the evidence that separates them, and the changes that keep it from happening again.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A clean run that dies late is almost always an oversized update: the peak learning rate is too high for the larger model, a rare batch produced a huge gradient, or the schedule reached its peak at a point where the model was already sensitive. The logs separate the cases: for an explosion the gradient norm spikes before the loss does, while a forward pass overflow, such as a softmax without the max shift or a normalization over a zero variance, shows a normal norm and a loss that goes to inf in one step. Fix with gradient clipping by norm at 1.0, a lower peak with warmup, and a loss computed from logits, then resume from the last good checkpoint.
 :::
 
@@ -419,8 +443,11 @@ A clean run that dies late is almost always an oversized update: the peak learni
 
 You inherit a model with no known good learning rate and a compute budget of a few hours. Design the procedure that picks the peak learning rate and the schedule for the run, and say what you log to defend the choice.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Run a learning rate range test first: train for about a hundred steps while the rate grows exponentially from 1e-7 toward 10 and record the loss at each rate. Take the rate where the loss falls fastest and set the peak about 10 times lower. Then run a linear warmup over 1 to 5 percent of the steps into a cosine decay with a floor near a tenth of the peak, or the 1cycle policy when the budget is short and the total step count is fixed. Log the range test curve, the schedule curve and the gradient norm beside the learning rate at every step.
 :::
 
@@ -477,8 +504,11 @@ The optimizers lesson's fallback: AdamW at 3e-4 with weight decay 0.01 for an un
 
 Take-home. Implement a learning rate schedule as one function of the step: a linear ramp from zero to a peak, a cosine decay from the peak to a floor, and a fixed floor after the last step. Deliver tests that pin the value at every boundary, prove the curve has no jumps, and show that a resumed run lands on the right value. Describe your design and your tests.
 
+:::note How to answer it
+Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Write one function with three branches: up to the warmup step, the peak times the step over the warmup length; between the warmup step and the total, the floor plus half the gap times one plus the cosine of pi times the progress since warmup ended; past the total, the floor. Test the fixed points: zero at step zero, the peak at the end of warmup from both branches, the floor at the last step and the floor one step later. Add a continuity test that bounds each one step change, and a resume test that computes the schedule from a saved global step.
 :::
 

@@ -198,6 +198,15 @@ A small, regional slice means **something shared by that 3%**, not a general cap
 6. **Mitigate** - route that region/ISP to another CDN or PoP, roll back the canary/flag, purge bad cache objects.
 7. **Follow up** - add alerts sliced by region/ISP/version so a 3% issue is not hidden inside a global average.
 
+**Example:** slice the failure rate instead of looking at the global average.
+```promql
+# play-start failure rate in APAC, broken down by CDN edge and app version
+sum by (cdn_pop, app_version) (rate(playback_start_failed_total{region="apac"}[5m]))
+/
+sum by (cdn_pop, app_version) (rate(playback_start_total{region="apac"}[5m]))
+```
+If one row stands out, for example `cdn_pop="sin2"` at 40% failures while every other edge is under 1%, the cause is that edge: shift its traffic to a healthy PoP and open a ticket with the CDN. If instead one `app_version` stands out across all PoPs, roll back that release or its feature flag.
+
 :::say
 When only 3% of one region fails while servers look healthy, I look for what those users share, slicing client telemetry by CDN PoP, ISP, device, app version, content and DRM type. Typical culprits are one CDN edge, an ISP routing or DNS problem, a certificate issue on old devices, or a canary rolled out to a small percentage, and I mitigate by shifting CDN or rolling back, then add region and version-sliced alerts.
 :::

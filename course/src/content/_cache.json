@@ -10345,6 +10345,85 @@
   ],
   "key": "ab255837000e0ef3"
  },
+ "git-6": {
+  "blocks": [
+   [
+    {
+     "c": "$ rm -rf ~/lab/ghdemo && mkdir -p ~/lab/ghdemo && cd ~/lab/ghdemo",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git init -q -b main && git config user.name \"Asha\" && git config user.email \"asha@example.com\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > price.py <<'PY'\n> def with_tax(amount, rate=0.18):\n>     return round(amount * (1 + rate), 2)\n> PY",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > test_price.py <<'PY'\n> import unittest\n> from price import with_tax\n> class T(unittest.TestCase):\n>     def test_tax(self): self.assertEqual(with_tax(100), 118.0)\n>     def test_zero(self): self.assertEqual(with_tax(0), 0)\n> PY",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ mkdir -p .github/workflows",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > .github/workflows/ci.yml <<'YML'\n> name: CI\n> on:\n>   pull_request:\n>   push:\n>     branches: [main]\n> jobs:\n>   test:\n>     runs-on: ubuntu-latest\n>     steps:\n>       - uses: actions/checkout@v4\n>       - uses: actions/setup-python@v5\n>         with:\n>           python-version: \"3.12\"\n>       - name: Check the code compiles\n>         run: python3 -m py_compile price.py\n>       - name: Run the tests\n>         run: python3 -m unittest -v 2>&1\n> YML",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git add . && git commit -qm \"Add price with tax, tests and CI\" && git log --oneline",
+     "o": "b5c6a4f Add price with tax, tests and CI",
+     "x": 0
+    },
+    {
+     "c": "$ cat > ~/lab/ci_local.py <<'EOF'\n> # A tiny stand-in for a CI runner: read a GitHub Actions workflow and run each step's commands in order,\n> # stopping at the first failure, the way a real runner does. (Real runners also start a fresh machine,\n> # check out the code and run \"uses:\" actions; here we only run the \"run:\" steps.)\n> import subprocess, sys, yaml\n> wf = yaml.safe_load(open(sys.argv[1]))\n> on = wf.get(True, wf.get(\"on\"))                       # YAML reads the bare key `on` as True\n> print(f\"workflow: {wf['name']}  | triggers: {list(on) if isinstance(on, dict) else on}\")\n> ok = True\n> for job_name, job in wf[\"jobs\"].items():\n>     print(f\"job {job_name} (runs-on: {job['runs-on']})\")\n>     for step in job[\"steps\"]:\n>         label = step.get(\"name\") or step.get(\"uses\")\n>         if \"uses\" in step:\n>             print(f\"  - {label:28} (an action from the marketplace; skipped here)\")\n>             continue\n>         r = subprocess.run([\"bash\", \"-e\", \"-c\", step[\"run\"]], capture_output=True, text=True)\n>         status = \"passed\" if r.returncode == 0 else f\"FAILED (exit {r.returncode})\"\n>         print(f\"  - {label:28} {status}\")\n>         if r.returncode:\n>             print(\"    \" + (r.stdout + r.stderr).strip().replace(\"\\n\", \"\\n    \")[-600:])\n>             ok = False; break\n>     if not ok: break\n> print(\"result:\", \"green: the pull request can be merged\" if ok else \"red: the pull request is blocked until this is fixed\")\n> sys.exit(0 if ok else 1)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 ~/lab/ci_local.py .github/workflows/ci.yml",
+     "o": "workflow: CI  | triggers: ['pull_request', 'push']\njob test (runs-on: ubuntu-latest)\n  - actions/checkout@v4          (an action from the marketplace; skipped here)\n  - actions/setup-python@v5      (an action from the marketplace; skipped here)\n  - Check the code compiles      passed\n  - Run the tests                passed\nresult: green: the pull request can be merged",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ghdemo",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q -c change-rate",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/rate=0.18/rate=0.12/' price.py",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -qam \"Change tax rate to 12%\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 ~/lab/ci_local.py .github/workflows/ci.yml; echo \"exit code: $?\"",
+     "o": "workflow: CI  | triggers: ['pull_request', 'push']\njob test (runs-on: ubuntu-latest)\n  - actions/checkout@v4          (an action from the marketplace; skipped here)\n  - actions/setup-python@v5      (an action from the marketplace; skipped here)\n  - Check the code compiles      passed\n  - Run the tests                FAILED (exit 1)\n    ==================================================================\n    FAIL: test_tax (test_price.T.test_tax)\n    ----------------------------------------------------------------------\n    Traceback (most recent call last):\n      File \"/home/student/lab/ghdemo/test_price.py\", line 4, in test_tax\n        def test_tax(self): self.assertEqual(with_tax(100), 118.0)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    AssertionError: 112.0 != 118.0\n    \n    ----------------------------------------------------------------------\n    Ran 2 tests in 0.001s\n    \n    FAILED (failures=1)\nresult: red: the pull request is blocked until this is fixed\nexit code: 1",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "a09588c696cd8230"
+ },
  "jenkins-1": {
   "blocks": [
    [
@@ -19758,6 +19837,78 @@
   ],
   "key": "0b31adb9d9bda9ac"
  },
+ "networking-9": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/api && cd ~/lab/api",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > api.py <<'EOF'\n> # A tiny JSON API with only the standard library: list, read, create and delete \"tasks\".\n> # Real projects use a framework such as FastAPI or Flask, but the HTTP underneath is exactly this.\n> import json, re\n> from http.server import BaseHTTPRequestHandler, HTTPServer\n> \n> TASKS = {1: {\"id\": 1, \"title\": \"Learn HTTP\", \"done\": False}}\n> TOKEN = \"demo-token\"                                   # in real life: a secret from the environment\n> \n> class API(BaseHTTPRequestHandler):\n>     def send(self, code, body=None):\n>         data = b\"\" if body is None else json.dumps(body).encode()\n>         self.send_response(code)\n>         if body is not None: self.send_header(\"Content-Type\", \"application/json\")\n>         self.send_header(\"Content-Length\", str(len(data))); self.end_headers(); self.wfile.write(data)\n>     def task_id(self):\n>         m = re.fullmatch(r\"/tasks/(\\d+)\", self.path); return int(m.group(1)) if m else None\n>     def do_GET(self):\n>         if self.path == \"/tasks\": return self.send(200, list(TASKS.values()))\n>         tid = self.task_id()\n>         if tid in TASKS: return self.send(200, TASKS[tid])\n>         self.send(404, {\"error\": \"no such task\"})\n>     def do_POST(self):\n>         if self.path != \"/tasks\": return self.send(404, {\"error\": \"not found\"})\n>         if self.headers.get(\"Authorization\") != f\"Bearer {TOKEN}\": return self.send(401, {\"error\": \"log in first\"})\n>         try: data = json.loads(self.rfile.read(int(self.headers.get(\"Content-Length\", 0))) or b\"{}\")\n>         except ValueError: return self.send(400, {\"error\": \"body is not valid JSON\"})\n>         if not isinstance(data.get(\"title\"), str) or not data[\"title\"].strip():\n>             return self.send(422, {\"error\": \"title is required\"})\n>         tid = max(TASKS) + 1; TASKS[tid] = {\"id\": tid, \"title\": data[\"title\"], \"done\": False}\n>         self.send(201, TASKS[tid])\n>     def do_DELETE(self):\n>         if self.headers.get(\"Authorization\") != f\"Bearer {TOKEN}\": return self.send(401, {\"error\": \"log in first\"})\n>         tid = self.task_id()\n>         if tid not in TASKS: return self.send(404, {\"error\": \"no such task\"})\n>         del TASKS[tid]; self.send(204)\n>     def log_message(self, *a): pass                     # keep the terminal quiet\n> \n> HTTPServer((\"127.0.0.1\", 8765), API).serve_forever()\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 api.py & sleep 1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -w ' -> %{http_code}\\n' http://127.0.0.1:8765/tasks",
+     "o": "[{\"id\": 1, \"title\": \"Learn HTTP\", \"done\": false}] -> 200",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -w ' -> %{http_code}\\n' http://127.0.0.1:8765/tasks/7",
+     "o": "{\"error\": \"no such task\"} -> 404",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -w ' -> %{http_code}\\n' -X POST http://127.0.0.1:8765/tasks -d '{\"title\": \"Write an API\"}'",
+     "o": "{\"error\": \"log in first\"} -> 401",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -w ' -> %{http_code}\\n' -X POST http://127.0.0.1:8765/tasks -H \"Authorization: Bearer demo-token\" -d '{\"title\": \"Write an API\"}'",
+     "o": "{\"id\": 2, \"title\": \"Write an API\", \"done\": false} -> 201",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -w ' -> %{http_code}\\n' -X POST http://127.0.0.1:8765/tasks -H \"Authorization: Bearer demo-token\" -d '{\"title\": '",
+     "o": "{\"error\": \"body is not valid JSON\"} -> 400",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -w ' -> %{http_code}\\n' -X POST http://127.0.0.1:8765/tasks -H \"Authorization: Bearer demo-token\" -d '{\"title\": \"\"}'",
+     "o": "{\"error\": \"title is required\"} -> 422",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -w ' -> %{http_code}\\n' -X DELETE http://127.0.0.1:8765/tasks/1 -H \"Authorization: Bearer demo-token\"",
+     "o": " -> 204",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -w ' -> %{http_code}\\n' http://127.0.0.1:8765/tasks",
+     "o": "[{\"id\": 2, \"title\": \"Write an API\", \"done\": false}] -> 200",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -o /dev/null -w 'PUT -> %{http_code}\\n' -X PUT http://127.0.0.1:8765/tasks/2",
+     "o": "PUT -> 501",
+     "x": 0
+    },
+    {
+     "c": "$ kill %1",
+     "o": "",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "1a5d7f8628aaf96c"
+ },
  "scenarios-1": {
   "blocks": [
    [
@@ -24204,6 +24355,28 @@
    ]
   ],
   "key": "69d9aaba21877ca8"
+ },
+ "start-6": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/formats && cd ~/lab/formats",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > formats.py <<'EOF'\n> # The same information in three formats you will meet every day, and the mistakes that bite beginners.\n> import csv, io, json\n> import yaml                                   # PyYAML: pip install pyyaml (already in the lab)\n> \n> as_json = '{\"name\": \"web\", \"replicas\": 3, \"ports\": [80, 443], \"env\": {\"MODE\": \"prod\", \"DEBUG\": false}}'\n> as_yaml = \"\"\"\n> name: web\n> replicas: 3\n> ports:\n>   - 80\n>   - 443\n> env:\n>   MODE: prod\n>   DEBUG: false\n> \"\"\"\n> as_csv = \"name,replicas,port\\nweb,3,80\\nweb,3,443\\n\"\n> \n> a = json.loads(as_json); b = yaml.safe_load(as_yaml)\n> print(\"JSON gives:\", a)\n> print(\"YAML gives:\", b)\n> print(\"same data?\", a == b)\n> rows = list(csv.DictReader(io.StringIO(as_csv)))\n> print(\"CSV gives rows:\", rows, \"<- every value is text, even 3\")\n> \n> print(\"\\nYAML surprises:\")\n> for text in ['country: NO', 'version: 1.10', 'version: \"1.10\"', 'time: 12:30', 'zip: 01234']:\n>     print(f\"  {text:18} -> {yaml.safe_load(text)}\")\n> \n> print(\"\\nIndentation is structure in YAML:\")\n> bad = \"env:\\n  MODE: prod\\n DEBUG: false\\n\"\n> try: yaml.safe_load(bad)\n> except yaml.YAMLError as e: print(\"  error:\", str(e).splitlines()[0], \"| line\", e.problem_mark.line + 1)\n> try: yaml.safe_load(\"env:\\n\\tMODE: prod\\n\")\n> except yaml.YAMLError as e: print(\"  a TAB:\", str(e).splitlines()[0])\n> try: json.loads('{\"name\": \"web\",}')\n> except json.JSONDecodeError as e: print(\"  JSON trailing comma:\", e.msg, \"at column\", e.colno)\n> \n> print(\"\\nConvert YAML to JSON (what many tools do inside):\")\n> print(\" \", json.dumps(b))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 formats.py",
+     "o": "JSON gives: {'name': 'web', 'replicas': 3, 'ports': [80, 443], 'env': {'MODE': 'prod', 'DEBUG': False}}\nYAML gives: {'name': 'web', 'replicas': 3, 'ports': [80, 443], 'env': {'MODE': 'prod', 'DEBUG': False}}\nsame data? True\nCSV gives rows: [{'name': 'web', 'replicas': '3', 'port': '80'}, {'name': 'web', 'replicas': '3', 'port': '443'}] <- every value is text, even 3\n\nYAML surprises:\n  country: NO        -> {'country': False}\n  version: 1.10      -> {'version': 1.1}\n  version: \"1.10\"    -> {'version': '1.10'}\n  time: 12:30        -> {'time': 750}\n  zip: 01234         -> {'zip': 668}\n\nIndentation is structure in YAML:\n  error: while parsing a block mapping | line 3\n  a TAB: while scanning for the next token\n  JSON trailing comma: Expecting property name enclosed in double quotes at column 16\n\nConvert YAML to JSON (what many tools do inside):\n  {\"name\": \"web\", \"replicas\": 3, \"ports\": [80, 443], \"env\": {\"MODE\": \"prod\", \"DEBUG\": false}}",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "d61aca2f77d0ba18"
  },
  "sysdesign-1": {
   "blocks": [

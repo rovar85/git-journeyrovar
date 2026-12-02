@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Walk me through the three parts of a chat API call and what each one is for. Then tell me how you would get a model to return a JSON object with no preamble, without a structured output API.
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The system message sets identity, rules and output constraints and persists across turns. The user message carries the task and changes every turn. The assistant prefill starts the model's reply for it, so a prefill of an opening brace makes the model continue as JSON with no preamble, on the providers that accept a partial assistant turn.
 :::
 
@@ -67,8 +70,11 @@ A system prompt of 2,000 words of rules leaves the model less room for the task.
 
 A teammate turned on the provider's JSON mode and says the extraction output is now guaranteed. What does JSON mode guarantee, what does it not, and what do you turn on instead?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 JSON mode guarantees that a finished output parses, nothing more; a response cut at the token limit can still fail, so check the finish reason first. It does not guarantee your keys, your types, your enum values or the absence of extra fields. Turn on the schema mode, where the provider takes a JSON Schema and constrains decoding to it, and keep a check on your side for the values that a schema cannot judge.
 :::
 
@@ -114,8 +120,11 @@ Under strict enforcement two failures disappear for a response that finishes, th
 
 You enabled prompt caching on a 15,000-token system prompt. The usage field for cache reads stays at zero on every request, while cache creation tokens are charged every time. What do you look for, and in what order?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Something above the cache breakpoint changes on every request. Look first for a timestamp or a request id at the top of the system prompt, then for tool definitions serialized in a changing order, then for near-duplicate text that differs by a byte between code paths, and then for a block under the minimum cacheable size. The cache matches prefixes only, so the first differing token turns everything after it into a miss.
 :::
 
@@ -164,8 +173,11 @@ In CI, build two requests through the production prompt builder with the same us
 
 A math assistant samples five reasoning paths per question and takes a majority vote. Accuracy did not move compared with a single path, and the bill is five times higher. The team set the temperature to zero for reproducibility. What happened, and what else do you check before you keep the voting?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 At temperature zero the samples should be identical, and only a nondeterministic serving stack makes them differ a little, so the five paths are close to one path counted five times and the vote changes almost nothing. The lesson samples at 0.7 so the paths differ enough for their errors to cancel. Then check that the final answer comes out in a fixed format, because without a line such as "The answer is" followed by the number the votes cannot be compared, and check that the single-path accuracy sits in the range where a vote helps, about 60 to 85 percent.
 :::
 
@@ -210,8 +222,11 @@ The system prompt asks for the final answer on the last line in a fixed form. Wi
 
 A classification prompt has eight output labels. One engineer wants twenty examples in the prompt to be safe, another wants none and a longer instruction. How many examples do you include, which ones, and what decides it?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Three to five for most tasks, and for a classifier with many labels one example per label, so eight here. Pick examples that are semantically close to the input and that cover every label, because similar examples beat random ones by 5 to 15 percent on classification. Below three the model has too little signal to extract the pattern; above five you pay context tokens on every call for diminishing returns.
 :::
 
@@ -277,8 +292,11 @@ def generate_constrained(model, tokenizer, prompt, fsm):
     return tokenizer.decode(ids)
 ```
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The mask sets the logit of every invalid token to negative infinity, so after the softmax those tokens carry zero probability and the sampler can only pick a token that keeps the output inside the grammar. The machine keeps the position in the grammar reached so far, and `valid_tokens` returns the tokens that advance it without leaving an accepting path. It can be faster because the search space shrinks, and because a position where only one token is valid needs no model call at all.
 :::
 
@@ -330,8 +348,11 @@ A grammar that is too strict makes the model invent a value, because no valid to
 
 An extraction service turns purchase-order emails into typed records. Name the ways a structured output call can fail, say which of them disappear under strict schema enforcement, and describe how the code should treat what remains.
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Three ways: a parse error, where the output is not JSON; a schema violation, where it parses but breaks a type, a required field, an enum or a range; and a refusal, where the model decides the input does not fit the schema. Strict enforcement removes the first two by construction for a response that finishes. The refusal stays, and it must be a typed outcome that the code logs and returns, never a retry. A response cut at the token limit can still fail to parse, so check the stop reason before you read the output.
 :::
 
@@ -380,8 +401,11 @@ The model declines because the input does not fit, for example the email was a p
 
 An agent has eight tools and keeps calling the wrong one. The tool descriptions are one or two words each, such as "gets weather". What does the description do, and how do you rewrite one?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The model reads the description to decide when and how to call the tool, so the description is a prompt for tool selection. Rewrite it as a full sentence that says what the tool does and what it returns, for example that it gets the current weather for a city and returns the temperature in Celsius and the conditions, and describe each parameter with an example value and an enum where the set is closed. Then validate the arguments against the schema before anything executes.
 :::
 
@@ -425,8 +449,11 @@ Write a set of queries with the expected tool for each; the lesson's exercise us
 
 You need two things from the same model: a typed summary of a support ticket, and the ability to look up the customer's account during the conversation. A teammate wants to build both as tools. Which mechanism fits each, and why does the distinction matter?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The ticket summary is structured output: the typed data is the final product, so use the schema mode and validate it. The account lookup is a function call: the model declares an intent to act, your code executes it and feeds the result back, so the output is an intermediate step. The two share the JSON Schema machinery but differ in what happens next, and mixing them hides which outputs are data and which are actions your code runs.
 :::
 
@@ -472,8 +499,11 @@ A record gets schema validation and a semantic check. An action gets argument va
 
 A classifier uses constrained decoding with a schema of two fields, `answer` and `reasoning`, in that order. The output is always valid JSON and the accuracy is worse than the free-text version was. What is wrong?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The field order. The model commits to the answer before it writes any reasoning, so the reasoning tokens never shape the answer, and you lose the gain that step-by-step gives. Put `reasoning` first and `answer` last; the schema stays valid, and no validator will ever flag the difference, because the order is logic and not formatting.
 :::
 
@@ -521,8 +551,11 @@ A free-text reply tends to explain before it concludes, so it had the chain by a
 
 You assemble a prompt from a system message, ten retrieved documents, the chat history so far and the user question. In which order do you place them, and what evidence decides it?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Put the system prompt and the critical instructions first, the current question and the most relevant context last, and the lowest-priority material in the middle. The evidence is the lost-in-the-middle finding: with one relevant document among 20, accuracy was 85 to 90 percent when it sat first or last and fell to 60 to 70 percent in the middle. If a key point has to sit in the middle, repeat it at the end.
 :::
 
@@ -577,8 +610,11 @@ The lesson's function sorts the documents by score, sends the odd ranks to the f
 
 Take-home. Build an agent memory with two tiers: a fixed-size main context and an unbounded searchable store, plus the tools that move facts between them. Show a trace where the main context fills, something is evicted, and a later question is still answered from the store. Standard library only. Explain your eviction and citation choices.
 
+:::note How to answer it
+Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Treat the main context as RAM and the store as disk. Give the main context a cap, a pinned core section and a message list that compacts its oldest entries when the cap is passed; give the store records with an id, text, tags, a session id and a turn id, and a token-overlap search. Expose the memory tools, write three facts, overflow the main context, and answer the follow-up by searching the store and splicing the result into the next turn.
 :::
 

@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 After a routine upgrade of the tracing SDK, the token usage panels show zero for every model, while request counts and latency panels look normal. Nothing else was deployed. Where do you look first?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Look at the attribute names on the spans the service emits now. The GenAI conventions are still marked as in development, and they have renamed attributes before: the input token count moved from `gen_ai.usage.prompt_tokens` to `gen_ai.usage.input_tokens`. If the SDK emits the new name and the dashboard queries the old one, every token panel reads zero while counts and latency keep working. Pin the conventions version you emit, and set the stability opt-in so that the names do not move under you.
 :::
 
@@ -62,8 +65,11 @@ The capstone's tests assert that the canonical attributes are present on emitted
 
 Your service makes more than a million model calls a day. Keeping every trace now costs more than the model calls themselves. Design a retention policy that keeps the traces you will need during an incident and drops the rest.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Sample by rule, not by a flat rate. Keep every errored trace and every high-cost trace, keep a small share of the successes, and keep the aggregates always. Make the decision at the collector with a tail sampler after the trace completes, so that the rule can see the status and the cost. The capstone keeps all errored traces and 10 percent of the successes.
 :::
 
@@ -117,8 +123,11 @@ Spans go to a columnar store for queries, and raw events go to object storage fo
 
 An incident triage agent proposes a root cause for every alert. The on-call team stopped trusting it after several confident wrong answers. Which pattern from the SRE lesson raises the trust in its output, and what does the team do when the pattern says the agent is unsure?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Run two models independently on the same incident. When they agree on the root cause, confidence is high. When they disagree, the system escalates to a person with both hypotheses and their evidence visible, instead of picking one. The pattern filters invented root causes at a low cost, and the disagreement itself tells the responder that the incident is uncertain.
 :::
 
@@ -164,8 +173,11 @@ Two models that share training data can agree and be wrong together. Agreement r
 
 A regression ships. One of your prompts starts to leak fake customer identifiers in about one answer in a hundred. Design the observability pipeline so that an alert reaches a person within five minutes of the first bad answer, and say what each stage adds to that clock.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Instrument every model call with GenAI-convention spans and ship them over OTLP to a collector. Run a cheap pattern check on every output at the collector, run a judge over the sampled traces on a short schedule, write the scores back as eval spans, export the aggregates as metrics, and alert when the leak score crosses a threshold. The five minutes are the sum of the scrape interval, the judge batch window and the alert routing, so each stage has to be short, and the sampler must keep enough traffic to see a one-in-a-hundred event. The five-minute target covers only the leaks that the pattern flags or the sampler keeps.
 :::
 
@@ -218,8 +230,11 @@ The capstone's regression probe injects a bug that leaks fake identifiers in one
 
 Your agent uses three tool servers over the MCP protocol. Two of them speak streamable HTTP, and one runs as a local subprocess over stdio. Design how a single trace id reaches all three, and say what each server has to do when it arrives.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 For the HTTP servers, inject the W3C `traceparent` header into every request, as any traced HTTP client does. The stdio transport has no headers, so put the same value into the `_meta` field of each JSON-RPC request until the protocol adds a standard field for it. Each server reads the value, opens its own span as a child of that context, writes the trace id into its logs, and passes the context on if it calls anything else.
 :::
 
@@ -270,8 +285,11 @@ One waterfall: the agent step, the tool call, the server's work. A hang appears 
 
 Your team must choose an observability stack for a new model service. Half the team wants an all-in-one platform with evals, prompt versions and session replays. The other half wants a thin gateway that records every call and nothing more. How do you decide, and which pattern lets you avoid the choice?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Decide on four axes: the framework you run on, the license you can accept, the budget, and whether you must self-host. A bundled development platform fits a team that iterates on prompts and needs evals tied to traces. A gateway or telemetry tool fits a team that needs portable instrumentation that does not depend on a framework. The pattern that avoids the choice is to emit OpenTelemetry spans with the GenAI conventions from every call and ship them to more than one place: a gateway for day-to-day, an eval platform for regressions, and an archive for long-term analysis.
 :::
 
@@ -345,8 +363,11 @@ A colleague opens a review that adds tracing to the agent. The branch emits this
 }
 ```
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The span marks a model call as INTERNAL, has no parent, and uses an old attribute name for the input tokens. It omits the provider, the output tokens, the response model and the response id, and it writes the prompt text, with a card number in it, into the trace. Fix the kind and the parent link, use the current attribute names, add the missing attributes, and move the content out of the span.
 :::
 
@@ -392,8 +413,11 @@ The GenAI conventions are still marked as in development, and they have renamed 
 
 You run a canary for a new model. The team wants a rule that stops the rollout when the canary and the baseline differ on any metric. Design the gates so that they catch a real regression and let a healthy rollout through.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Write each gate as a multiplier above the baseline, never as equality. Gate on five metrics: latency percentiles, cost per request, error and refusal rate, output length distribution and user feedback rate. Put every threshold above the run-to-run variance, which the lesson measured at up to 15 percent on identical inputs, and hold each step long enough to collect the samples the gate needs.
 :::
 
@@ -445,8 +469,11 @@ A halt is only useful when the rollback is fast. Keep the traffic share in a pol
 
 A product manager reads the experiment dashboard every morning and wants to end the test on the first day the variant looks significant. Twenty other experiments run this quarter under the same plan. What is wrong with it, and what do you offer instead?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A fixed-sample test assumes one look at a sample size chosen in advance. Looking every day and stopping at the first significant result gives noise many chances to cross the line, so the false positive rate climbs. Offer a sequential test, which stays valid under repeated looks and still allows an early stop on a clear winner. Across many experiments, correct for multiple comparisons, and reduce variance with pre-experiment data so each test needs fewer samples.
 :::
 
@@ -492,8 +519,11 @@ A sample ratio mismatch check catches a broken assignment before you read any re
 
 During a provider slowdown, the provider began to return rate-limit errors. Within minutes your own service ran out of memory and crashed, although your incoming traffic had not changed. Reconstruct what happened, and fix the retry policy.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The gateway retried every rate-limited call, and each waiting retry kept its connection, its buffers and its request state in memory. The retries multiplied the in-flight concurrency several times over the real traffic, and the memory went with it. Fix the policy with exponential backoff and jitter, a small fixed number of attempts, a cap on in-flight requests, and a fallback chain that fails over instead of waiting.
 :::
 
@@ -552,8 +582,11 @@ The chaos lesson's first model-specific experiment injects a provider rate-limit
 
 A vendor demo shows an operations agent that repairs incidents on its own. Your director asks which actions you would let such an agent take on the model service without a person in the loop. Draw the line and defend it.
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Allow a narrow set that was approved in advance: restart a pod, revert one named deployment, scale a pool inside approved bounds, and flip an approved feature flag. Keep everything that changes the shape of the system behind a person: topology, resource limits, new code, access rights and databases. The agent proposes, a person approves the judgment calls, and the safe set grows only as the agent builds a record.
 :::
 
@@ -604,8 +637,11 @@ The architecture is a supervisor over log, metric and runbook agents, a hypothes
 
 You run a chaos experiment in production. One model provider returns rate-limit errors for part of the fleet, so that you can watch the fallback. Alerts start to fire while it runs. Design the safety plane that keeps this from turning into an incident, and explain how on-call tells an experiment failure from a natural one.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Three guards sit in the safety plane: a burn-rate alert that pauses the experiment when the daily error-budget burn passes twice the expected rate, suppression windows that silence the non-experiment alerts inside the blast radius, and a tag on the trace id of every error that the experiment causes. On-call reads the tag. An untagged error inside the window is natural and gets the normal response.
 :::
 
@@ -658,8 +694,11 @@ Choose a share of the fleet small enough that the fallback capacity on the other
 
 Take-home. You receive a candidate model, a baseline model, and one week of production request logs with the latency, the token counts and the user feedback of each request. Deliver a rollout plan and a simulator that executes it: a shadow phase, a canary ramp with gates, and a rollback. Inject at least two regressions and show where the plan halts for each one. The logs hold user feedback only for the responses that users saw, so state how the simulator produces feedback for the candidate.
 
+:::note How to answer it
+Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Build a simulator that replays the logs through both models, computes the five gate metrics per step, and advances the ramp only when every gate holds for the required number of windows. Set each threshold above the baseline's own run-to-run variance, which you measure by replaying the baseline against itself. Inject a cost regression and a quality regression, and show the step at which each one halts and the rollback that follows.
 :::
 
@@ -707,8 +746,11 @@ The gate evaluation code and the noise-floor measurement become the checks of th
 
 A model trained on your logs, GPU temperatures and error patterns predicts most outages ten to fifteen minutes before they happen. The team wants to ship it as a dashboard panel. Design what the system does with a prediction, and defend the design.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A prediction with no action is a dashboard, and nobody watches a dashboard at three in the morning. Write a policy per prediction class: page the on-call, drain the suspect node or pool before it fails, or scale within approved bounds, and record every prediction with its outcome. Start with the page, measure the precision on live incidents, and promote a class to an automatic drain only when its false alarm rate is acceptable and a person has approved that drain as a pre-approved action in the runbook.
 :::
 

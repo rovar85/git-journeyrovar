@@ -130,8 +130,11 @@ The environment module declares the new name `SGLANG_FORCE_SHUTDOWN`. Its compat
 4. A longer grace period was proposed. What decides the right value, and why does the output cap come first?
 5. Name the two ways a server skips the drain, and the environment variable trap at this version.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The wrapper was the incident. It turned one SIGTERM into a signal for every process, the scheduler died before the parent could drain, and the parent reported a crash it did not cause. The fix is to make `sglang serve` the main process of the container, with `exec` in the script or as the entrypoint, so that the orchestrator's signal reaches the server alone. The capture is the proof: with the signal sent to one process, the request for 3000 tokens finished, `/health` returned 503 during the drain, and the exit code was 0.
 :::
 
@@ -399,8 +402,11 @@ So after a cancel that errors, call `GetTask`. Canceled means an earlier cancel 
 4. Which call tells the supervisor whether to keep going, and what are its three possible outcomes?
 5. How does the supervisor continue the work that the canceled task was doing?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Nothing was stuck. The supervisor's retry rule treated a permanent state as a transient error, and the engineer's "Try again" repeated the same mistake with a message. The fix is in the client. When `CancelTask` returns an error, the supervisor calls `GetTask` once and reads the state. A terminal state closes the entry. The code -32004 is read with its metadata, because the same code also covers a card without streaming and a card without an extended card. To continue the work, the supervisor starts a new task in the same context and names the finished task in `referenceTaskIds`. It never sends a message to a terminal task. In the capture, every call after the cancel is one request and one definitive answer, which is what the shutdown now takes: one pass over the list.
 :::
 
@@ -574,8 +580,11 @@ Our first EAGLE3 runs had no clock lock. At one user, the run with no speculatio
 5. With that protocol, what did graphs change on this card, and where did the result surprise us?
 6. The same mistake appeared in a speculative decoding test on another engine. What was the clock gap there, and what did the team do with those runs?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The first A/B was void. The card ran at 360 MHz with the thermal slowdown active, the clock was not recorded, and the two sweeps did not share a clock. Any conclusion about graphs from those tables is a conclusion about heat.
 :::
 
@@ -728,8 +737,11 @@ note: Read the Check line for the case of a fraction that is too low.
 5. Which direction do you change the share, by how much per try, and what do you read after each try?
 6. The engine did not run out of memory and did not crash. Why is the low direction of this flag harder to notice than the high direction?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The engine share of 0.02 left a pool of 3082 tokens, and the rollout of one step took 386 s against 61 s at 0.25 and about a minute at the default of 0.4. The reward stayed in range because the answers were the same work, only in many more rounds. The fix is to put the share back to 0.4, or to 0.25 when the trainer needs more room, and never below the point where the pool stops holding a full step.
 :::
 
@@ -974,8 +986,11 @@ Five SDKs infer the context for the agent and store the message as sent, and the
 4. Which states must a wait loop stop on, and what is the next step for each of them?
 5. The planner had the branch name in its own context. Why did the loop never use it?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The loop had the wrong stop set. It waited for three terminal states and treated everything else as "still running", so an interrupted task looked like a slow one. The fix adds the two interrupted states to the stop set and gives each a branch. For `TASK_STATE_INPUT_REQUIRED`, the planner reads the status message and answers with a new message that carries the task id and the context id of the parked task. For `TASK_STATE_AUTH_REQUIRED`, it hands the request to whoever approves and subscribes or polls. For `TASK_STATE_REJECTED`, it stops and follows the message. The capture proves the path: the reviewer finished one call after the answer and returned the review artifact, and the kit's planner log shows the same handling end to end.
 :::
 
@@ -1173,8 +1188,11 @@ error: deny network rule: deny:   "example.com" conflicts with existing allow ru
 5. An explicit deny gives a different body. How do you tell the two denials apart from inside the sandbox and from the host?
 6. Why was the deny rule refused the first time, and what is the right order of operations?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 There was no outage. `example.com` is not on the allow list of the balanced preset, which has 194 hosts. The proxy denied the connection as an implicit default and answered inside TLS with a 403 and an approval message. A sandbox-scoped allow rule turned the same request into a tunnelled 200 from the origin. The agent's report was wrong in the way the lesson on failure modes predicts: it read one status code and reported a cause it had not checked.
 :::
 

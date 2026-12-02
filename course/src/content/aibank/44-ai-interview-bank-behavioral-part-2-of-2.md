@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your manager wants a feature finished faster and suggests that you run two coding agents, or two engineers, in parallel on it. Tell me about a time you had to make that call. How did you decide, and what did you put in place before anyone started?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 I delegate only when the work is really independent: two investigations that answer different unknowns, two implementations with disjoint files and contracts, a reviewer who only reads, or a slow external check that runs while local work continues. When the parts need the same files, the same open decision or the same mutable environment, I keep them serial, because a parallel split then converts one clear task into a coordination problem. Before anyone starts, each unit gets a goal, an owner, exclusive write paths, dependencies, a proof and a handoff.
 :::
 
@@ -74,8 +77,11 @@ The time this mattered most, the two halves looked independent but both needed t
 
 You hand a task to a coding agent, or to a new engineer, to add a read-only diagnosis step to an incident tool. Last time the brief was two sentences and the result guessed the system. The time before, the brief was a twelve-page design and the result transcribed a mistake in it. How do you write this one?
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 I write an executable contract with six surfaces: the outcome, the invariants that must always hold, concrete examples, non-goals, a decision policy, and the proof required before completion. Every decision is marked locked, bounded or delegated by its consequence and reversibility. The production-write boundary is locked, the time budget for the data source is bounded, and local structure and names are delegated with an explanation required.
 :::
 
@@ -135,8 +141,11 @@ A unit test proves a local function contract. A wire test proves serialization a
 
 Your organization wants to let coding agents merge changes without a human in the loop for a class of tasks. You are asked to write the policy that says which decisions an agent may make on its own. How do you draw that line, and how does it move over time?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The line follows consequence and reversibility, not task difficulty. A human keeps the choices that change public behavior, risk, authority or irreversible cost; an agent owns bounded investigation, implementation, verification and review. I express that as locked, bounded and delegated decisions in each task contract, and I widen the delegated set only where evidence and rollback are strong, which is calibrated autonomy rather than a fixed switch.
 :::
 
@@ -187,8 +196,11 @@ Proof must match the claim. A unit test does not prove a public interface path, 
 
 You inherit a team that collects traces, evaluation scores, support tickets and incident logs for an assistant. Nobody can name a change that any of it caused. Design the mechanism that turns those signals into improvements, and tell me how you keep it from becoming another backlog.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The missing piece is promotion: a defined path from an observation to a durable change with an owner and proof. Each signal is connected to an outcome, a constraint or an assumption, traced to a root cause, and routed to the earliest layer that owns that cause, which is evaluation, context, policy, runtime or a shaped backlog item. Every resulting action carries one owner, a priority from consequence and recurrence, the artifact to change, the verification, a review window and a retirement condition, so the loop produces controls that are later re-examined rather than rules that only accumulate.
 :::
 

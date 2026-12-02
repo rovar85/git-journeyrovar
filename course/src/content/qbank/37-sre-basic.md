@@ -232,6 +232,17 @@ FinOps = shared responsibility for cloud cost between engineering, finance and b
 - **Storage tiering** - S3 lifecycle to Infrequent Access / Glacier; shorter log retention.
 - **Data transfer** - NAT gateway and cross-AZ traffic are often the hidden cost; VPC endpoints help.
 
+**Example:** find who spends what, then act on the biggest line first.
+```bash
+# Last month's cost per team (needs a "team" cost-allocation tag)
+aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 \
+  --granularity MONTHLY --metrics UnblendedCost --group-by Type=TAG,Key=team
+# Volumes nobody is using (paying for nothing)
+aws ec2 describe-volumes --filters Name=status,Values=available \
+  --query "Volumes[].[VolumeId,Size,CreateTime]" --output table
+```
+A worked number: 20 m5.xlarge instances average 18% CPU. Moving them to m5.large halves that compute bill; covering the steady remainder with a 1-year Savings Plan typically saves a further 20 to 30%.
+
 :::say
 FinOps means making cloud cost visible and owned by the teams who create it, then continuously optimizing. My basics are tagging and budgets for visibility, rightsizing and Savings Plans or Spot for compute, lifecycle policies for storage, and regular audits for orphaned resources like unattached volumes and PVCs.
 :::

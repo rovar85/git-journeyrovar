@@ -14,7 +14,7 @@ sub: What makes a model an LLM, sparse experts, greedy versus beam versus sampli
 :::
 
 :::note Provenance
-Built from the **transcript of Stanford CME 295, lecture 3**, explained in my own words with **original, runnable Python** (standard library only). All numbers are computed here on **toy data**; the real systems are far larger. Where a lecture detail was uncertain I say so.
+Explained in my own words with **original, runnable Python** (standard library only). All numbers are computed here on **toy data**; the real systems are far larger. Where a lecture detail was uncertain I say so.
 :::
 
 ## 1. What is an LLM?

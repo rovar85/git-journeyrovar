@@ -133,8 +133,11 @@ vLLM 0.6B     925     148                   1,163                  184
 4. What do the prefill lines prove, and what do they not prove?
 5. How do you run the sweep again so that the result is trustworthy?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The prefix cache made the result. The kit reused one seed and one server and never flushed the cache, so each run found the prompts of the run before it. The sweep with seeds 1, 2 and 3 gave a median of 209.98 ms at a cap of 8 and 416.37 ms at a cap of 32. With clean runs, the first token gets slower as the cap grows, as the queue predicts.
 :::
 
@@ -275,8 +278,11 @@ frac-low engine line: KV Cache is allocated. dtype: torch.bfloat16, #tokens: 308
 5. Estimate the trainer state of a 4B model with mixed precision and an Adam optimizer, and pick the largest model that fits this machine.
 6. What does a very small engine share cost, and which line in the engine log tells you before the run starts?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The kill was real memory pressure, not a false alarm. On unified memory the number that Ray reads includes the GPU allocations, so a kill at 95.2 percent means the machine is close to full for every process on it.
 :::
 
@@ -449,8 +455,11 @@ Run a sample of your own traffic with and without speculation. Keep your real ou
 5. What is the random dataset made of, and why did it hide both the loss and the gain?
 6. Give one setting per product, and the measurement on production traffic that confirms each.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 One setting cannot serve the three products, because the gain of speculation is a property of the traffic, not of the engine. For the math tutor, EAGLE3 stays on: 648 to 660 tokens per second against 397 at 32 users, and 33.3 to 34.3 ms per token against 65.5 at 8 users. For the code assistant, EAGLE3 is the first choice, 566 to 581 against 365 to 366 at 32 users, and n-gram is a cheaper second that pays on code at 8 users, 58.2 to 58.8 against 65.9 to 66.4, if its P99 ITL stays inside the product's target. For the support chat, EAGLE3 comes off at busy hours: on ShareGPT at 32 users it gave no more output and moved the median first token from 2.7 to 3.0 s up to 5.7 to 7.0 s. If the chat wants the 8-user gain, it needs a user cap per replica low enough that the pool is never the limit.
 :::
 
@@ -607,8 +616,11 @@ Acceptance did not fall from 128 tokens to about 2,000 tokens on these datasets.
 5. Acceptance stayed between 2.32 and 2.69 tokens per step on long answers. Why would you still measure it on the longest answers that your users get?
 6. Design the rollout: which depth, which limits you set by hand, which metrics you read, and which runs come before production.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 For this model and draft on the L4, the right depth is 3. With the clock locked it gave 1.6 times the output at 32 users and tied depth 5 at one user, while depth 5 lost output under load. The first team measured depth 5 at one user and read that result as a property of speculation.
 :::
 
@@ -797,8 +809,11 @@ users   median TPOT default / batch-invariant   output tok/s default / batch-inv
 5. The counts table separates three causes. Which one does a cache reset fix, which one needs batch-invariant kernels, and which one is neither a bug nor fixable by a flag?
 6. Write the protocol for an evaluation that must repeat exactly, and say what you give up for it.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The weights and the tokenizer were fine. A repeat after a cache flush gave identical text for every prompt. Three causes changed the scores: the prefix cache, which ran a different prefill path for a warm prompt, the batch that each request landed in, and the dtype, which the team had not held fixed between the two endpoints.
 :::
 
@@ -960,8 +975,11 @@ At 64 users the pair gave 114.7 tok/s routed by tokens, against 41.7 with round 
 4. Would two copies with equal pools have doubled the capacity? What would you read before you claim it?
 5. Name two fixes that keep both cards and one that does not, and say which of them the manual measured.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The node is not broken. The second card carries another tenant, and both layouts answered that fact in their own way: the balance check stopped the first layout before it loaded, and the second layout gave one copy a pool of 2,925 tokens and then fed it every second request. The team went back to one L4 for production traffic, because it beat the pair at every load, and asked for the pods to move. With two whole cards, they will start `--dp-size 2` again and accept it only after the two `#tokens` lines of the `DP0` and `DP1` ranks read about the same.
 :::
 

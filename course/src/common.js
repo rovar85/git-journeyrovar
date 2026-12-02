@@ -131,6 +131,13 @@ window.H = (function(){
     H.hydrate = hydrate;
     H.hydrateAll = function(){ return hydrate(chapters); };
     H.onHydrate = function(f){ hydrateHooks.push(f); };
+    /* ---- animated track scenes (src/motion.py) ---- */
+    var REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function sceneHTML(id, icon){
+      var k = (window.SCENEKIND || {})[id] || "terminal", svg = (window.SCENES || {})[k] || "";
+      return icon ? svg.replace(/<animateMotion[^>]*\/>/g, "").replace('viewBox="0 0 640 150"', 'viewBox="150 10 340 130"') : svg;
+    }
+    function settle(root){ if(REDUCE) $$("svg", root).forEach(function(v){ try{ v.pauseAnimations(); }catch(e){} }); }
     function inTrack(t){return chapters.filter(function(c){return c.dataset.track===t})}
     function quizId(c){var q=$(".quiz",c);return q?q.dataset.quiz:null}
     function isDone(c){var id=quizId(c);return id?H.store("agentschool-"+id)!==null&&H.store("agentschool-"+id)!==undefined:false}
@@ -148,7 +155,7 @@ window.H = (function(){
         tracks.filter(function(t){return t.group===g}).forEach(function(t){
           var cs=inTrack(t.id),done=cs.filter(isDone).length;
           var a=document.createElement(cs.length?"a":"div");a.className="tcard"+(cs.length?"":" soon");if(cs.length)a.href="#"+t.id;
-          a.innerHTML='<b>'+esc(t.name)+'</b><span class="lvl">'+esc(t.level)+'</span><p>'+esc(t.blurb)+'</p><p class="why"><i>Why: '+esc(t.why)+'</i></p><div class="prog">'+(cs.length?'<span class="pbar"><i style="width:'+Math.round(done/cs.length*100)+'%"></i></span> '+done+' of '+cs.length+' lessons':'Coming soon')+'</div>';
+          a.innerHTML=(cs.length?'<span class="ticon">'+sceneHTML(t.id,true)+'</span>':'')+'<b>'+esc(t.name)+'</b><span class="lvl">'+esc(t.level)+'</span><p>'+esc(t.blurb)+'</p><p class="why"><i>Why: '+esc(t.why)+'</i></p><div class="prog">'+(cs.length?'<span class="pbar"><i style="width:'+Math.round(done/cs.length*100)+'%"></i></span> '+done+' of '+cs.length+' lessons':'Coming soon')+'</div>';
           grid.appendChild(a);
         });
         box.appendChild(grid);
@@ -186,9 +193,9 @@ window.H = (function(){
       hub.hidden=(view!=="hub");
       head.hidden=(view==="hub");
       chips.innerHTML="";
-      if(view==="hub"){drawHub();return}
+      if(view==="hub"){drawHub();settle(hub);return}
       var t=byId[view],cs=inTrack(view),done=cs.filter(isDone).length;
-      head.innerHTML='<div style="padding-top:28px"><a href="#hub">← All tracks</a><span class="hand" style="display:block;margin-top:14px">'+esc(t.level)+'</span><h1>'+esc(t.name)+'</h1><p class="lede">'+esc(t.blurb)+'</p><p style="color:var(--muted)">'+done+' of '+cs.length+' lessons completed (a lesson counts when you finish its quiz).</p><h3>Lessons</h3><div class="road">'+cs.map(function(c,k){return '<div><span>'+(k+1)+'</span><p style="margin:0"><a href="#'+c.id+'" style="text-decoration:none;color:inherit"><b>'+esc(c.dataset.road)+'</b></a><small>'+esc(c.dataset.sub||"")+'</small></p></div>'}).join("")+'</div></div>';
+      head.innerHTML='<div style="padding-top:28px"><a href="#hub">← All tracks</a><span class="hand" style="display:block;margin-top:14px">'+esc(t.level)+'</span><h1>'+esc(t.name)+'</h1><p class="lede">'+esc(t.blurb)+'</p>'+sceneHTML(view)+'<p style="color:var(--muted)">'+done+' of '+cs.length+' lessons completed (a lesson counts when you finish its quiz).</p><h3>Lessons</h3><div class="road">'+cs.map(function(c,k){return '<div><span>'+(k+1)+'</span><p style="margin:0"><a href="#'+c.id+'" style="text-decoration:none;color:inherit"><b>'+esc(c.dataset.road)+'</b></a><small>'+esc(c.dataset.sub||"")+'</small></p></div>'}).join("")+'</div></div>';settle(head);
       cs.forEach(function(c){var a=document.createElement("a");a.href="#"+c.id;a.textContent=c.dataset.title;a.dataset.t=c.id;a.className=isDone(c)?"done":"";chips.appendChild(a)});
     }
     function route(){

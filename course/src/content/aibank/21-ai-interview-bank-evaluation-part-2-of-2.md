@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 You compare two prompt versions by showing a judge model both outputs and asking which one is better. Version B wins 70 percent of the pairs. You then swap the two outputs and version A wins most of them. What went wrong, and how do you run the comparison?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The judge has position bias: it prefers the option it reads first. Your first run measured the order, not the prompt. Score every pair in both orders, count a win only when the same version wins twice, and treat split decisions as ties. Then report the win rate with a confidence interval.
 :::
 
@@ -64,8 +67,11 @@ Also check length. If version B is longer, the judge may reward verbosity. Norma
 
 Two engineers ran the same judge on the same 100 answers with the instruction "rate from 1 to 5 how good the answer is" and got means almost a full point apart. How do you rewrite the rubric so the scores become reproducible, and what else goes into the judge prompt?
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Anchor every level to behavior a reader can check. A rubric that states what a 5, a 4 and a 3 look like reduces judge variance by 30 to 40 percent compared with an unanchored scale. Score several criteria separately, give the judge the input, the output and the reference, and ask for the reasoning next to the number.
 :::
 
@@ -114,8 +120,11 @@ Run the judge three times on each case and compute an agreement statistic across
 
 Your multiple choice eval reports an expected calibration error of 0.02 on a hundred predictions with ten bins, and the team calls the model well calibrated. What does that number measure, what does it miss, and which second number do you add?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 ECE bins predictions by confidence and averages the gap between confidence and accuracy, weighted by bin size. With ten bins and a hundred predictions you cannot tell 0.02 from noise, and inside one bin overconfident and underconfident predictions can offset each other in the bin average. Add the Brier score, the mean squared error between confidence and outcome per prediction, and report how many bins were populated.
 :::
 
@@ -162,8 +171,11 @@ For multiple choice, a softmax over the option log likelihoods. For free text, t
 
 Design the evaluation gate that runs on every pull request that touches prompts or model code for a support assistant. Say what runs, what blocks the merge, what it costs per month, and how you stop the gate from blocking on noise.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Trigger on changes to the prompt and model paths, run a fixed versioned suite of about 200 cases through the proposed prompt, score four anchored criteria with a frozen calibrated judge, and compare with the stored scores of the last known good baseline. Block when any criterion drops beyond the threshold and the interval on the difference excludes zero, and store the results as artifacts. With a small judge tier a 200 case run costs about 4 dollars, so ten merges a week cost about 160 dollars a month.
 :::
 
@@ -217,8 +229,11 @@ At 50 cases the interval is 19 points wide and a 5 percent regression is invisib
 
 Your eval report shows two kinds of numbers: a pass rate, which is the share of cases that scored 4 or more, and a mean judge score on a 1 to 5 scale. A reviewer asks for error bars on both. Which interval do you use for each, and why not the same one?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Use a Wilson interval for the pass rate and a bootstrap interval for the mean score. A pass rate is a proportion, and the Wilson interval stays correct at small samples and near zero or one, where the normal approximation breaks. A mean of ordinal judge scores has no clean closed form, and the bootstrap resamples the scores with replacement and works with any distribution.
 :::
 
@@ -263,8 +278,11 @@ Neither interval compares two systems by itself. For two prompt versions that ra
 
 A colleague's perplexity eval computes the cross entropy at every position of every padded batch, averages it over the batch, exponentiates, and then averages the per batch values. The reported perplexity looks very good and gets better whenever the batch size grows. Read the description, name the bugs and give the correct computation.
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 There are three bugs: pad positions sit in the denominator, so the loss is diluted and the number improves with more padding, which is what a larger batch brings. Averaging per batch gives each token of a short batch more weight than each token of a long batch. And the targets must shift by one, because the logits at a position predict the next token. Sum the loss over real target positions across the corpus, count those positions, divide once, and exponentiate.
 :::
 
@@ -316,8 +334,11 @@ A perplexity below one is impossible; the total loss is negative, which most oft
 
 You must score generated code by running it. A teammate proposes a call to the interpreter's eval function inside the harness process with a try block around it. Design the execution contract instead, and say how a timeout, a crash and a denylist hit each appear in the result.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Run every candidate in a fresh interpreter subprocess with a wall clock timeout, an output cap and an import denylist, never in the harness process. The score is the fraction of assertions that pass. A timeout, a syntax error, an assertion failure and any other crash each map to a distinct exit reason, so a reviewer can tell a slow solution from a wrong one while the score for most of them is zero.
 :::
 
@@ -376,8 +397,11 @@ Not a sandbox for untrusted code from the open web, not a home for stateful task
 
 Your judge returns a JSON object with a score for each case. The pipeline parses it, and mean faithfulness rose from one week to the next with no change to the product. The logs show that the judge's output failed to parse on a growing share of cases. Explain the rise and fix the pipeline.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A parse failure becomes a missing score, and the aggregate silently drops missing scores. The cases that fail to parse are often the worst outputs, so dropping them lifts the mean. Catch the failure explicitly, record it as its own outcome, count it against the score or report it next to the mean, and alert when the failure share grows.
 :::
 
@@ -423,8 +447,11 @@ Recompute last week's mean with failures counted as zero. If the rise disappears
 
 You run three candidate models on the same fifty tasks and must publish a leaderboard with a winner. The means are 0.78, 0.75 and 0.10. The second team says their model is tied with the first. Design the aggregation and the statistics that settle it.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Report a mean with a bootstrap interval, a win rate, and a paired interval on the difference for each pair of models. Resample the tasks with replacement to get the interval on each mean. For the tie claim, bootstrap the per task difference between the first two models; if that interval includes zero, the leaderboard shows them as tied.
 :::
 
@@ -474,8 +501,11 @@ Task weighting; every task counts the same. And independence: ten arithmetic ite
 
 Two harnesses in the repository compute pass at k. The first takes the empirical pass rate p and returns `1 - (1 - p) ** k`. The second takes the sample count n, the pass count c and k, and returns `1 - C(n - c, k) / C(n, k)`. Read both. When do they agree, when do they differ, and which one goes in the report?
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The first formula treats every draw as independent with success probability p and is a plug in estimate. The second counts the exact chance that k samples drawn from the n you ran contain at least one pass, and it is the unbiased estimator that code generation benchmarks use. They agree only as n grows large; for the samples you ran, the plug in is lower and noisier, and it extrapolates when k exceeds n. Report the unbiased one with the raw counts next to it.
 :::
 
@@ -540,8 +570,11 @@ Run n samples per task with n at least k, as in the capstone's example of ten sa
 
 Your team will adopt a new model next quarter and needs a long context evaluation that runs again on every future upgrade. Design the battery for a product that answers questions over long documents and sometimes has to combine facts from several places: the tests, the sampling grid, the metrics, the cutoffs and the regression procedure.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Build a fixed in house harness with three parts: a needle grid over depth and length on your own documents, a multi hop variable tracing task at the same lengths, and a slice of real long document questions. Sample five depths at each length and record pass rates, time to first token and cost per query. Publish two cutoffs, the effective retrieval length at a 90 percent pass and the effective reasoning length at 70 percent, and rerun the same harness on every upgrade.
 :::
 
@@ -590,8 +623,11 @@ Keep the harness fixed and version it. Run it on every candidate model and publi
 
 Take home. We give you a small instruction tuned model, a held out corpus, a set of short factual prompts with gold answers, a set of open form prompts with reference answers, and no network access. Build an evaluation pipeline that reports more than one number and explains its aggregate, and describe how it would run in CI once a network and a judge model are available. What do you deliver, and what do you leave out on purpose?
 
+:::note How to answer it
+Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Deliver one runnable file with four evals: held out perplexity with honest token accounting, normalized exact match on the factual set, token F1 on the open form set, and a deterministic mock judge on a 1 to 5 scale with the same interface a real judge will have. Report every per eval number, a weighted aggregate with the weights in a config, and per example records for diagnosis. Leave out the real judge, intervals on the aggregate and anything that needs a network, and say so in the readme.
 :::
 
@@ -639,8 +675,11 @@ The real judge, because there is no network and no human labels to calibrate it.
 
 A model you fine tuned jumped eight points on a public benchmark after you added a new web scraped corpus to the training mix. Leadership wants to announce it. Design the audit that tells you whether the jump is capability or leakage, and say what you would publish instead if it is leakage.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Audit for contamination before anyone announces anything. Search the new corpus for the benchmark questions and their close paraphrases and report the share found, then rerun the model on a versioned custom eval that the corpus cannot contain and diff the individual test cases against the previous model. If the overlap is material and the custom eval did not move, the jump is memorization, and you publish the custom eval result with the contamination share.
 :::
 
@@ -681,8 +720,11 @@ The custom eval numbers with intervals, the contamination share and the method, 
 
 A leaderboard ranks your candidate models by one aggregate score, and the top model wins by a small margin. A colleague on the code team says that the top model is the worst of the three on their work. Both read the same report. How is this possible, what does the aggregate hide, and how do you publish so that both readers are served?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The aggregate is a weighted mean, so a model can win overall and lose in one category, and a small margin can sit inside the interval on the mean. Publish the per category means next to the aggregate, with intervals, and print the weights. If the leaderboard also mixes scales, a task with a wider range dominates the mean without anyone noticing.
 :::
 

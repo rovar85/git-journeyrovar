@@ -15,7 +15,7 @@ sub: Why free-form output is hard to score, inter-rater agreement and Cohen's ka
 :::
 
 :::note Provenance
-Built from the **transcript of Stanford CME 295, lecture 8** (your file is labelled "diffusion-llms" by my fetch script, but its content is **evaluation**; diffusion is in lecture 9). Explained in my own words with **original, runnable Python** (standard library only). The **judge in the simulations is a mock** with built-in biases so that the biases and their fixes are measurable; no real model is called.
+Explained in my own words with **original, runnable Python** (standard library only). The **judge in the simulations is a mock** with built-in biases so that the biases and their fixes are measurable; no real model is called.
 :::
 
 ## 1. What are we evaluating?

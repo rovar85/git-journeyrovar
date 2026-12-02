@@ -48,6 +48,7 @@ M["networking"] = dict(
   H("Link layer", "ARP maps the next hop's IP to a MAC; switches forward frames on a LAN.", 1, 3),
   H("Firewall and NAT", "nftables/iptables filter and rewrite addresses on the way (chains, tables, SNAT/DNAT).", 7),
   H("TLS and verification", "Certificates, chains, SNI; ping, traceroute, curl -v, dig, tcpdump to prove each hop.", 8),
+  H("APIs", "HTTP methods, status codes, JSON bodies, tokens; a real API called with curl.", 9),
  ],
  tips=[
   "Test in layers, bottom up: ip a (address), ip route (path), ping gateway, ping IP, dig name, curl -v URL. The first failing step names the layer.",
@@ -74,6 +75,7 @@ M["git"] = dict(
   H("Remote", "fetch downloads, pull = fetch + merge, push uploads; upstream tracking links branches.", 3),
   H("Review and teamwork", "Pull requests, small commits, good messages, protected branches.", 3, 5),
   H("Undo and rescue", "restore, reset, revert, reflog: pick the one that does not destroy shared history.", 4),
+  H("GitHub and CI", "SSH keys, pull requests, branch protection, a GitHub Actions workflow that blocks a failing change.", 6),
  ],
  tips=[
   "reflog is the safety net: git reflog lists where HEAD has been, so almost any lost commit can be found and restored.",
@@ -450,7 +452,7 @@ M["aideep"] = dict(
   H("Prompting and RAG", "Prompt anatomy, validation, retrieval metrics, tools.", 5, 6),
   H("Agents", "Loop, state, patterns, evaluation harness, MCP.", 7, 8, 9, 10),
   H("Engineering", "Build, test, trace, secure and operate an agent; design and defend.", 11, 12, 13, 14),
-  H("Roadmap", "The ten-topic GenAI engineer roadmap mapped to every lesson, with free videos.", 15),
+  H("Roadmap", "The ten-topic GenAI engineer roadmap mapped to every lesson.", 15),
   H("Vectors", "Dot product, cosine and Euclidean distance; IVF and HNSW indexes; filters; where vectors live.", 16),
   H("Frameworks", "LangChain chains, structured output and tools; LangGraph state, memory, human-in-the-loop, supervisors.", 17, 18),
   H("Platforms and measurement", "Azure AI Foundry and AWS Bedrock concepts; RAG metrics and guardrails in code.", 19, 20),

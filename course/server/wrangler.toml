@@ -3,7 +3,7 @@ main = "worker.js"
 compatibility_date = "2025-01-01"
 
 [vars]
-PRICE_PAISE = "4900"                         # Rs 49.00
+PRICE_PAISE = "9900"                         # Rs 99.00
 PRODUCT = "course"
 ALLOWED_ORIGIN = "https://YOUR-DOMAIN"       # the site's origin; comma-separate more than one
 

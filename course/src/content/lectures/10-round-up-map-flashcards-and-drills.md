@@ -1,6 +1,6 @@
 ---
 track: lectures
-title: "Round-up: the map, flashcards and drills for LLM lectures notebook (CME 295, lectures 1 to 9)"
+title: "Round-up: the map, flashcards and drills for LLM lectures notebook (lectures 1 to 9)"
 short: Round-up
 sub: One end-to-end map, flashcards made from every lesson, the tips nobody tells you, the few pages worth reading, and what to drill in round 2.
 roundup: true

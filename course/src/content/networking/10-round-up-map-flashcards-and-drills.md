@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 8 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 9 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -34,6 +34,7 @@ Follow a single request down the stack and across the wire. Each networking topi
 6. **Link layer**: ARP maps the next hop's IP to a MAC; switches forward frames on a LAN. Lessons: [1](#networking-1), [3](#networking-3).
 7. **Firewall and NAT**: nftables/iptables filter and rewrite addresses on the way (chains, tables, SNAT/DNAT). Lessons: [7](#networking-7).
 8. **TLS and verification**: Certificates, chains, SNI; ping, traceroute, curl -v, dig, tcpdump to prove each hop. Lessons: [8](#networking-8).
+9. **APIs**: HTTP methods, status codes, JSON bodies, tokens; a real API called with curl. Lessons: [9](#networking-9).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/networking), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 

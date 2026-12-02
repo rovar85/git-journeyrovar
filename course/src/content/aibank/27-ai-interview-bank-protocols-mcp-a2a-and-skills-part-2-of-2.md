@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A tool that deletes notes, `notes_delete`, finds three notes that match the title the user gave. Design the confirmation flow under the current MCP revision: how the server asks the user to pick one and confirm, how the answer comes back, and what stops a client from answering a different question or replaying one confirmation with changed arguments.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The server answers with a result typed `input_required` that embeds an `elicitation/create` form request listing the three candidate ids and a `confirm` boolean, plus an integrity-protected `requestState`. The client shows the form and retries the original `tools/call` with a new request id, echoing `requestState` and the `inputResponses`. The server signs the state over the principal, the method, a digest of the arguments, the candidate set, the phase and an expiry, verifies the echo, checks that the chosen id was in the signed set, re-authorizes the workspace and re-checks containment, and consumes a one-time nonce in a shared replay store before it deletes.
 :::
 
@@ -99,8 +102,11 @@ A valid state can be replayed within its expiry. Store and consume a nonce exact
 
 Your client watches a long test run over `SendStreamingMessage`. After four frames the connection drops, while the agent keeps working and appends more lines to the log artifact. Design the recovery: how the client learns what it missed, how it rebuilds the log, and how it knows when to stop reconnecting.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Nothing is replayed, because a stream is a live view and the specification defines no cursor. The client calls `SubscribeToTask` with the task id, and the first frame must be a `Task` snapshot that already holds every chunk written while the client was away. The client replaces its partial artifact with the snapshot's copy and appends the frames that follow. When a later subscribe answers `UnsupportedOperationError`, the task is terminal, so the client stops reconnecting and reads the final task with `GetTask`.
 :::
 
@@ -159,8 +165,11 @@ A `SubscribeToTask` on a completed task fails with `UnsupportedOperationError`, 
 
 Over Streamable HTTP, a client calls `charge_account`. A reverse proxy buffers the response stream, the client reaches its timeout and disconnects, and the server commits the charge a moment later. The client sends the call again with a fresh JSON-RPC id, and the customer is charged twice. The team proposes to deduplicate on the JSON-RPC id. Design the fix.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A JSON-RPC id correlates one message and never identifies a business operation, so two ids are two charges to the server. Add an application idempotency key to the arguments, and make the server store the key, a fingerprint of the arguments and the committed result in one atomic durable transaction. The same key with the same arguments returns the stored result, and the same key with different arguments is rejected.
 :::
 
@@ -232,8 +241,11 @@ Cancellation and completion race. If cancellation wins, the server suppresses th
 
 A document MCP server runs as two replicas behind a load balancer. Its `draft_create` tool keeps the new draft in a dictionary inside the process and returns `{"ok": true}`. The next call, `draft_append`, fails about half the time with "no draft", and the failures stop when the operator turns on sticky routing. Explain the failure, say why the operator's fix is wrong, and redesign the two tools.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The first call created the draft in the memory of one replica and returned no name for it, because the design assumed the connection identifies the draft. The second call is a fresh POST that can land on the other replica, which has valid protocol metadata and no way to load the draft. Sticky routing hides the bug until a restart, a rollout or a failover moves the next request. Return a server-minted opaque handle from `draft_create`, keep the draft in a shared durable store, and make `draft_append` take the handle as an ordinary argument.
 :::
 
@@ -293,8 +305,11 @@ Place two stateless replicas behind one balancer and send at least `100` concurr
 
 A gateway in front of an MCP server authorizes each `tools/call` by reading the `Mcp-Name` header and checking it against the caller's role. The origin server behind it executes `params.name` from the JSON body. An attacker sends `Mcp-Name: notes.read` with a body whose `params.name` is `notes.delete`. The gateway also rejects an unsupported `MCP-Protocol-Version` before it looks at anything else. Walk through what happens, and give the validation order you would ship.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The gateway approves a read while the origin runs a delete, because two components decide from two different fields. Ship one fixed order: validate the JSON-RPC and metadata types, compare every mirrored header with the body, and only after equality is proven check whether the matched version is supported. A disagreement is HTTP `400` with `-32020` even when one of the two version values is unsupported, so the request dies before a backend is selected, a role is checked or a rate-limit token is spent.
 :::
 
@@ -351,8 +366,11 @@ Authorization still comes from the authenticated principal and resource policy, 
 
 Your agent host launches several MCP servers over stdio. One is current. One is an old archive server that understands only `initialize`. One is current but slow to start. A teammate proposes a simple rule: send `server/discover`, and on any error or timeout send `initialize`. Design the startup so that the slow server is never downgraded and the archive server still works.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Treat an ambiguous signal as ambiguous. A timeout, a connection close, an empty response or an unrecognized error does not identify an era, so the client fails closed unless that exact peer is configured with `allow_legacy=True`. A recognized modern error such as `-32022` proves the server is current and forbids `initialize`. For the archive peer on the allowlist, send one `initialize` under a transport-enforced deadline and select the legacy era only after a structurally valid positive result.
 :::
 
@@ -419,8 +437,11 @@ Its first probe times out, which is an ambiguous signal. It is not allowlisted, 
 
 Take-home. Build the admission module of an MCP gateway. It takes the `tools/list` results of several servers and produces an admitted set, a rejected set and an audit trail. It must page through every list completely, pin each descriptor, qualify names before it merges, reject a descriptor that mirrors a sensitive parameter into a header or places `x-mcp-header` anywhere but a direct top-level property, validate structured results against output schemas on the invoke path, and emit header audit events that carry names and never values. Describe your design, the tests you ship, and the evidence a reviewer should expect.
 
+:::note How to answer it
+Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Run the five gates in order and keep them separate. Discover with an opaque cursor loop that stops only when `nextCursor` is absent or `null`; admit each descriptor against a canonical whole-descriptor digest, a full schema-tree walk for `x-mcp-header`, and a sensitive-name policy; qualify every tool as `<server>.<tool>` before the merge; and validate `structuredContent` against the published output schema before anything reaches the model. Tests prove that one rejected descriptor does not block valid tools, that an empty-string cursor continues, that an annotation under `oneOf`, `items` or `$ref` is rejected, and that a changed `inputSchema` fails the pin. The evidence is the page trace, the admitted and rejected sets, the digest ledger and redacted audit events.
 :::
 
@@ -489,8 +510,11 @@ The capstone grades admission evidence: verified publisher namespace and live `s
 
 You run the official A2A conformance kit against your server twice. The first run scores 32.3 percent. After a two-line change to the kit's own JSON-RPC client, the second run scores 66.7 percent: 62 PASS, 31 FAIL, 11 SKIPPED and 25 NOT TESTED of 129 requirements. Your manager asks how conformant the server is. Estimate the real figure and defend every adjustment you make.
 
+:::note How to answer it
+Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Neither percentage measures the server alone. The first run lost 63 of 85 JSON-RPC records because the kit posted to the card URL with a trailing slash, which is the kit's defect. In the second run, 21 of the failures are skips inside a test body that the tagged kit records as FAIL, so under the main-branch rule the run reads 62 PASS, 10 FAIL and 32 SKIPPED, or 86.1 percent, and of those ten failures three belonged to the server: the missing REST push routes and, at SHOULD level, the missing `Cache-Control` and `ETag` on the card.
 :::
 
@@ -548,8 +572,11 @@ Say this: one MUST defect, found and fixed; two SHOULD gaps on card caching; a p
 
 You deploy a remote MCP server that accepts tokens from two authorization servers, one for staff and one for partners. Design the client enrollment, the per-request token validation and the key handling so that three things hold: a token minted for a sibling MCP server is refused, a signing key rotation causes no outage, and a client steered to a hostile token endpoint never hands over its authorization code.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Publish RFC 9728 protected-resource metadata that names both issuers, and treat that list as the issuer allow-list. Enroll a client with its pre-registered credentials when it has an explicit relationship with that issuer, otherwise with a Client ID Metadata Document when the issuer advertises support, and use deprecated dynamic registration only as an explicit fallback with the correct `application_type`. On every request validate the pinned `iss`, an `aud` equal to this server's canonical resource URI, `exp` and the scope the tool needs; answer `401` for an invalid token and `403` with `insufficient_scope` for a valid token that lacks the scope. Refresh the JWKS on a schedule and re-fetch once on an unknown `kid`, and let the client record the issuer before it redirects and compare the RFC 9207 `iss` in the authorization response exactly before it redeems the code.
 :::
 

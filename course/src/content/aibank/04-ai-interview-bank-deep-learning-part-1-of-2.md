@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A junior engineer removes every activation function from a 10 layer network to make it faster and reports that training still runs and the loss still falls. What did they build, and why will it fail on XOR or on a spiral dataset?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Two linear layers compose into one: W2 (W1 x + b1) + b2 equals (W2 W1) x + (W2 b1 + b2), which is a single matrix and a single bias. Ten linear layers are one linear layer with extra parameters and the same decision boundary, a hyperplane. XOR and a spiral need a curved boundary, so the network cannot fit them at any width or depth.
 :::
 
@@ -66,8 +69,11 @@ A stack of linear layers only finds the best linear fit to the data. On XOR or a
 
 A saved model gives a different test accuracy each time you evaluate it on the same test set with the same weights. The data loader does not shuffle. What is the most likely cause, and which two layer types are involved?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The model is still in training mode at test time. Dropout keeps zeroing random units, so each forward pass runs a different subnetwork, and batch normalization keeps using the mean and variance of the current batch instead of its running averages. Switch to evaluation mode before inference and turn gradient tracking off.
 :::
 
@@ -111,8 +117,11 @@ Call eval before inference and wrap the pass in no_grad, which also saves memory
 
 A single perceptron learns the AND and OR gates in a few epochs. On the XOR gate it never converges, even after 1000 epochs. Why not, and what is the smallest change to the model that makes XOR learnable?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A perceptron takes a weighted sum, adds a bias and applies a threshold, so its decision boundary is one straight line. AND and OR put their ones on one side of a line. XOR puts the ones at (0, 1) and (1, 0) and the zeros at (0, 0) and (1, 1), and no single line separates those two pairs. Add a hidden layer: two neurons that compute OR and NAND, and an output neuron that ANDs them, give XOR exactly.
 :::
 
@@ -159,8 +168,11 @@ The step function has no useful gradient, so the hidden weights cannot be learne
 
 A binary classifier trained with mean squared error on a balanced dataset settles on an output near 0.5 for every input. The loss is low and stable, and the optimizer reports no problem. Explain why the optimizer is content and which loss you switch to.
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 With two classes split evenly, a constant output of 0.5 gives a squared error of 0.25 on every row, which the lesson calls the minimum MSE a model can reach without learning anything, and the sigmoid's flat regions give MSE almost no gradient near a confident wrong answer. Cross-entropy charges minus the log of the predicted probability of the true class: 0.693 for 0.5, 0.01 for 0.99 and 4.6 for 0.01, so it pushes each prediction toward its label. Switch to binary cross-entropy.
 :::
 
@@ -209,8 +221,11 @@ Regression on real valued targets, where a linear gradient in the error is what 
 
 A network with a hidden layer of 512 units is initialized with every weight and every bias at zero. Training runs for thousands of epochs and the loss barely moves. Learning rate and data both check out. What is wrong, and why does a small random perturbation of each weight fix it?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Every neuron in the layer starts identical, so each computes the same output, receives the same gradient and takes the same update. They stay identical for the whole run: the layer holds the parameters of 512 neurons and the function of one. Random initialization gives each neuron its own starting point, so the gradients differ and the neurons learn different features. The scale of that randomness then decides whether the signal survives the depth.
 :::
 
@@ -255,8 +270,11 @@ Random is not enough on its own. The variance of the draw must match the activat
 
 A network has ten hidden layers, each with a sigmoid activation. Estimate the largest factor that the sigmoid derivatives alone let a gradient keep on the way from the loss to the first layer, and say what that number means for training.
 
+:::note How to answer it
+Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The sigmoid derivative is s times (1 - s), which peaks at 0.25 when the output is 0.5. Backpropagation multiplies by that derivative once per layer, so after ten layers the activation factors multiply to at most 0.25 to the tenth power, about one millionth. Each layer also multiplies by its transposed weight matrix, and weights with a norm above 1 can enlarge the gradient, so the figure bounds only the activation part. With the small initial weights of the lesson, the first layers receive almost no signal and stay near their initialization while the last layers learn, which is the vanishing gradient problem.
 :::
 
@@ -327,8 +345,11 @@ class Layer:
 
 For a 2-3-1 network, give the shape of each weight matrix and bias. Then say what happens when someone builds the hidden layer as `Layer(n_inputs=3, n_neurons=2)` by mistake.
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The hidden weights form a 3 by 2 matrix, one row per neuron and one column per input, with a bias of length 3; the output weights form a 1 by 3 matrix with a bias of length 1. The swapped call builds a 2 by 3 matrix: zip pairs each row's three weights with the two inputs and stops at the shorter one, the layer returns two values instead of three, and the output layer's zip truncates again. Nothing raises, and the network computes the wrong function.
 :::
 
@@ -389,8 +410,11 @@ def cce_gradient(logits, target_index):
 
 Explain why three lines are enough. Then describe the gradient vector when the model is sure and right, and when it is sure and wrong.
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 For softmax followed by cross-entropy on a one-hot target, the derivative of the loss with respect to logit i is the predicted probability of class i minus the target for class i. The function copies the probabilities and subtracts 1 at the true class, which is that vector. When the model is confident and right, every entry is near zero. When it is confident and wrong, the entry at the true class is near minus 1 and the entry at the class it chose is near plus 1.
 :::
 
@@ -437,8 +461,11 @@ Replace the one-hot target by the smoothed vector: with alpha of 0.1 on ten clas
 
 You want weight decay on a transformer trained with Adam. One engineer adds an L2 penalty on the weights to the loss. Another uses an AdamW optimizer with a weight decay argument. They say the two are the same thing. Are they, and which do you choose?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 They are the same only under plain SGD. In Adam, a penalty inside the loss becomes part of the gradient and is divided by the running gradient size like every other term, so weights with large gradient variance get less decay and weights with small variance get more. AdamW subtracts lr times lambda times w after the adaptive update, so every weight shrinks by the same fraction. Choose AdamW; the lesson makes it the default for transformers for this reason.
 :::
 
@@ -493,8 +520,11 @@ The lesson's exercise: initialize weights with large magnitudes, train Adam with
 
 Adam keeps a running average of the gradient and a running average of its square, and divides each by one minus beta to the power t before the update. A teammate deletes those two divisions to simplify the code. What changes in the first steps of training, and when does the change stop mattering?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Both averages start at zero, so at step one the first moment is only (1 - beta1) times the gradient, a tenth of it with beta1 at 0.9, and the second moment is a thousandth of the squared gradient with beta2 at 0.999. The divisions rescale both to unbiased estimates. Without them the square root of the second moment is shrunk more than the first moment, so the ratio and the step come out too large while the averages warm up. The first moment's factor is close to 1 after about 50 steps, but the second moment's factor, 1 - 0.999 to the t, stays well below 1 for thousands of steps, so without the division the step stays too large for that long.
 :::
 
@@ -547,8 +577,11 @@ Warmup, a small learning rate that ramps up over the first steps, protects the s
 
 Xavier initialization sets the weight variance to 2 over the sum of fan in and fan out. Kaiming initialization sets it to 2 over fan in. Both are called variance preserving. Explain what each one preserves, where the 2 in Kaiming comes from, and what happens to a 50 layer ReLU network that starts from a plain standard normal.
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A layer's pre-activation variance is fan in times the weight variance times the input variance, so a weight variance of 1 over fan in keeps the signal size constant through a linear layer. Xavier balances that condition between the forward and the backward pass, which gives 2 divided by the total of the two fan counts, and it suits sigmoid and tanh, which are near linear around zero. ReLU zeroes half of its inputs and halves the variance at each layer, so Kaiming doubles the variance of each weight to 2 over fan in to compensate. A standard normal with a fan in of 512 multiplies the variance by 512 at every layer, and the signal explodes within a few layers.
 :::
 
@@ -618,8 +651,11 @@ class Dropout(Module):
 
 Why do the kept entries of the mask hold 1 over (1 minus p) rather than 1, and why does backward reuse the same mask? What would change if the forward kept 1 and the scaling moved to evaluation time?
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Each unit is zeroed with probability p, so the expected value of a unit falls to (1 - p) times its original. Dividing the kept units by (1 - p) restores that expectation during training, so evaluation runs the plain network with no change. Backward multiplies by the same mask because the forward pass was a per-unit scale, and the derivative of a scale is the scale. Moving the factor to evaluation time also works, but then every inference path must know the dropout rate.
 :::
 

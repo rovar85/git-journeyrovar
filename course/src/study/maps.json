@@ -172,6 +172,13 @@
     "lessons": [
      8
     ]
+   },
+   {
+    "label": "APIs",
+    "text": "HTTP methods, status codes, JSON bodies, tokens; a real API called with curl.",
+    "lessons": [
+     9
+    ]
    }
   ],
   "tips": [
@@ -263,6 +270,13 @@
     "text": "restore, reset, revert, reflog: pick the one that does not destroy shared history.",
     "lessons": [
      4
+    ]
+   },
+   {
+    "label": "GitHub and CI",
+    "text": "SSH keys, pull requests, branch protection, a GitHub Actions workflow that blocks a failing change.",
+    "lessons": [
+     6
     ]
    }
   ],
@@ -1723,7 +1737,7 @@
    },
    {
     "label": "Roadmap",
-    "text": "The ten-topic GenAI engineer roadmap mapped to every lesson, with free videos.",
+    "text": "The ten-topic GenAI engineer roadmap mapped to every lesson.",
     "lessons": [
      15
     ]

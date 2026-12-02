@@ -140,8 +140,11 @@ On a GB10 that other programs share, start SGLang in a container with a memory l
 4. Nine bursts of the driver line fell on one day. What does the manual claim about them, and what would it take to tie one burst to one start?
 5. Which alert do you keep and which do you remove, and what is the start procedure for this machine from now on?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 As far as the evidence shows, the server did not leak and the driver was not faulty. A guard that watches the whole machine paused the scheduler while it allocated its pool, three times, and resumed it each time within seconds. The driver bursts fell on the same day, and the captures hold no link from any burst to a failed start or to a user who saw an error.
 :::
 
@@ -314,8 +317,11 @@ Past its peak, BF16 completed fewer requests as we offered more: 2.01 per second
 5. Define the capacity of this card for a target of one second and 100 ms, from the evidence.
 6. Write the rate test you would run instead, and the stopping rule that tells you a point is above capacity.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The report mistook completion for capacity. A fixed-rate run always completes, because the client stops sending at the end of its arrival window and the server drains the queue afterwards. The first-token column from 4 per second up is the length of that queue, and at 16 per second it reached 94,322 ms after 30 seconds of arrivals. The card never served 16 requests per second within any latency target. It served about 2 per second within the target of 1 s and 100 ms, with vLLM at 1.36 and SGLang at 0.88 requests per second of goodput at an offered 2.
 :::
 
@@ -565,8 +571,11 @@ note: Masked bytes equal, relocations match, and the status is still fail. Read 
 5. A candidate with one wrong table entry has equal masked bytes and matching relocations. What check catches it?
 6. Write the acceptance rule for a rebuilt function, in order.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The report is withdrawn and rewritten. The `percent_change` claims that passed say that Ghidra printed the same text for both builds, and the `total` claims that failed say that it printed different text; neither says anything about behaviour, and nothing in the `-O2` build is broken. The agent's two candidates are plausible: they compile, they pass the ten naive tests, and they fail 28 of the 92 grid cells. The accepted candidates are the multiply-first `percent_change` and the switch `grade`. They agree with the original on all 92 cells, their masked bytes equal the original's, their relocation records have the same shape, and the table they reference reads 1, 2, 3, 4, 4 on both sides.
 :::
 
@@ -715,8 +724,11 @@ note: Two definitions from the watchdog page.
 5. Lay out the three places eval can run, with the cost and the limit of each, and pick one for a long run on this machine.
 6. Write the gate that every eval configuration passes before it joins a long run, and the signal that proves it passed.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The two tries prove that eval on the training engines fails on this machine at the first eval, loudly and before step 0, and that the cause is open. The team should not add that mode to a long run, and the smoke test did its job by failing first. For the long run on one GB10, run eval through a checkpoint eval function with `--eval-function-path`, which costs only the checkpoint export and keeps the training engines out of the eval. When a second GPU is available, use a dedicated fleet with `--eval-num-gpus 1`, give its engines their own memory share with `--eval-sglang-mem-fraction-static 0.9`, read `eval/lag_steps`, and accept that rollout fault tolerance is off with that layout.
 :::
 
@@ -905,8 +917,11 @@ note: Read the code, the path in the message, and the retryable flag.
 4. The old bundle was refused with `retryable: false`. Which record failed, why that one, and what does the team do with evidence it saved under the old release?
 5. Write the aggregation rule for the nightly job, and say which tool answers the question it was trying to ask.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 For three weeks the job measured whether `rea compare` could start. It never read the status. The redesign reads the JSON and applies one rule: a result with status `unknown`, or with `unresolved` above 0, is not a pass, and the message names the count. A `pass` requires status `unchanged` with every record classified. The job compares bundles of one build only. When the build changes, it opens both builds and calls `compare_functions` for each function of interest, and it reads the eight dimensions of each record, as the manual shows for `_percent_change` and `_total`.
 :::
 
@@ -1075,8 +1090,11 @@ The pause log holds 1,005 pauses, each with its resume, up to 2026-10-22.
 5. The chaos lesson asks for a safety plane with a kill switch and blast-radius limits. Where does this guard sit in that design, and what does it lack?
 6. You must state the cause in the postmortem. What can you write, and what must you not write?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The cause is not recorded, and the postmortem says so. The mitigation is a guard that treats the machine's heat as a budget: pause the container at 84 C, resume at 74 C after at least 45 s, and never hold one pause longer than 120 s. With the guard on, the boot that began at 10:44 on 2026-10-18 ran until 03:00 the next day, the boot of 2026-10-21 ran into 2026-10-22 while the guard logged pauses through the afternoon, and the machine did not stop again across 1,005 pauses. The cost is measured too: 58 percent of the wall-clock time of seeds 2 and 3 was spent paused, so their rollout times are not reported, and every later timing follows the clean-step rule.
 :::
 

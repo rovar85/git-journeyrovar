@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 5 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 6 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -33,6 +33,7 @@ A change moves through four places. Every Git command moves it between two of th
 5. **Remote**: fetch downloads, pull = fetch + merge, push uploads; upstream tracking links branches. Lessons: [3](#git-3).
 6. **Review and teamwork**: Pull requests, small commits, good messages, protected branches. Lessons: [3](#git-3), [5](#git-5).
 7. **Undo and rescue**: restore, reset, revert, reflog: pick the one that does not destroy shared history. Lessons: [4](#git-4).
+8. **GitHub and CI**: SSH keys, pull requests, branch protection, a GitHub Actions workflow that blocks a failing change. Lessons: [6](#git-6).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/git), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 

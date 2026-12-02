@@ -33,7 +33,7 @@ The deep-dive companions: each lesson opens one hop of the AI map with runnable 
 5. **Prompting and RAG**: Prompt anatomy, validation, retrieval metrics, tools. Lessons: [5](#aideep-5), [6](#aideep-6).
 6. **Agents**: Loop, state, patterns, evaluation harness, MCP. Lessons: [7](#aideep-7), [8](#aideep-8), [9](#aideep-9), [10](#aideep-10).
 7. **Engineering**: Build, test, trace, secure and operate an agent; design and defend. Lessons: [11](#aideep-11), [12](#aideep-12), [13](#aideep-13), [14](#aideep-14).
-8. **Roadmap**: The ten-topic GenAI engineer roadmap mapped to every lesson, with free videos. Lessons: [15](#aideep-15).
+8. **Roadmap**: The ten-topic GenAI engineer roadmap mapped to every lesson. Lessons: [15](#aideep-15).
 9. **Vectors**: Dot product, cosine and Euclidean distance; IVF and HNSW indexes; filters; where vectors live. Lessons: [16](#aideep-16).
 10. **Frameworks**: LangChain chains, structured output and tools; LangGraph state, memory, human-in-the-loop, supervisors. Lessons: [17](#aideep-17), [18](#aideep-18).
 11. **Platforms and measurement**: Azure AI Foundry and AWS Bedrock concepts; RAG metrics and guardrails in code. Lessons: [19](#aideep-19), [20](#aideep-20).

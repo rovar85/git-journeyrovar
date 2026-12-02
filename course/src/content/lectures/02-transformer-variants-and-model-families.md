@@ -14,7 +14,7 @@ sub: How the 2017 Transformer changed: relative positions and RoPE, RMSNorm and 
 :::
 
 :::note Provenance
-This lesson is built from the **transcript of Stanford CME 295, lecture 2** (the lecture notes you supplied) and explained in my own words with **original, runnable Python** (standard library only, so no extra installs). The numbers are **illustrative** and computed here, not quoted from papers. Paper names are mentioned so you can read the originals.
+Explained in my own words with **original, runnable Python** (standard library only, so no extra installs). The numbers are **illustrative** and computed here, not quoted from papers. Paper names are mentioned so you can read the originals.
 :::
 
 ## 1. Why position information is needed

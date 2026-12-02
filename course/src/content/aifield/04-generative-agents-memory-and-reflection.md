@@ -123,7 +123,7 @@ Why this matters in practice: an incident assistant that stores only raw log lin
 
 ## 4. Connect it to the PhiloAgents course
 
-The PhiloAgents videos in your transcript folder (episode 3, agent memory) build the same idea on a smaller scale: **short-term memory** (the conversation in the graph state) and **long-term memory** (a vector store the agent searches for facts about its philosopher). The generative-agents paper adds the three-part scoring, reflection and planning on top. When you design memory, ask:
+The open-source PhiloAgents project builds the same idea on a smaller scale: **short-term memory** (the conversation in the graph state) and **long-term memory** (a vector store the agent searches for facts about its philosopher). The generative-agents paper adds the three-part scoring, reflection and planning on top. When you design memory, ask:
 
 1. What do I **write** to memory, and when?
 2. How do I **select** from it (recency, importance, similarity)?

@@ -345,6 +345,31 @@ Cold starts come from: new nodes booting, image pulls, app warm-up (JVM, caches)
 7. **Shift traffic gradually** - weighted routing (5% -> 25% -> 100%) while watching SLOs.
 8. **Rehearse** - load test with k6/Locust at expected peak in the days before.
 
+**Example:** placeholder pods that hold spare nodes warm, and are evicted the moment real pods need the room.
+```yaml
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: {name: overprovisioning}
+value: -10                      # lower than every real workload
+globalDefault: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: capacity-placeholder, namespace: kube-system}
+spec:
+  replicas: 20                  # scale this up 2 hours before the match
+  selector: {matchLabels: {app: placeholder}}
+  template:
+    metadata: {labels: {app: placeholder}}
+    spec:
+      priorityClassName: overprovisioning
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:3.10
+        resources: {requests: {cpu: "1", memory: 2Gi}}
+```
+When the real pods scale up, the scheduler evicts placeholders instantly and the autoscaler adds nodes for the placeholders in the background, so real traffic never waits for a node to boot.
+
 :::say
 I would never build the region on the day - it is pre-created from the same Terraform modules and running at a baseline. Before the match I pre-scale nodes with placeholder pods or capacity reservations, pre-pull images, raise minReplicas, warm caches and CDN, gate traffic on startup and readiness probes, and shift traffic in weighted steps after a rehearsed load test.
 :::

@@ -160,8 +160,11 @@ note: Two error lines at level 40, one per layer, then the next call completes w
 4. How does the diagnostics object tell you that the Ghidra process was healthy when the call failed?
 5. Name the codes for which a restart of the engine is the correct response.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Neither failure was the engine's. The first was a provider that does not run on the host, not retryable, fixed by a different tool. The second was a wrong argument, retryable after the argument changes, and the Ghidra process stayed up and served the next call in the same session. The eleven restarts bought nothing and cost an import each.
 :::
 
@@ -369,8 +372,11 @@ note: Read the state and the agent's message inside it.
 5. Where in the planner's startup does verification belong, and what happens when it fails?
 6. The deployer refused the production deploy. Why is that refusal not the defense?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The planner trusted an unverified copy of a signed document. The loader now verifies at least one signature before it reads any field for planning. It rebuilds the canonical bytes under the three rules, takes the key for the `kid` from a trusted store, and allows only the algorithms the team lists. A card that fails the check is rejected and raises an alert, and the planner does not fall back to its content. For an authenticated session, the planner also replaces the cached public card with the extended card that the agent itself returns. The kit's record is the proof of the mechanism: True on the published bytes, False on the same card with one word changed, and the agent's own description agrees with the published one.
 :::
 
@@ -536,8 +542,11 @@ checks  healthy offsets stopped  most checks in a row  dead engine stopped after
 5. The script exits with 0, 1 or 2. What should a queue of runs do with each code?
 6. On a cluster of many GPUs you would not run this script. What replaces it, and what did the fault tolerance of the version we ran not cover?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The engine died because of a backend assertion, and the run did not notice because a 503 looks like a busy engine to the client. The fix for the run is to read the engine lines above the first error and change the attention backend, as the assertion message says.
 :::
 
@@ -756,8 +765,11 @@ Send Message operations are allowed to be idempotent, and an agent can use the `
 4. The third call returns an error. What does it mean, and what is the next call?
 5. Does a repeated messageId protect the planner here? Why or why not?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The reconnect rule caused the double run. A `SendStreamingMessage` is a command plus a view, and resending the command repeats the work. The fix has four parts. A closed connection ends the reading and nothing else. If the last frame was not a terminal state, the handler calls `SubscribeToTask` with the task id. It rebuilds its copy from the `task` snapshot in the first frame and appends what follows. On -32004 it stops reconnecting and calls `GetTask`. The capture is the proof: one task id runs through both streams, the resumed stream delivers the four missing files and the final `96 passed`, and the agent ran the suite once.
 :::
 
@@ -938,8 +950,11 @@ $ sqlite3 work/data/session.db 'select id, title from sessions order by created_
 4. What does the comparison compare, and why does it stop at the first difference?
 5. Rewrite the check so that a divergence can only come from a change to the agent.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The agent did not change. The flaky result came from the operands: a relative reference into a shared session store that held runs of other agents, and a command form from the help text that the parser rejects. The one honest comparison, two replays of one cassette, matched on all five turns.
 :::
 
@@ -1118,8 +1133,11 @@ The working directory contains README.md with 1 line.
 5. The last listing is a run that completed. What does it prove, and what does it not prove?
 6. How would you run this agent in a sandbox on this host today, and what would you file?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The session store could not write because SQLite cannot write a database through the `virtiofs` workspace mount on this host, although `mount` lists it as `rw`. The launcher requires the data directory inside that workspace, so a `--sandbox` launch has no supported place for the store on this machine. The sandbox itself worked: a run started by hand inside the VM, with its state under `/tmp/m101`, completed with the correct answer, and the same agent file reached the model through the proxy.
 :::
 

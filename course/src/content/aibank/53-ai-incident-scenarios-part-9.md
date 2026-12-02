@@ -156,8 +156,11 @@ No cap we tried brought the vLLM P99 ITL near the SGLang value. Lower caps moved
 5. The last listing tries six caps. State the result in one sentence, then say what does fix the gaps on this card.
 6. Suppose you must keep vLLM. Which flag, which replica count, and which metric do you set, and how do you prove the fix?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Two things were wrong. The service ran past its knee, and the cap treated a capacity problem as a scheduling problem. The knee on this card, measured with a cache reset, sits between 8 and 16 users. At 64 users the pool holds about 37 to 40 requests of 640 tokens, so the rest wait, and every new prefill that enters a step pauses the running streams.
 :::
 
@@ -310,8 +313,11 @@ note: The second run scored each token over the kept set in the trainer too.
 5. Why did the Miles run with top-p 0.95 and top-k 64 end with a lower gap than the run without them?
 6. What does the deterministic mode change about this gap, and what does the temperature change about the value the first engine returns?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The gap jumped because the engine and the trainer no longer meant the same log probability. The trainer scored every token over the whole vocabulary, and the engine returned the value after top-p renormalized the kept set, which is higher by minus the log of the kept mass, 0.0527 at the median on these tokens. Nothing changed in the kernels: the raw mode of the second engine matched the reference with a median absolute difference of 0.005.
 :::
 
@@ -471,8 +477,11 @@ note: Each item is one variable to hold fixed.
 5. The two clients send different prompts. Why is that a confound here and not a cause?
 6. Write the benchmark rule that would have prevented this dispute, in four lines.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 No regression and no broken client. The two reports measured two methods. On this server, the SGLang client reads a median TTFT 3 to 10 percent higher and an output 2 to 8 percent lower than `vllm bench serve` at 16 and 64 users, with a prompt confound inside that gap, and temperature 0.7 adds 10 to 13 percent to the time per token at one user against temperature 0. The two vLLM clients agreed within noise, which is the size of a real difference on this card.
 :::
 
@@ -703,8 +712,11 @@ note: The host and a container do not share a base URL.
 4. Which number in the third run is a finding about the agent, and what did the agent do to earn it?
 5. Rewrite the gate so that an eval that did not run cannot block a pull request as a regression.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The blocked pull request was an infrastructure failure. The eval containers had no way to find the model runner, and the first run scored nothing. The fix is the third command: pass the gateway to the containers with `-e`, and leave the judge on the host with its own address. The proof is in that run: two evals ran, sizes 2 of 2, relevance 2 of 2, tool calls at an F1 of 83.3 percent, with cost still zero because a local model has no price. On a local runner the cost cannot tell a run from a non-run, so read the totals and the sessions.
 :::
 
@@ -877,8 +889,11 @@ The two settings measure two different servers. Fixed lengths measure bursts: a 
 5. One SGLang flag cut its mixed-length tail almost in half. What did it cost, and when would you turn it on?
 6. Decide the renewal: which result, which flag, and which test you put into the contract.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The migration decision rested on a traffic shape that production never produces. Identical lengths at a fixed user count synchronize the requests into waves, and in waves engine A's choice to admit new prompts into running steps costs a 502 ms tail that engine B avoids by prefilling between waves. With the lengths production has, engine A had the lower tail, 191 against 363 ms at 0.5 and 202 against 302 at 0, the same or better first token, and more output. On the support engineer's evidence, the 500 ms gap belongs to the test.
 :::
 
@@ -1057,8 +1072,11 @@ note: Eight numbered items. The first two explain most of the failures in this r
 5. What was the one real defect, which rule does it break, and how was the fix verified?
 6. Write the release rule: what does the gate read, and what does it do with a failure that the test kit owns?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The 32.3 percent measured how the TCK built a URL, and the 66.7 percent measured how it counted a skip. By requirement, the server breaks no MUST. Its one real defect, found by the second run, was the missing push routes on HTTP+JSON, and the fix is verified by six records and eight hand checks. Two SHOULD omissions remain and are documented. The release rule reads `compatibility.json` per requirement, never the percentage. It classifies every non-pass as the server's, the TCK's, the sample agent's, unsupported by design, or untested. It blocks only on a MUST failure that is the server's own, tracks the SHOULD omissions, and files each TCK defect upstream with the wire check that proves it. It also keeps a list of what the TCK does not test at this tag, among them binding equivalence, card signatures and owner scoping, and the team tests those itself.
 :::
 

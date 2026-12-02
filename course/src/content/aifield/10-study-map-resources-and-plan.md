@@ -1,12 +1,12 @@
 ---
 track: aifield
-title: Study map: every resource on your list, what it is for, and a plan
+title: Study map: the best free resources, what each is for, and a plan
 short: Study map
-sub: The videos, repositories, guides, books, papers and courses you collected, grouped by purpose, with what I actually read, where each fits in this course, and an eight-week plan.
+sub: Repositories, guides, books, papers and courses for AI agents, grouped by purpose, where each fits in this course, and an eight-week plan.
 ---
 
 :::goals
-- know what each resource on your list is and what it is good for
+- know what each resource is and what it is good for
 - see which resources are already built into this course and where
 - choose a reading order that matches your goal
 - follow an eight-week plan that mixes reading, building and testing
@@ -16,26 +16,10 @@ sub: The videos, repositories, guides, books, papers and courses you collected, 
 I could open some of these sources and not others. The network policy of this lab **blocks** arxiv.org, huggingface.co, deeplearning.ai, kaggle.com, cdn.openai.com, oreilly.com, manning.com and udlbook.github.io, and also github.com pages (raw README files on raw.githubusercontent.com **were** reachable). So each entry says how I know it:
 
 - **Read**: I read the text (Anthropic articles, the Claude Code guide, the repository READMEs).
-- **Transcript**: I read the transcript of the video (the eight videos are in `transcripts/`; your earlier upload provided them).
 - **From knowledge**: I describe it from what I know, **without reading the page**. Treat these descriptions as signposts and check the source.
 :::
 
-## 1. The eight videos (already built into this course)
-
-| # | Video | Where it fed this course |
-|---|---|---|
-| 1 | LLM Introduction | Chapter 1 and deep dive 1 |
-| 2 | LLMs from Scratch (Stanford CS229) | Chapters 2 to 6 and deep dives 2 to 6 |
-| 3 | Agentic AI Overview (Stanford) | Chapter 7 and deep dive 7 |
-| 4 | Building and Evaluating Agents | Chapter 9 and deep dive 9 |
-| 5 | Building Effective Agents | Chapter 8, deep dive 8 and lesson 7 of this track |
-| 6 | Building Agents with MCP | Chapter 10 and deep dive 10 |
-| 7 | Building an Agent from Scratch | Chapter 11 and deep dive 11 |
-| 8 | PhiloAgents (playlist, five episodes) | Chapter 13, deep dive 13 and lesson 4 of this track |
-
-(The mapping is approximate: the chapters also draw on your Enterprise Vault notes.) The YouTube site itself is blocked in this lab, which is why those videos came in as transcript files.
-
-## 2. Repositories
+## 1. Repositories
 
 | Repository | What it is | How I know |
 |---|---|---|
@@ -50,7 +34,7 @@ I could open some of these sources and not others. The network policy of this la
 | [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (Microsoft) | a 12-week, 26-lesson curriculum on classic machine learning, with quizzes and projects | **Read** (README) |
 | [LLM Course](https://github.com/mlabonne/llm-course) (Maxime Labonne) | three tracks plus notebooks: **LLM Fundamentals** (maths, Python, neural networks, NLP), **The LLM Scientist** (architecture, pre-training, post-training datasets, supervised fine-tuning, preference alignment, evaluation, quantization, new trends) and **The LLM Engineer** (running LLMs, vector storage, RAG, advanced RAG, agents, inference optimisation, deploying, securing) | **Read** (README) |
 
-## 3. Guides
+## 2. Guides
 
 | Guide | Summary | How I know | In this course |
 |---|---|---|---|
@@ -60,7 +44,7 @@ I could open some of these sources and not others. The network policy of this la
 | Google, Agents whitepaper | model, tools, orchestration, cognitive architectures | **From knowledge** (blocked) | lesson 8 |
 | Google, Agents Companion | AgentOps, evaluation, multi-agent, agentic RAG | **From knowledge** (blocked) | lesson 8 |
 
-## 4. Books
+## 3. Books
 
 I did **not** read any of these, and this course does not reproduce them. One line each, from my own knowledge, so you can choose:
 
@@ -74,7 +58,7 @@ I did **not** read any of these, and this course does not reproduce them. One li
 | *AI Agents with MCP* (Kyle Stratis) | building agents that use the Model Context Protocol |
 | *AI Engineering* (Chip Huyen) | building applications on foundation models: evaluation, prompting, RAG, fine-tuning, inference, production. Pairs with deep dives 4, 6, 9 and 13 |
 
-## 5. Papers
+## 4. Papers
 
 | Paper | Lesson in this track |
 |---|---|
@@ -88,7 +72,7 @@ I did **not** read any of these, and this course does not reproduce them. One li
 
 All seven summaries are **from my knowledge**, not the paper text (arxiv.org is blocked). Reading the originals is worth it; each is short enough to read in an evening, and the demos in the lessons give you the picture first.
 
-## 6. Courses
+## 5. Courses
 
 | Course | Topic | Built as |
 |---|---|---|
@@ -106,7 +90,7 @@ All seven summaries are **from my knowledge**, not the paper text (arxiv.org is 
 
 I could not open any of the course pages, so the right-hand descriptions are **from the course titles and my own knowledge**. Check each course's page for its current syllabus.
 
-## 7. Choosing a path
+## 6. Choosing a path
 
 | Your goal | Start with | Then |
 |---|---|---|
@@ -116,7 +100,7 @@ I could not open any of the course pages, so the right-hand descriptions are **f
 | Use agents for coding | lesson 6, deep dive 11 | the Claude Code documentation |
 | Operate AI in production | deep dive 13, Made With ML, Designing ML Systems | *AI Engineering*, LLMOps course |
 
-## 8. An eight-week plan
+## 7. An eight-week plan
 
 Each week: **read, run something, write something down**. Spend about 6 to 8 hours.
 
@@ -129,10 +113,10 @@ Each week: **read, run something, write something down**. Spend about 6 to 8 hou
 | 5 | Chapter 9, deep dive 9, lesson 3 | an evaluation set of 20 tasks with an executable checker | does a Reflexion-style retry improve the pass rate? |
 | 6 | Chapter 10, deep dive 10, lesson 9 | an MCP server for one internal tool; add tiered memory to your agent | can you list the tools the agent can reach and why? |
 | 7 | Chapter 12, deep dive 12, lesson 6 | threat-model your agent; add sandbox and approval for risky tools | try three prompt-injection attempts and record what happened |
-| 8 | Chapters 13 and 14, deep dives 13 and 14 | the Enterprise Vault diagnostic agent design from the capstone | present design, evaluation results and known risks in one page |
+| 8 | Chapters 13 and 14, deep dives 13 and 14 | the diagnostic agent design from the capstone | present design, evaluation results and known risks in one page |
 
 :::warn Common mistakes
-- **Collecting resources instead of building.** A list like yours can fill a year. Pick one path in section 7 and do the plan.
+- **Collecting resources instead of building.** A resource list like this can fill a year. Pick one path in section 6 and do the plan.
 - **Reading without running anything.** Change a number in each demo and predict the result first.
 - **Trusting summaries, including mine, over sources.** Where I marked "from knowledge", read the original.
 - **Skipping evaluation.** If you cannot measure whether a change helped, you are guessing.
@@ -140,8 +124,8 @@ Each week: **read, run something, write something down**. Spend about 6 to 8 hou
 :::
 
 :::recap
-- Your list = 8 videos (already in the course), 10 repositories, 5 guides, 7 books, 7 papers, 14 courses. Two repositories are listed twice.
-- I **read** the Anthropic and Claude Code guides and all the repository READMEs, and the transcripts; other items are **from knowledge** and marked so.
+- The map covers 10 repositories, 5 guides, 7 books, 7 papers and 14 courses, each linked to the lessons that use it.
+- The guides and repository READMEs were read in full; other items are described **from knowledge** and marked so.
 - Pick a path by goal, then follow the eight-week plan: read, run, write, measure.
 :::
 
@@ -151,9 +135,9 @@ Write down your goal in one sentence and choose a row of the path table. List th
 
 :::quiz
 ? Which sources did I read in full for this track?
-+ The Anthropic article, the Claude Code best-practices guide, the repository READMEs and the video transcripts
++ The Anthropic article, the Claude Code best-practices guide and the repository READMEs
 - Every paper, book and course
-- Only the videos
+- Only the book titles
 - Nothing
 ! Everything else is marked as written from knowledge.
 ? Why is "from knowledge" marked on some entries?
@@ -165,7 +149,7 @@ Write down your goal in one sentence and choose a row of the path table. List th
 ? What should you do each week of the plan?
 + Read, run something, and write something down, then check yourself
 - Only read
-- Only watch videos
+- Only read summaries
 - Skip testing
 ! Building and measuring is how knowledge becomes skill.
 :::

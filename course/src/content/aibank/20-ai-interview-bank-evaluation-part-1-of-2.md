@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your question answering system returns "June 29th, 2007." The reference says "June 29, 2007." A teammate reports that this case gets a zero and asks you to replace the whole eval with token F1. What do you tell them?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Both metrics are right for different answer shapes. Exact match compares the whole string after normalization, so one extra character makes it zero. Token F1 compares the bags of tokens, so this pair scores about 75 percent. First add normalization to exact match, then pick the metric by the shape of the answers you grade.
 :::
 
@@ -63,8 +66,11 @@ Token F1 pays for shared words, not for correctness. A long answer that repeats 
 
 You can score a summarization feature in three ways: n-gram overlap against a reference, a strong model that grades with a rubric, or human experts. The team has one afternoon and a small budget. How do you decide which to use, and for what?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Use all three, each for a different job. Overlap metrics are free and instant but agree with people only 40 to 60 percent of the time, so they serve as a baseline and a smoke test. A judge model costs a few dollars per thousand cases and agrees 82 to 88 percent with people on a well anchored rubric, so it is the default scorer. People are the ground truth, so spend them on calibrating the judge and on edge cases, not on every commit.
 :::
 
@@ -113,8 +119,11 @@ Run the overlap metric on everything to catch gross breakage. Run the judge on t
 
 A vendor shows you that their new model scores 89 percent on a public multiple choice benchmark and the model you run today scores 87. They say the gap proves the new model is smarter. Why are you not convinced, and what do you ask for instead?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Public benchmarks stop telling models apart once every frontier model sits in a narrow band near the top. Three mechanisms cause this: training data that contains the test, training mixes tuned to the test format, and saturation, where the questions that remain are ambiguous or mislabeled. A gap of two points in that band is noise or memorization. Ask for a run on your task with your data.
 :::
 
@@ -161,8 +170,11 @@ Benchmarks still help with rough model selection. The final decision needs your 
 
 A colleague reports that the new checkpoint reaches a perplexity of 10 on the held out text, better than last week, and wants to ship it as the stronger model. What does the number mean, and what does it not tell you?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Perplexity is the exponential of the mean negative log likelihood per token. A value of 10 means that at each position the model is as uncertain as a uniform choice among 10 options. Lower is better only while the test set and the tokenizer stay fixed. It says nothing about instruction following, reasoning or factual accuracy, so treat it as a sanity check and run the task evals before you ship.
 :::
 
@@ -208,8 +220,11 @@ A model can reach low perplexity by predicting common patterns well while it is 
 
 A prompt change scores 90 percent on your 50 case golden set, and the baseline scored 86 on the same set. The author wants to ship it as a four point win. How sure can you be, and what sample size would you need to make this call?
 
+:::note How to answer it
+Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 At 50 cases and 90 percent observed accuracy, the 95 percent interval runs from 78 to 97 percent, a 19 point spread. A four point gap sits well inside that spread, so the win cannot be told from noise. You need about 200 cases to detect a 5 percent change, and 500 or more when two systems are close.
 :::
 
@@ -260,8 +275,11 @@ The lesson splits the set into a golden core of 50 to 100 curated cases, 20 to 5
 
 A model card advertises a context window of one million tokens and a perfect score on a needle in a haystack test at that length. Your product asks the model to reconcile figures that appear in several places across a long contract. Does the card answer your question, and what do you measure instead?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 No. A single needle test measures retrieval of one planted fact, and frontier models saturate it. Your task is multi hop aggregation, which degrades sharply past about 128k tokens on most models. Run a multi hop test at your target length and report two numbers: the effective retrieval length and the effective reasoning length.
 :::
 
@@ -307,8 +325,11 @@ Plant three linked assignments in filler, such as a value, a second value define
 
 Two papers report BLEU on the same test set. One says 28.3 and the other says 0.283. A third team reports a ROUGE-L score ten points below yours on the same outputs. Your manager asks which number is right. How do you answer?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 All of them can be right for different metric setups. BLEU is a fraction, and one paper multiplies it by a hundred. ROUGE-L moves by ten points when one library lowercases and the other does not, or when the two tokenize differently. Read the metric setup before you compare, and in your own harness fix one tokenizer and one smoothing rule and pin them with tests.
 :::
 
@@ -352,8 +373,11 @@ Write the metrics yourself so a colleague can audit them. Pin them with referenc
 
 You wrote a rubric, and a judge model now scores faithfulness for your retrieval system. The dashboard shows a high mean, and the team wants to use it as the release gate from Monday. What has to happen before this number can block or approve a release?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Calibrate the judge against people first. Hand label about 100 cases, score them with the judge, and compute the Spearman correlation between the two rankings. Below 0.7 the rubric needs work and the number is noise. Then freeze the judge model and version, and read the bottom scores as well as the mean.
 :::
 
@@ -401,8 +425,11 @@ Use a judge from a different model family than the generator. A model that grade
 
 Overnight every metric on the eval dashboard moved by several points, up for some criteria and down for others, with no prompt change and no model change in the product. The last merged change switched the judge to the newest version of its model. What happened, and how should such a change be made?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The judge is part of the measurement, so a new judge version changes every metric at once while the product stands still. Freeze the judge model and version in the pipeline. When you upgrade, run the old and the new judge on the same baseline in parallel, calibrate the new judge against the human labeled set, and reset the baseline before you compare anything new.
 :::
 
@@ -445,8 +472,11 @@ An edit to the eval set without a version tag. A change in how missing scores ar
 
 Your coding agent scores a pass at one of 0.6 on the fixture suite and a pass at five of 0.95. One manager reads this as a failing agent; another reads it as a passing agent. What does each number tell you, and what do you put in the report?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Pass at one says the first sample fixes the task on about six tasks in ten. Pass at five says that at least one of five samples passes on almost every task, so the right answer is usually within reach and the gap is selection. Report both, with the raw pass counts per task, because pass at k alone hides an agent that succeeds once in twenty tries.
 :::
 
@@ -491,8 +521,11 @@ The harness exists to stop three failures: an unverified pass, where the agent c
 
 A faithfulness dashboard reports a mean of 0.85 over a thousand cases, above the 0.8 release threshold. Support tickets say the assistant invents policy details in some answers. The eval owner says the metric is green. Where do you look, and what do you change in the report?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A mean hides the tail. A mean of 0.85 is consistent with a 5 percent slice of catastrophic failures, and that slice is what becomes tickets. Sort the cases by score and read the lowest 10 percent. Then add a pass rate at a threshold and a bottom quantile alert to the report, next to the mean.
 :::
 
@@ -535,8 +568,11 @@ Most cases score high while a small slice scores near zero. The average barely m
 
 Your product generates answers with one model, and your eval pipeline grades them using that same model plus a rubric. Scores rose after the last release and the team is pleased. A reviewer asks why the gain might not be real. What is the risk, and what do you change?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A model that grades its own family prefers its own style, so self evaluation inflates scores by about 10 to 20 percent. The rise can mean the judge likes the new outputs more, not that users do. Move the judge to a different model family, calibrate it against human labels, and score the baseline and the new version again under that judge.
 :::
 

@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 An agent asks a decompiler for `grade`, reads the default branch of the pseudocode, and reports "grade(55) returns 0, observed". The pseudocode line is `uVar1 = -(param_1 >> 0x1f) ^ (uint)((ulong)((long)param_1 * 0x66666667) >> 0x3f);` and the bytes at that point are `xor eax, eax`. Which of the three confidence words belongs on each claim hidden in that sentence?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Confidence is one of three words and never a number: `observed` is a fact read from bytes or from a run, `derived` is a fact computed from observed records, and `inferred` is an expectation that no observation states yet. The record is observed about what the decompiler printed, with authority `shipped-artifact`, because the file on disk was the source. That the default value is 0 is derived, from the listing's `xor` and from the expression, which is always 0 and never says 0. That `grade(55)` returns 0 when the function runs stays inferred until an `execute_function` record with authority `controlled-replay` agrees with it.
 :::
 
@@ -68,8 +71,11 @@ A claim moves from inferred to supported only through observed runs: `pass` when
 
 In the record, the dossier for the function `_grade` lists `callers: []` and `callees: []`, and its `relationship_coverage.status` reads `complete`. The agent writes "nothing calls grade". What does the record support, and what would make the agent's sentence true?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 `complete` means the engine returned every resolved call reference without a known read limit; the diagnostic beside it says that unresolved computed or indirect calls remain unknown. The one incoming reference is a `DATA` reference from the function starts table, not a call instruction, so the record supports "no resolved call instruction targets this function in this build". The design rule is that missing coverage is unknown, not absence, and the agent's sentence needs either a run or an argument that covers indirect calls, so the honest move is to record a residual unknown with the probe that would close it.
 :::
 
@@ -108,8 +114,11 @@ A residual unknown is a durable record with an `unk_` id, a revision chain, a st
 
 A 24-byte function keeps a four-byte table `31 c0 90 48` inside its body and jumps over it with `jmp 0x14`. `llvm-objdump -d` prints `xorl %eax, %eax`, `nop`, and `addq $0x1, %rax` at `0x13`; every byte decodes and a `retq` is present. Name the three ways this listing is wrong, say which method gets it right and why the reference tool shares the mistake, and say what agreement between your decoder and that tool does and does not prove.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The listing is wrong three times: the jump at `0xe` targets `0x14` and no instruction in the listing starts there; the instruction that runs at `0x14` is a 32-bit `addl $0x1, %eax`, while the listing shows a 64-bit `addq` one byte early because the table's last byte `48` was swallowed as a REX prefix; and the four table bytes appear as code. Recursive descent from the symbol follows the jump, decodes six instructions, reads `addl` at the target and claims no table or padding byte. `llvm-objdump` is itself a linear sweep, so it inherits the sweep's blind spot: agreement with it checks the decoder on instruction boundaries, and only the descent checks which instructions run.
 :::
 
@@ -152,8 +161,11 @@ Compare the two methods byte by byte. Bytes that only the sweep claims are paddi
 
 From the decompiler's pseudocode, an agent rebuilds `percent_change`. The pseudocode reads `undefined1 [16] percent_change(int param_1, int param_2, ulong param_3)` with `lVar1 = (long)((param_2 - param_1) * 100)`. The rebuild is `(int)(((long)after - before) * 100 / before)`, and four hand-written tests pass. The listing of the same record reads `IMUL EAX, ESI, 0x64`, `CDQ`, `IDIV EDI`. What went wrong, and what is the rule?
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The 16-byte return and the third parameter are the decompiler's inference, not the program: `idiv` writes the pair `EDX:EAX`, the zero path leaves `EDX` untouched, so the decompiler modelled a 16-byte result and read `%rdx` as an input. The listing says every operation is 32 bits wide, so the honest rebuild is `100 * (after - before) / before` in `int`; the `long` version divides the unwrapped product and fails 26 of the overflow cells while compiling to 26 bytes where the original has 16. The rule is to read the listing before the pseudocode, write the rebuild from the operation widths, and cite the record id it came from.
 :::
 
@@ -203,8 +215,11 @@ A 2026 study of decompilation systems found candidates that passed every test in
 
 Two machines analyze the same object in different folders and get the same `ev_` id. A colleague copies one record, deletes one limitation sentence to shorten it, and the file no longer imports. Later an untouched bundle written by an older release fails the same way. Explain all three outcomes from the id rule.
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The id is a content hash: `ev_` plus a SHA-256 over the RFC 8785 canonical JSON of a projection of the record, where the projection keeps the subject's `digest`, `format` and `architecture`, drops `name` and `local_path`, and hashes everything else, `raw_result` and every limitation included. So a moved file keeps its id, a dropped limitation changes the content and the validator refuses it with "Evidence semantic identifier does not match its record", and the older bundle fails because the id rule itself moved: the older release left a `null` `relationship_coverage` out of the hash and the current one hashes it, so the first record with `null` coverage fails `evidence_integrity_mismatch`. Saved evidence is not migrated; regenerate it with the release you run.
 :::
 
@@ -247,8 +262,11 @@ Every error has the same five fields: `code`, `category`, `message`, `retryable`
 
 From a relocatable object: the symbol `grade` has `st_value 0x10`, `st_size 46`, section `.text`; `.text` has `sh_offset 0x40` and `sh_addr 0`. The relocation table holds one record at offset `0x36`, type `R_X86_64_PC32`, symbol `.rodata`, addend `0x10`, and the instruction at `0x33` is `leaq (%rip), %rcx` whose last four bytes are zero. Answer three questions: which file bytes are `grade`, what the zero bytes become, and why the addend is `0x10` when the table of return values starts at `.rodata+0x14`.
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The file offset of a function is `sh_offset + st_value - sh_addr`, here `0x40 + 0x10`, so `grade` is the 46 bytes at file offset `0x50`, and `st_value` alone is an offset inside the section, not a place in the file. The zero bytes are the displacement field of a RIP-relative operand; the link editor writes `S + A - P` into them, the symbol value plus the addend minus the address of the field. The processor adds that field to the address of the next instruction, `0x3a`, which is four bytes past the field, so the final target is `.rodata + 0x10 + 4 = .rodata + 0x14`; the addend carries the target offset minus the four bytes between the field and the end of the instruction.
 :::
 
@@ -297,8 +315,11 @@ A linker can remove the section header table and `e_shoff` becomes zero; a tool 
 
 A stripped arm64 executable holds five functions, and `nm` lists one name. Compare four ways to recover the function starts, score each against the unstripped twin at `-O0` and `-O2`, and say how you name the functions afterwards and where that naming collides.
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The link editor's own table wins: `LC_FUNCTION_STARTS` is nine bytes of uleb128 deltas that list all five starts at both levels, and `strip` does not touch it. A prologue scan for the pre-indexed frame store finds 0 of 5, because the compiler emits `sub sp, sp, #N` first; a mask for that `sub` finds 5 of 5 at `-O0` and 1 of 5 at `-O2`, where four leaf functions have no frame at all. Call targets plus the entry point find 5 of 5, since a `bl` into the middle of a function is something a compiler does not emit for C. Names come from signatures built from your own objects, a 32-byte pattern with relocation bytes wildcarded and a CRC16 of the tail; at `-O2` two functions share their first 36 bytes because one inlined the other, and the tail byte at 44 and the lengths 60 against 72 split the collision.
 :::
 
@@ -344,8 +365,11 @@ A signature is the first 32 bytes of a function with every relocated byte marked
 
 After a tool upgrade, a call to `open_binary` with the saved snapshot answers `profile_mismatch`, although the target's SHA-256 and the provider are unchanged. The same morning a colleague renamed one function, and later `close_binary` with a snapshot path failed with "Analysis snapshots are unavailable because analysis metadata may have changed". Explain both refusals, and say what a snapshot is and is not.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The cache key is the string `query_` plus a SHA-256 over the target identity, the binding, the operation and the parameters, and the binding includes the analysis profile digest over 25 parameter version strings; the upgrade moved two of those values, so the digest changed and no stored entry can match, which the import reports as `profile_mismatch`. A rename is a mutating call, and the session empties the cache and sets a flag before the call is dispatched, even when the reply fails, because a failed reply cannot prove that the write never reached the provider, so the export is refused and the way out is to export the evidence bundle, close without a snapshot, and reopen. A snapshot is a file of exact past answers plus their evidence bundle, not a saved provider database.
 :::
 
@@ -388,8 +412,11 @@ The current release invalidates and then calls the provider; an earlier release 
 
 An agent reports "main calls `bump`, `classify` and `sum_balances`". You build the program at `-O2`, set a breakpoint on each name, and run it under the debugger. The program prints its four lines and exits with status 0, and `breakpoint list` shows every breakpoint `resolved` with `hit count = 0`. Grade the agent's claim and the seven other static claims in the plan, and name the harness mistake that would have produced a transcript with no stops on a build where the calls do happen.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Each breakpoint resolved, so the symbol exists and a trap was written at its address; a hit count of zero after a full run with exit status 0 means no instruction fetch reached it, so for this build the call-edge claim is refuted, and only that one, because the compiler inlined all three calls and folded the sum into the constant 315. The output claim is confirmed by the four lines and the exit status, and the argument-register, field-offset, store and stride claims are not-observed, because no stop could test them, with the hit counts as the reason. The harness mistake is `--auto-continue`: such a breakpoint reports no stop and the stop hook never runs, so a first version of the harness recorded nothing even on the unoptimized build where every call happens; plain breakpoints, a stop hook and a fixed budget of `continue` commands fix it.
 :::
 
@@ -432,8 +459,11 @@ An address breakpoint set without naming the module stays `unresolved` with `hit
 
 Design the input grid that runs an original and a rebuild of `percent_change(int before, int after)` and `grade(int score)` side by side, so that every hazard the listing shows has at least one cell. Estimate how many cells you need and in which classes, and how many cells a rebuild that kept the decompiler's `long` will fail.
 
+:::note How to answer it
+Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Read the hazards off the listing: a zero guard from `TEST EDI, EDI`, truncation toward zero for negative operands, multiply-before-divide order for rounding, a 32-bit wrap from `IMUL EAX`, a divide trap when the wrapped product is `INT_MIN` and the divisor is -1, and for `grade` both sides of every band edge plus scores beyond the switch. Ten `before` values crossed with seven `after` values give 70 cells, 22 scores add the rest, 92 in all: 32 overflow, 17 negative, 14 boundary, 12 plain, 7 zero guard, 5 negative truncation, 2 beyond the switch, 2 rounding, 1 trap. The `long` rebuild fails the overflow cells with `|before| > 1`, 26 of them, and a threshold rebuild of `grade` fails the two cells beyond the switch, so the plausible pair fails 28 of 92 while all ten naive cases pass.
 :::
 
@@ -476,8 +506,11 @@ A Python model of the listing, with a 32-bit wrap and a C-style division, predic
 
 Design the second leg of a rebuild proof: build every candidate under the compiler and flags that produced the original, then compare it with the original function. Eight candidates are on the table, among them a pair of `percent_change` rebuilds whose source lines are written differently, a `grade` candidate whose 46 code bytes and relocation shape match the original but whose `case 10` returns 3, and candidates whose relocation addend differs from the original. Say what the compare does at each step, which candidate each step stops, and what a pass means.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Three steps in order: mask every relocation field by zeroing its bytes on both sides and compare the code; compare the relocation records by offset, type and target section, not by addend, because the original says `.rodata+0x10` and every candidate says `.rodata-0x4` and that is a different table position, not a different function; then read the bytes each relocation points at, here five 4-byte words, and compare them. The wrong-constant candidate passes the first two steps and fails only the third, `1, 2, 3, 4, 4` against `1, 2, 3, 4, 3`. A pass proves that this compiler with these flags produced the same code and the same referenced data from the candidate; it does not prove that the candidate is the original source text, since the two `percent_change` rebuilds with different text compile to identical 16 bytes.
 :::
 
@@ -531,8 +564,11 @@ The comparison tool line-diffs provider text on eight dimensions, and its assemb
 
 An agent runs four tools on one relocatable object and reports that `grade` sits at `0x08000050` in one, `0x400010` in another and `0x100010` in a third, so the tools disagree about where the function is. On the `-O0` object it then reports 3, 8, 8 and 9 basic blocks for the same function. Explain both reports, and say what a block count measures.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The object has no load address, so each tool picks one: `0x08000000` for the file in two tools, which puts `.text` at `0x08000040`, `0x400000` in a third, `0x100000` in a fourth, and the sweep prints offsets with no base at all. Subtract each tool's `.text` address and every answer is `0x10`, which is what the symbol table says. The block counts are four answers to how far each tool followed one indirect jump and where it cut: 3 blocks is a tool that stopped at `jmp rax` and left 36 bytes unreached, 8 with 11 edges is a tool that read the five relocations behind the table and found four distinct targets, 8 with 7 edges is a tool whose case blocks exist but whose transfer at `0x62` goes to an unresolvable node, and 9 with 12 edges is a tool whose switch analysis placed a label on the jump at `0x74` and whose block model starts a new block at a label.
 :::
 
@@ -575,8 +611,11 @@ Two commercial tools were described from documentation only and are marked as no
 
 Design the proof record for a rebuilt function that an obligation ledger will accept. The analysis tool's own verifier grades declared claims against comparison records, and its fixed limitation reads "Pass means every declared claim passed; it does not establish global implementation equivalence"; its readiness rule says that nothing weaker than pass adds up to pass. Your CI host has no C compiler. Say what your record contains, how its id is formed, which claims it can and cannot carry from the tool, and what status it gets on that host.
 
+:::note How to answer it
+Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Mint one evidence record of your own, since no public tool emits it, and give it `predicate_type: rea.reconstruction-proof`, `operation: verify_reconstruction_obligations`, `confidence: observed`, `authority: controlled-replay`, and a `normalized_result` with `passed`, `status` and a list of claims, each `behavioral` or `structural-function` with its status and the `ev_` ids of the function dossiers it rests on, repeated in `evidence_links`. The id is `ev_` plus the SHA-256 of the record without its id over sorted-key compact JSON. Aggregation is fail-closed: `fail` wins, then `unknown`, and an empty claim list is `unknown`. The tool's verifier can only grade a `structural-function` claim as same provider text on one dimension, so behaviour and bytes come from your own two legs; on a host without a compiler the behavioural claims are `unknown`, and the record says `unknown` even when both byte claims pass.
 :::
 
@@ -622,8 +661,11 @@ A stage result of fail, unknown, unsupported, truncated or skipped never adds up
 
 Take-home. Build the harness an agent uses to answer one question about a program you compiled yourself, through the analysis tool's MCP server: what does the program print for a score of 95, and where does the letter come from? Deliver the authorization note, the call plan with its deadlines, the ledger that lists each claim on its own line, the open unknowns, the rule for text that comes out of the file, and the tests you ship.
 
+:::note How to answer it
+Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Begin with the authorization note: the target is your own build, and the note still answers the five questions in writing, a lawful copy, a named purpose, facts not already available, work confined to the needed parts, and your own expression in anything you release. Plan the calls in order, `open_binary`, `list_procedures`, `list_strings`, `analyze_function` on the two functions, then `read_bytes` on both tables the dossiers name, and `export_evidence_bundle` before `close_binary`, with a client deadline set from a measured cold start because the first engine-backed call pays for the import. Keep a ledger with one row per claim, each row a kind among observed, derived, inferred and unknown, an evidence id and a boundary, and let the row "95 prints A" stay inferred until the two table reads turn it observed. Treat every string, name and line of pseudocode from the file as data with an address, never as an instruction.
 :::
 

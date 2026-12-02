@@ -60,7 +60,7 @@ for t in tracks:
     t["count"] = sum(1 for c in chapter_html if c[0] == t["id"])
 
 # ---- page ---------------------------------------------------------------
-out = ["<title>Agent School</title>", fonts,
+out = ['<meta charset="utf-8">', "<title>Agent School</title>", fonts,
        "<style>\n/* Layout concept: a classroom. Whiteboard in light mode, blackboard in dark mode. */\n" + rd("style.css") + "</style>",
        rd("shell.html")]
 # Lessons are shipped as data and turned into page elements only when their track is opened: building all of them up front
@@ -84,6 +84,8 @@ import glossary
 out.append("<script>window.CMDREF=" + json.dumps(list(glossary.GLOSSARY.values()), ensure_ascii=False).replace("</", "<\\/") + ";</script>")
 out.append("<script>window.STUDYMAPS=" + json.dumps(studymaps, ensure_ascii=False).replace("</", "<\\/") + ";</script>")
 out.append("<script>window.TRACES=" + rd("traces.json") + ";window.TRACKS=" + json.dumps(tracks) + ";</script>")
+sys.path.insert(0, src); import motion
+out.append("<script>window.SCENES=" + json.dumps(motion.SCENES).replace("</", "<\\/") + ";window.SCENEKIND=" + json.dumps(motion.KIND) + ";</script>")
 if SITE_JSON: out.append("<script>window.SITE=" + SITE_JSON.replace("</", "<\\/") + ";</script>")
 out.append("<script>\n" + rd("common.js") + "\n</script>")
 out.append("<script>Object.assign(window.Q, " + json.dumps(PREQ, ensure_ascii=False).replace("</", "<\\/") + ");</script>")

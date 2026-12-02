@@ -193,11 +193,11 @@
  },
  {
   "id": "lectures",
-  "name": "LLM lectures notebook (CME 295, lectures 1 to 9)",
+  "name": "LLM lectures notebook (lectures 1 to 9)",
   "group": "6 · AI",
   "level": "Intermediate to expert · needs some maths",
-  "blurb": "Nine lessons built from the Stanford CME 295 lecture transcripts: Transformer, variants, LLMs and decoding, training, preference tuning, reasoning (GRPO), RAG and agents, evaluation, and trends, each with runnable code.",
-  "why": "The transcripts you supplied, turned into practice: every concept has a small script you can run and change."
+  "blurb": "Nine university-level lessons on large language models: the Transformer, variants, LLMs and decoding, training, preference tuning, reasoning (GRPO), RAG and agents, evaluation, and trends, each with runnable code.",
+  "why": "The theory behind every AI tool, turned into practice: every concept has a small script you can run and change."
  },
  {
   "id": "capstone",

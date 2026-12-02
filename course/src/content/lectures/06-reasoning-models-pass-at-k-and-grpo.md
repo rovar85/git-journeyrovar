@@ -14,7 +14,7 @@ sub: What a reasoning model is, how reasoning is scored (verifiable rewards, pas
 :::
 
 :::note Provenance
-Built from the **transcript of Stanford CME 295, lecture 6**, explained in my own words with **original, runnable Python** (standard library only). The training loop is a **deliberately simplified bandit** (no neural network, clipping or KL) to show the **group-relative advantage mechanism**, not a real LLM trainer. Timeline details (model releases) are as stated in the lecture.
+Explained in my own words with **original, runnable Python** (standard library only). The training loop is a **deliberately simplified bandit** (no neural network, clipping or KL) to show the **group-relative advantage mechanism**, not a real LLM trainer. Timeline details (model releases) are as stated in the lecture.
 :::
 
 ## 1. What is "reasoning"?

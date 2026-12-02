@@ -150,8 +150,11 @@ note: Four rows, each with the meaning and the page to go to.
 5. How many of the 32 groups gave no learning signal in the first rollout, and how do you read that count?
 6. Write the rule that decides, at any step, whether this run stops.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The run is healthy on every number that the manual asks you to read, and it stays on. The reward over ten steps sits in the range of the three healthy seeds, the gap is flat and in range, the cut share is in range, the gradient norm is in range, and the two step-0 values that must be zero are zero. The near-zero loss and advantages are what centering does, not a sign of a dead run.
 :::
 
@@ -268,8 +271,11 @@ note: Match the error text of each failed start with a row.
 4. Which startup line proves that a fix worked, and what do you compare it with?
 5. Put the three flags in the order you would change them, and name the log text that points to each.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The fix was one flag, read from the error. We set `--max-model-len 2048`, which covers our 640-token requests, and the server started. Later we raised it to 2,304 tokens so that tests with 2,048-token prefixes fit. On a shared GPU the fraction and the maximum length work together, and the maximum length is the one to lower first, down to the longest request that the service really sends.
 :::
 
@@ -421,8 +427,11 @@ We expected the same refusal on a 24 GB L4. We started `Qwen/Qwen3-8B` with the 
 4. Read the pool lines of the start that worked. What did the draft cost in memory, and which request limit did speculation set?
 5. The benchmark prompts had 512 tokens. Which incident in the manual shows what a draft with 2,048 positions does on long inputs, and how would you test that before production?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The draft is not defective. Its config declares 2,048 positions, and the context length check refuses that against a 262,144-token target. The cookbook's command sets the variable for this pair, and with it the server started with a target pool of 216,775 tokens, a draft of 1.58 GB, and a cap of 48 running requests. The issue to the draft's authors was not sent.
 :::
 
@@ -583,8 +592,11 @@ Accept-Encoding: gzip
 4. Which row of the manual's claims ledger does this evidence confirm, and which claim about the proxy stays unchecked?
 5. What should the ticket become?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The value in the log is the placeholder of a custom secret, not the credential. The credential stays in the host store. The forward proxy puts it into requests to the two bound hosts only, and the receiver log shows that this is where the real value first exists. A request to any other name carries the placeholder or is blocked. The ticket closes as no leak, with two notes: the placeholder tells a reader that a bound secret exists for those hosts, and the sandbox could reach `localhost:18080` only because a policy rule allowed it, so the receiver was a host the operator chose.
 :::
 
@@ -798,8 +810,11 @@ The median SM clock was 1,440 MHz with the cache and 930 MHz without it at 4,096
 4. Both engines were measured. Does the effect belong to one engine, and how does its size depend on the shared length?
 5. The policy wanted predictable numbers. Which fix gives that without the cost?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The policy caused the incident. The cache was never what made the benchmark lie; the method was, because the kit reused one seed on one server and never flushed between runs. Removing the cache from production removed the work-saving that the customer's traffic depends on. On the GB10, the shared-prefix run saw its median TTFT go from 690.96 ms to 2542.06 ms, and its output went from 141.38 to 81.49 tokens per second, for the same 146646 input tokens.
 :::
 
@@ -994,8 +1009,11 @@ note: Find the step that decided each of the three commands.
 4. What does the direct tool run prove, and what does it not prove?
 5. Which ticket reports a bug, which reports the design at work, and what do you change for each?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The first ticket describes the policy doing its job. A `deny` pattern blocks the call in every mode, and the manual's order places it above every allow, every ask, and every mode. Keep the pattern. A pipeline that must delete files does that outside the agent, or with a narrower deny that still excludes `rm -rf`. Removing the one rule that no mode and no hook can override leaves an unattended agent with no gate.
 :::
 

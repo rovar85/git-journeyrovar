@@ -17,8 +17,11 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A language model scores a sentence as the product of the probability of each word. For long sentences the score is exactly zero, and two long sentences can no longer be compared. What went wrong, and what do you compute instead?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The product of many small probabilities underflows to zero in floating point. Add the log probabilities instead, and the sum stays a finite negative number. A more negative sum means a less likely sentence, and the order of the sentences is unchanged.
 :::
 
@@ -63,8 +66,11 @@ A longer sentence has a more negative sum even when every word is likely. To com
 
 A regression report shows a negative R-squared on the test set. A teammate says the metric code must be broken, because R-squared lives between 0 and 1. How do you answer?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 R-squared is one minus the ratio of the residual sum of squares to the total sum of squares around the mean. It is 1 for a perfect fit, 0 for a model that only predicts the mean, and below zero when the model does worse than that constant. A negative value is a real result, and it says the fitted model hurts on this data.
 :::
 
@@ -111,8 +117,11 @@ The model was fit on the training set. On the test set, a model that overfit the
 
 A colleague builds a dense layer that takes 784 inputs and gives 128 outputs. The first forward pass stops with a shape error. Which dimensions does the weight matrix need, and how do you read an error like this one?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The matrix is 128 by 784: one row for each output and one column for each input. A matrix product needs the inner sizes to agree, so a 128 by 784 matrix times a 784 by 1 input gives a 128 by 1 output. An error means the inner sizes differ, and the fix starts with the shapes of every operand written on paper.
 :::
 
@@ -171,8 +180,11 @@ print(A * B)
 print(A @ B)
 ```
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The star multiplies matching positions, so the first print shows 5, 12, 21 and 32. The at sign forms dot products of rows with columns, so the second print shows 19, 22, 43 and 50. A layer uses the at sign, because every output must sum over every input.
 :::
 
@@ -225,8 +237,11 @@ A dense layer computes an activation of W times x plus b. Each output mixes all 
 
 A from-scratch cross-entropy passes its unit tests on small logits. On real batches the loss comes back as inf. You print the batch and one logit vector is [100, 101, 102]. Walk me through the cause and the fix, and say why the fix is not an approximation.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The exponential of 100 is about 2.69 times 10 to the 43, far past the float32 maximum of about 3.4 times 10 to the 38, so each term of the softmax denominator overflows and the ratio is inf or nan. Subtract the largest logit from every logit before the exponential. The probabilities are identical in exact arithmetic, and the largest term is now exp(0), which is 1.
 :::
 
@@ -280,8 +295,11 @@ This is the log-sum-exp trick. A framework loss that takes logits fuses these tw
 
 A teammate standardizes the whole table with a scaler, then splits it into training, validation and test rows, and reports a test score. In production the score is well below that number. Name the fault in the pipeline and describe a setup where the test number predicts production.
 
+:::note How to answer it
+Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The scaler saw the test rows, so the mean and standard deviation carried information from the test set into training. That is data leakage, and it makes the reported score optimistic. Split first, fit every preprocessing step on the training rows only, and apply the fitted transform to the other two sets.
 :::
 
@@ -331,8 +349,11 @@ The test set is a hold-out guarantee. After you look at its score and change the
 
 A binary classifier reports 95 percent accuracy on a dataset where 95 percent of the rows are negative. The product owner is happy. You are not. Which numbers do you ask for, and how do you choose the decision threshold for this product?
 
+:::note How to answer it
+Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A model that always says negative also gets that accuracy, so the number proves nothing. Ask for the confusion matrix, then precision, recall and F1 at the current threshold, and the AUC-ROC for the ranking. Move the threshold from the default of 0.5 toward the error that costs the product more: raise it when a false positive is expensive, lower it when a missed positive is expensive.
 :::
 
@@ -382,8 +403,11 @@ AUC-ROC plots the true positive rate against the false positive rate at every th
 
 A language model has a vocabulary of V tokens. On a held-out text, its mean cross-entropy per token, measured in nats, equals the natural log of V. Estimate the perplexity and say what the number tells you about the model.
 
+:::note How to answer it
+Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Perplexity is the exponential of the mean cross-entropy, so here it equals V. On average the model is as uncertain as a uniform pick over the whole vocabulary. A trained model should sit far below V. The mean alone does not prove that the model learned nothing, because other per-token predictions can give the same average, so check per-token predictions and the data.
 :::
 
@@ -430,8 +454,11 @@ The loss is ln V. The exponential of ln V is V. Uniform logits over V tokens giv
 
 A node in a classification tree holds 6 cats and 4 dogs. Give its Gini impurity and its entropy in bits, and explain how a tree uses either number to choose a split.
 
+:::note How to answer it
+Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The class shares are 0.6 and 0.4. Gini is 1 minus the sum of squared shares, so 1 minus 0.36 minus 0.16, which is 0.48. Entropy is minus the sum of share times log base 2 of share, which comes to 0.971 bits. The tree tries every feature and threshold and keeps the split with the largest drop from the parent's impurity to the weighted impurity of the two children.
 :::
 
@@ -492,8 +519,11 @@ def __mul__(self, other):
 
 A contributor replaces both `+=` with `=`, with the comment that a gradient should be set, not added. The XOR training loop still runs and the loss still falls. What did the change break, and how do you prove it in one small test?
 
+:::note How to answer it
+Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A value that feeds two or more operations receives a gradient from each consumer, and the chain rule says those contributions add. With assignment, the last consumer to run overwrites the others, so every shared node gets a wrong gradient, including each weight that the summed loss uses once per sample. A numerical gradient check exposes the error in one call.
 :::
 
@@ -542,8 +572,11 @@ Because gradients add, the training loop must set every `grad` back to 0.0 befor
 
 Automatic differentiation can push derivatives forward from the inputs or pull them backward from the output. Training frameworks pick the backward direction. Why, and in which situation would the forward direction be the better choice?
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 A network has millions of parameters and one scalar loss. Reverse mode seeds the output with a gradient of 1 and gets the gradient of every parameter in one backward sweep. Forward mode needs one sweep for each input variable, so it wins only when the inputs are few and the outputs are many.
 :::
 
@@ -591,8 +624,11 @@ Forward mode fits a function with one or two inputs and a large output, because 
 
 Your classifier trains on a cross-entropy loss. A reviewer asks why you do not train on the KL divergence between the labels and the predictions instead. Explain how the two quantities relate and what would change, if anything, in training.
 
+:::note How to answer it
+Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Cross-entropy of P and Q equals the entropy of P plus the KL divergence from P to Q. The labels fix P, so their entropy is a constant during training, and the two objectives have the same gradient. With one-hot labels the entropy is zero and the two numbers are equal: minus the log of the predicted probability of the true class.
 :::
 

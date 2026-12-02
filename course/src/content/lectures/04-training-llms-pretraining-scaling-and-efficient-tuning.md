@@ -15,7 +15,7 @@ sub: The three training stages, scaling-law arithmetic, why training needs many 
 :::
 
 :::note Provenance
-Built from the **transcript of Stanford CME 295, lecture 4**, explained in my own words with **original, runnable Python** (standard library only) on **toy-sized problems**. The memory and compute formulas are standard rules of thumb; the GPU throughput figure used for time estimates is an **assumption** (labelled), not a measurement.
+Explained in my own words with **original, runnable Python** (standard library only) on **toy-sized problems**. The memory and compute formulas are standard rules of thumb; the GPU throughput figure used for time estimates is an **assumption** (labelled), not a measurement.
 :::
 
 ## 1. Transfer learning and the stages of training

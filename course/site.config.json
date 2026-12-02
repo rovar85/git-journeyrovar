@@ -4,7 +4,7 @@
   "description": "A hands-on course from the first Linux command to Kubernetes, data pipelines and AI agents. Every lesson has commands you can run in the browser, a quiz and interview answers.",
   "domain": "https://YOUR-DOMAIN",
   "mode": "free",
-  "price_inr": 49,
+  "price_inr": 99,
   "free_lessons_per_track": 3,
   "free_tracks": [
     "reference"
@@ -28,10 +28,6 @@
       "Connect it to a real task in your own work or project."
     ],
     [
-      "The AI and Python tracks are built from public talks and your own study notes.",
-      "The AI and Python tracks are built from public talks and study notes."
-    ],
-    [
       "Every lesson uses your own Enterprise Vault world as the example, so the code always has a meaning you recognise",
       "Every lesson uses one realistic support scenario, an email-archiving product, as the example, so the code always has a meaning you recognise"
     ],
@@ -42,10 +38,6 @@
     [
       "your EV configuration",
       "your product configuration"
-    ],
-    [
-      "the chapters also draw on your Enterprise Vault notes",
-      "the chapters also draw on other study notes"
     ],
     [
       "Capstone: design your Enterprise Vault agent",
@@ -71,5 +63,39 @@
       "Hello, Rohan",
       "Hello, Asha"
     ]
-  ]
+  ],
+  "question_paywall": {
+    "enabled": false,
+    "tracks": [
+      "qbank",
+      "aibank"
+    ],
+    "free_per_track": 10,
+    "free_questions": {
+      "qbank": [
+        "A pod is stuck in CrashLoopBackOff even though the image is valid",
+        "How do you perform zero-downtime deployments in Kubernetes?",
+        "Explain your CI/CD pipeline architecture, including approvals.",
+        "What is the difference between CI, CD and GitOps?",
+        "Your Terraform state file was accidentally deleted, lost, or got",
+        "How do you pass database credentials (or other secrets) to a cont",
+        "A Linux node shows high CPU usage even though all the pods on it",
+        "Git: what is the \"detached HEAD\" state, what causes it, and how",
+        "What is FinOps? What are the basics of cloud cost optimization?",
+        "Tell me about a recent outage or production incident you handled."
+      ],
+      "aibank": [
+        "What makes a loop an agent and not a chat bot",
+        "Retrieval or fine-tuning for the policy wiki",
+        "Temperature zero gave two different answers",
+        "The agent said the tests passed, and no test ran",
+        "A million scraped pairs or a small curated set",
+        "Count the parameters of one LoRA adapter",
+        "Mean latency improved and the tail got worse",
+        "The injection defense is one regex",
+        "Recall holds, MRR drops, nobody touched the retriever",
+        "This agent loops forever, find out why"
+      ]
+    }
+  }
 }

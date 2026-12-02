@@ -2,6 +2,77 @@
 
 This is the plan to turn the course into a public website and installable app that can earn money. It says what already exists, what was built for launch, what only you can do (accounts, money, legal), and the order to do it in.
 
+## Launch runbook (December 2026): from this repository to a live site that can earn
+
+Follow the phases in order. Everything up to phase 4 costs ₹0. Each step says where to click or what to type.
+
+### Phase 0. Decisions and clean-up (30 minutes)
+
+1. **Make the repository private** (GitHub: the repository, Settings, General, Danger zone, Change visibility, Private). It holds study transcripts and the full course; Cloudflare Pages still builds private repositories for free.
+2. **Fill in your details** in `course/site.config.json`: `owner.name` (your name or business name), `owner.email` (a support address), `owner.address` (postal address; Razorpay and AdSense both ask for one). Have the generated privacy, terms and refund pages reviewed before taking money.
+3. Decide whether to keep "Enterprise Vault" as the example product in lessons (a real trademark) or switch to a neutral name. Tell Claude and it will change it everywhere.
+4. Merge the branch `claude/llm-agent-transcripts-jhz2nq` into `main` on GitHub (Pull requests, New, compare, Merge).
+
+### Phase 1. Put the site online for free (1 hour)
+
+1. Create a free account at Cloudflare, open **Workers & Pages**, **Create**, **Pages**, **Connect to Git**, and choose the repository.
+2. Production branch `main`. **Build command** `python3 course/build_site.py`. **Build output directory** `course/site`. **Environment variable** `PYTHON_VERSION` = `3.11`. Save and deploy.
+3. The site goes live at `https://<project>.pages.dev`. Open it on your phone and laptop: home page, a track, a lesson, the lab, a quiz.
+4. Put that address in `"domain"` in `site.config.json` and push; the site rebuilds by itself within a few minutes on every push.
+5. Turn on **Cloudflare Web Analytics** (free, no cookies, no consent banner needed) for the project so you can see visitors per page.
+
+### Phase 2. Get found (week 1, then weekly)
+
+1. **Google Search Console** (free): add the site, verify it (Cloudflare can add the DNS or HTML record), submit `sitemap.xml` (473 pages, one per lesson and track).
+2. **Bing Webmaster Tools**: import from Search Console in one click.
+3. Share: one LinkedIn post per week showing one lesson (a 20-second screen recording of the lab or a track animation works well), college and bootcamp groups, Reddit and Discord communities for DevOps and AI careers. Link to a specific lesson, not only the home page.
+4. Watch in analytics: which tracks people open, how far they read, and how many reach the interview banks. Those numbers decide phases 3 and 4.
+
+### Phase 3. Ads with your existing AdSense account
+
+**Find your AdSense IDs in the masalaspin folder.** This session could not read that folder (your PC does not offer it to cloud sessions). In PowerShell on your PC, run:
+
+```
+Get-ChildItem -Path $HOME -Recurse -Directory -Filter masalaspin -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Select-String -Pattern 'ca-pub-\d{10,20}','data-ad-slot="\d+"' -AllMatches } | ForEach-Object { $_.Matches.Value } | Sort-Object -Unique
+```
+
+It prints the publisher ID (`ca-pub-` followed by digits) and any ad-slot numbers. The publisher ID belongs to your AdSense **account**, so it is reused; the slot belongs to a specific ad unit, so create a new one for this site.
+
+1. **Buy a domain** (often under ₹200 for the first year, about ₹700 to ₹1,200 a year after). AdSense works with sites you own at the root domain; shared `*.pages.dev` addresses are not accepted in practice. In Cloudflare Pages, **Custom domains**, add it; Cloudflare sets up HTTPS. Update `"domain"` in `site.config.json`.
+2. In **AdSense**, **Sites**, **Add site**, enter the new domain. Paste the publisher ID into `"adsense_client"` in `site.config.json`.
+3. In AdSense, **Ads**, **By ad unit**, **Display ads**, create a responsive unit named for this site and paste its number into `"adsense_slot"`.
+4. Set `"mode": "ads"`. Push. The build writes `ads.txt` and places an ad at the end of each lesson in the app, on every static lesson page and on each track page.
+5. In AdSense, **Privacy & messaging**, create the **European regulations** consent message (Google's free consent tool) so visitors from the EU, UK and Switzerland are asked first.
+6. Request review. Approval usually takes days to a few weeks. Ads appear by themselves once approved.
+
+### Phase 4. Charge ₹99 for the interview answers (when visitors are engaged)
+
+**When:** once analytics show steady traffic (for example over 2,000 visitors a week) and a good share of them opening the interview banks.
+
+**What is built:** with `"question_paywall": {"enabled": true}` in `site.config.json`, the DevOps bank (453 questions) and the AI bank (521 questions) show **10 curated free questions each**, chosen to cover the most asked topics (CrashLoopBackOff, zero-downtime deploys, CI/CD, GitOps, Terraform state, secrets, CPU triage, Git, FinOps, an outage story; agents, retrieval or fine-tuning, determinism, evaluation, LoRA, latency, prompt injection, agent loops). Every other question still shows its title, level, the question itself and the "how to answer it" hint, so visitors can see exactly what they would unlock; the answer, examples and what to say are locked. One payment of **₹99** unlocks every answer on that device, removes ads, and can be restored with the payment ID. All lessons stay free. Change the free list in `question_paywall.free_questions` or use `free_per_track` for "the first N".
+
+**Which payment platform:** **Razorpay**. It accepts UPI, cards, net banking and wallets, settles in rupees to your bank, an individual can sign up with a PAN and bank account (as an unregistered business), the checkout opens on the page without leaving the site, and the integration is already built and tested (order, signature check, licence). Alternatives: Cashfree (similar, would need the worker changed), Instamojo (simplest sign-up, but the per-sale fee bites harder at ₹99 and it redirects away), Gumroad or Lemon Squeezy (international, fees far too high for ₹99). Fees: Razorpay's standard rate is about 2% plus GST per payment, roughly ₹2.30 on ₹99; check the current pricing page before launch.
+
+**Steps (about 2 hours plus Razorpay's approval time):**
+
+1. Sign up at Razorpay, complete KYC (PAN, bank account, website URL; the site's About, Contact, Privacy, Terms and Refund pages are already generated and linked in the footer).
+2. In Razorpay, **Account & Settings**, **API keys**: generate **test mode** keys first.
+3. On your computer: `npm install -g wrangler`, then `wrangler login`.
+4. `cd course/server`, then `node keygen.mjs`. Copy the PUBLIC key into `"license_public_jwk"` in `site.config.json`. Keep the PRIVATE key for the next step only.
+5. `wrangler secret put RAZORPAY_KEY_ID`, `wrangler secret put RAZORPAY_KEY_SECRET`, `wrangler secret put LICENSE_PRIVATE_JWK` (paste each value when asked). In `wrangler.toml` set `ALLOWED_ORIGIN` to your site address (the price is already `PRICE_PAISE = "9900"`, ₹99).
+6. `wrangler deploy`. Copy the worker URL it prints into `"api_base"` in `site.config.json`.
+7. Set `"question_paywall": {"enabled": true, ...}` and push.
+8. Test with Razorpay's **test** UPI or card details: open a locked question, pay, check that all answers unlock, reload, and try "I already paid" with the payment ID.
+9. Switch Razorpay to **live** keys (`wrangler secret put` both again), `wrangler deploy`, and make one real ₹99 payment yourself, then refund it from the Razorpay dashboard to test refunds.
+
+**Honest limit:** the answer text is still delivered to the browser and hidden until a licence is present, so a technical person could read it without paying. At ₹99 with no server costs that is a reasonable trade. If sales grow, move the locked answers behind the payment worker so they are only sent after a valid licence.
+
+### Phase 5. Keep improving (monthly)
+
+- Look at which free questions lead to payments and which locked questions people click; swap the free list to the ones that convert.
+- Add a track a month from the list in section 7; each new track is new search traffic.
+- Answer every support email within two working days; it is what turns buyers into people who recommend the site.
+
 ## 0. December 2026: review results, free hosting and ads
 
 ### What the full review checked and fixed
@@ -110,6 +181,8 @@ node server/test.mjs         # payment server tests
 ```
 
 ## 4. How to charge: recommendation and the numbers
+
+> **Updated December 2026:** the current plan is the ₹99 question paywall in the launch runbook (phase 4) at the top of this file, with all lessons free. The analysis below was written for the earlier ₹49 whole-course model and is kept for reference.
 
 The setting `"mode"` in `site.config.json` chooses the model:
 

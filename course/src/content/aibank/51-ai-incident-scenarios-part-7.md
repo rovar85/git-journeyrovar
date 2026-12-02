@@ -115,8 +115,11 @@ load/pd-swap/c32-s1: Successful requests: 128 |Total generated tokens: 16384 |To
 5. Write the rule that your benchmark kit applies before it prints a throughput number.
 6. When is a prefill-decode split worth its new failure modes, and what measurement must exist before you keep one?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 There is no measured result for the split under load on this pair of cards, and the team must not claim one. The transfer session between the two servers failed under the asymmetric pools and did not recover, and the router then counted empty responses as successes.
 :::
 
@@ -292,8 +295,11 @@ The BF16 engine stays at about 0.0076 even against FP32, so the BF16 rounding of
 5. Predict from the dtype table what FP16 on the engine alone does to the gap.
 6. Write the manifest that every run records before it starts, and the rule for reporting a change.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The 12 percent is withdrawn. The defensible statement is that keeping the engine loaded saved 0.6 to 1.8 s of a rollout of about a minute on the steps that were clean in both runs of a same-day pair, on one seed, which is inside the step-to-step noise of this machine under heat pauses. The default offload stays. The reward gain of 0.01 is not reportable until it appears on two seeds and falls outside the 0.736 to 0.766 spread of the baseline seeds.
 :::
 
@@ -441,8 +447,11 @@ note: Symptom, cause, status and section, in that order.
 4. Design the alert: which signal pages a person, which signal is a diagnostic, and where does the driver line go?
 5. Which runbook turns this page into a five-minute check instead of an investigation?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The rule measured allocations, not failures. It paged on every start of a healthy server, nine times in one afternoon, and gave on-call nothing to act on. The rule is retired as a pager and kept as a diagnostic counter. The pages that replace it are the health transitions: a start that does not reach its ready line in its budget, and a ready server whose probe fails. On the days with server logs, every start on that machine reached its ready line, so the health rule pages zero times where the driver rule paged on every start.
 :::
 
@@ -629,8 +638,11 @@ note: Six instructions. Count the ones that transfer control to another function
 5. What evidence in the same record settles whether the function makes a call? Write the sentence that the report should carry instead.
 6. If no facet settled the question, what would you record, and what would close it?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The claim in the report was right, and the evidence under it was wrong. The corrected sentence reads: "The assembly of `_percent_change` has six instructions and no call instruction; the dossier reports no resolved callee with complete coverage over resolved references, and the record states that unresolved targetless flows remain unknown." The report cites the assembly facet, the coverage block and the limitation, and it quotes the `callees` array as a secondary observation only.
 :::
 
@@ -771,8 +783,11 @@ Then read the startup log. The warning `Using KV cache scaling factor 1.0` means
 4. Every interval in the accuracy table overlaps. What does that prove, and what can 500 questions not rule out?
 5. The production checkpoint carries calibrated scales. Give the three checks, in order, that prove the running server uses them.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The incident is a missing question, not a crash. For `Qwen/Qwen3-8B` a scale of 1.0 was the only option, and the accuracy check on 500 questions could not tell the two configs apart. For the production model the team had to prove three things before the rollout: that the checkpoint holds `k_scale` and `v_scale` tensors, that the startup log does not print the scale 1.0 warning, and that a sample of their own prompts gives the same answers with and without FP8.
 :::
 
@@ -918,8 +933,11 @@ Nothing was filed upstream.
 4. Both failures stop in one call of the scheduler. Which two changes made the fault disappear, and what does each one cost?
 5. Order the fixes: a larger pool, a different policy, graphs off, launch blocking. Which do you ship, which do you test, and which never goes to production?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Two problems sat on top of each other. The pool was smaller than the working set of the sessions that return, so `lru` thrashed from turn 4 on. Under that heavy eviction, the default path with CUDA graphs and the overlap scheduler hit the memory fault or hung in 4 of 6 runs.
 :::
 

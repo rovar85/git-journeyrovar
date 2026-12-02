@@ -16,7 +16,7 @@
     </ul>
   </div>
 
-  <p>Karpathy ends his intro talk with a reminder: a new computing paradigm brings new security challenges, and just as in the original operating-system world there will be a long <b>cat-and-mouse game</b> between attackers and defenders. Many of the specific tricks he shows have since been patched. The <i>patterns</i> have not gone away, and they matter more once a model can <b>take actions</b>.</p>
+  <p>A good reminder to start with: a new computing paradigm brings new security challenges, and just as in the original operating-system world there will be a long <b>cat-and-mouse game</b> between attackers and defenders. Many of the specific tricks he shows have since been patched. The <i>patterns</i> have not gone away, and they matter more once a model can <b>take actions</b>.</p>
 
   <h3>Three kinds of attack</h3>
   <div class="tblwrap"><table class="tbl"><thead><tr><th>Attack</th><th>What it does</th><th>Why it matters for agents</th></tr></thead><tbody>
@@ -26,7 +26,7 @@
   </tbody></table></div>
 
   <h3>Jailbreaks: why they are hard to stop</h3>
-  <p>Models are trained to refuse harmful requests. Attackers look for requests the training did not cover. Karpathy's examples, described at a high level:</p>
+  <p>Models are trained to refuse harmful requests. Attackers look for requests the training did not cover. Typical examples, described at a high level:</p>
   <ul>
     <li><b>Role-play.</b> Ask the model to play a character who "used to" share forbidden information. The model is trying to help, so it plays along. Nothing real is happening, but the harmful text still appears.</li>
     <li><b>A different "language".</b> The same refused request, written in an encoding such as Base64, can succeed. Models read many encodings, but their refusal training was mostly in plain English, so they learned to refuse in English, not to refuse the underlying request.</li>
@@ -36,7 +36,7 @@
   <p>The takeaway is not the specific tricks. It is that <b>safety behaviour trained into a model is not a security boundary.</b> Design as if a determined user can get the model to say or attempt almost anything.</p>
 
   <h3>Prompt injection: the one that bites agents</h3>
-  <p>In prompt injection, text from outside sneaks in <i>looking like instructions</i>. Karpathy's examples:</p>
+  <p>In prompt injection, text from outside sneaks in <i>looking like instructions</i>. Typical examples:</p>
   <ul>
     <li><b>Hidden text in an image.</b> Nearly invisible white-on-white text told the model to ignore the user's question and promote an unrelated discount. People could not see it. The model could.</li>
     <li><b>A poisoned web page.</b> A search-enabled assistant visited a page containing hidden instructions and ended up recommending a fraudulent "gift card" link.</li>
@@ -55,7 +55,7 @@
   <p>Notice that no single layer is perfect (labelling content as untrusted helps but a clever attack may still fool the model). <b>Defence in depth</b> means that even if the model is fooled, other layers stop the damage.</p>
 
   <h3>Data poisoning and "sleeper agents"</h3>
-  <p>Models are trained on text from the internet, and attackers can place text on the internet. If an attacker can control some of the training or fine-tuning data, they can teach the model a <b>trigger phrase</b>. In the research Karpathy cites, a trigger word (a film character's name) attached to a prompt corrupted the model's behaviour: a threat-detection system, for example, failed to recognise threats whenever the trigger appeared. It is like a movie spy who acts only when he hears a code phrase. That work showed it for fine-tuning. For pre-training Karpathy said he was not aware of a convincing demonstration, but it is a plausible risk worth studying. Practical lesson: know where your model and your data came from.</p>
+  <p>Models are trained on text from the internet, and attackers can place text on the internet. If an attacker can control some of the training or fine-tuning data, they can teach the model a <b>trigger phrase</b>. In published research, a trigger word (a film character's name) attached to a prompt corrupted the model's behaviour: a threat-detection system, for example, failed to recognise threats whenever the trigger appeared. It is like a movie spy who acts only when he hears a code phrase. That work showed it for fine-tuning. For pre-training there was no widely accepted demonstration at the time, but it is a plausible risk worth studying. Practical lesson: know where your model and your data came from.</p>
 
   <h3>Defences that actually work: limit what a fooled agent can do</h3>
   <p>You cannot guarantee that a model never gets tricked. So you design so that being tricked is <b>survivable</b>:</p>
@@ -66,7 +66,7 @@
     <li><b>Human approval for risky actions.</b> Particularly anything that changes systems, spends money, deletes or sends data outside.</li>
     <li><b>Separate untrusted content.</b> Label retrieved text as data. Keep the instructions that grant authority out of anything an outsider can write.</li>
     <li><b>Audit logs.</b> Record every proposal, decision and result, so you can reconstruct what happened.</li>
-    <li><b>Guardrails on inputs and outputs.</b> Small classifier models or rules can screen requests and responses (as the Stanford webinar suggests), accepting that they too can be fooled.</li>
+    <li><b>Guardrails on inputs and outputs.</b> Small classifier models or rules can screen requests and responses, accepting that they too can be fooled.</li>
   </ol>
 
   <h3>The approval boundary</h3>

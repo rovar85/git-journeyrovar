@@ -15,7 +15,7 @@ sub: Why tokenisation, why embeddings, why recurrent networks struggled, and how
 :::
 
 :::note Provenance
-Built from the **transcript of Stanford CME 295, lecture 1** that you supplied, explained in my own words with **original, runnable Python** (standard library only). Numbers shown are computed here. This lesson complements the existing deep dive "Inside the Transformer" (which builds a BPE tokenizer and a full attention calculation); here the focus is the **story and the reasons**.
+Explained in my own words with **original, runnable Python** (standard library only). Numbers shown are computed here. This lesson complements the existing deep dive "Inside the Transformer" (which builds a BPE tokenizer and a full attention calculation); here the focus is the **story and the reasons**.
 :::
 
 ## 1. How we got here

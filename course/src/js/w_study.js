@@ -60,6 +60,7 @@ function cardsOf(c, seenCmd){
       cards.push({id: hash(c.id + "c" + full), lesson: c.id, track: c.track, type: "cloze", front: front, back: full});
     });
     H.$$(".board.say[data-q]", el).forEach(function(b){
+      if(b.closest(".lk-hide")) return;                 /* locked answers (question paywall) are not turned into cards */
       var q = b.getAttribute("data-q"), t = txt(b).replace(/^What to say to the interviewer\s*/, "");
       if(!q || t.length < 20) return;
       cards.push({id: hash(c.id + "i" + q), lesson: c.id, track: c.track, type: "interview", front: "Interview question: " + q + "  (Answer out loud first.)", back: t});

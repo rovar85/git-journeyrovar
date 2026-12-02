@@ -176,8 +176,11 @@ Do not turn graphs off to fix memory. If capture runs out of memory, lower `--cu
 5. Does disabling graphs fix the autoscaler? What does?
 6. When would the reviewer be right? Name the model shape and the load.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Neither engineer was right about the size. Disabling the graphs saved the capture, 35.06 s for prefill and 4.61 s for decode, and the start still took 346.34 s instead of 373.52, because 322.24 s of weight load dominate the start. On the decode side the reviewer's fear did not materialize on this model and card: the median time per token changed by 3 percent or less from 1 to 64 users, and the output stayed within the seed spread.
 :::
 
@@ -347,8 +350,11 @@ SGLang   FP8 weights + FP8 KV       460/500   92.0%      89.3 to 94.1
 5. Two things changed at once. What can you claim from this sweep, and what would you still measure before the rollout?
 6. Which goodput target did the manual use, and what did each server deliver at 64 users?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The queue was the pool. The BF16 pool of 24094 tokens held about 37 requests of this shape, so 26 of 64 users waited, and the wait went into their first token. FP8 weights and an FP8 KV cache made the pool 5.91 times larger on the same card. At 64 users the queue was empty, the median first token was 296.42 ms, and the server delivered 2.87 requests per second within the goodput target where BF16 delivered none.
 :::
 
@@ -523,8 +529,11 @@ note: Find the row for a run that chose no mode, then read the note below the ta
 4. Name the gate that ended the run, its default, and why the same agent file worked one run earlier.
 5. Write the change to the agent file or the command that lets a headless coordinator start a background agent, and say what you would leave as it is.
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The cause is a headless run with a tool whose label is `unknown` and no allow pattern. Every call asked, every ask became a rejection, and the model repeated the call. The repeat limit worked as designed: it turned an endless loop into one exit code.
 :::
 
@@ -698,8 +707,11 @@ note: The fix line gives the environment variable that skips the sampler build.
 4. The second engine failed on the same host with the same preprocessor check. Is it the same cause, and what is the one-variable workaround for a greedy benchmark?
 5. What do you tell the team about the reimage ticket, and what is the fix for production?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Cancel the reimage. Nothing in the logs names the driver. Every error names a compiler, a header set or a linker, and all of them belong to the kernel build that runs on the first start.
 :::
 
@@ -835,8 +847,11 @@ INFO:     127.0.0.1:34616 - "GET /v1/models HTTP/1.1" 200 OK
 5. The other engine answers its health route without generating. What does that change for a deep check there?
 6. A restart in the middle of answers also needs a clean stop. Which signal, to which process, and how long do you wait?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The probes were the incident. The liveness probe generated a token on every call, waited in the user queue, timed out under load and killed the busiest pod, which moved its load to the next pod.
 :::
 
@@ -1046,8 +1061,11 @@ A retried `SendMessage` can start a second task, because duplicate detection by 
 4. Which errors may a client retry, and what should it do with a task that is not found?
 5. The planner also retries a SendMessage after a timeout. What must it keep the same, and why?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The client decoded the transport and never the protocol. The fix is one error reader for both bindings. Read the HTTP status, then the `error` member or the Status body, then the `reason` of the first detail. Classify by reason into retry, re-authenticate, fix the request, or stop. On `TASK_NOT_FOUND` the planner stops after one reply, in either binding, which is what the capture shows: one request and one reply for the unknown id over JSON-RPC, and one request and one reply over HTTP+JSON. A retried send keeps its `messageId`. The hour of repeated lookups does not come back, because the decision no longer depends on a status code that one binding does not even use.
 :::
 

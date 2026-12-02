@@ -159,8 +159,11 @@ The other direction failed on the L4 at startup. With a chunk of 8,192, the KV p
 4. The default start captured the same step on the same card. How much memory did its first captured shape use, and how much was left when it began?
 5. If the team still wants a chunk of 8192 here, which flag makes room and which flag should they not touch?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Close the PyTorch report. The assert is a symptom of a capture that an out-of-memory error interrupted, and the cause is the prefill graph for 8192 tokens on a card with 2.33 GB left after the pool. The team kept the default chunk of 4096, and that server, on that card, started and served every run, which is the control that the incident record states.
 :::
 
@@ -281,8 +284,11 @@ note: Add the three actual numbers and compare the sum with the desired share.
 5. A field report cut a cold start of another engine from 695 s to 88 s and then to 9.6 s. Which cost did each step remove, and which of those steps apply here?
 6. How does this change the autoscaling design?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The cold start is the weight copy, 325.26 s of a 330 s load, and no serving flag shortens it. The team changes the design around that fact. Each replica starts once and stays up, because a restart pays the full load again. The weights stay on the local NVMe drive and never on a network mount. The compile cache directory is on a volume that survives the container, so the second start skips the 18.67 s compile.
 :::
 
@@ -483,8 +489,11 @@ VALID: ./fixtures/kits/hello-mixin (directory)
 4. What does the allowlist refusal protect, and which of the two suggested settings would you apply?
 5. How does the kit reach a sandbox once the three causes are fixed, and what does the manual admit it did not capture?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Three causes, and none of them is a broken release. The `sbx kit` artifact commands are v1 and v2 tooling, so `validate` on a v3 directory is the wrong command. The default `docker` build driver cannot export an OCI image, so the push it made is not a kit, and the source inspect fails for the same reason; a `docker-container` builder exported the manifest list with the descriptor annotations. The daemon admits kits only from the prefixes in `kit.allowedSources`, which is `docker.io/` by default, so the team's registry prefix must be added. With the builder changed and the prefix added, the kit runs by reference. The rewrite to a v2 mixin is withdrawn, and the team records that its own run of the kit is the first measurement, because the manual has none.
 :::
 
@@ -625,8 +634,11 @@ note: The times differ from the L4, the cached-token counts do not.
 4. Which three places can confirm a hit or a miss on a running server, from the closest to the request to the most general?
 5. The team tuned the cache tiers and the eviction policy first. Why did none of those settings help, and in which order do you change prompts and server flags?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The relay put a changing value at the start of the only part of the prompt that every request shares. One edit fixed it. Move the trace id out of the system prompt and send it as request metadata, or put it at the end. In our measurement on the L4 the median first token fell from 2,161.4 ms with the id at the start to 98.2 ms with the id at the end, and the median cached token count rose from 6 to 2,986 of about 3,030.
 :::
 
@@ -782,8 +794,11 @@ config.json generation_config.json LICENSE merges.txt model.safetensors README.m
 5. Write the test that every long run passes before it starts, with the step numbers you expect to see.
 6. The team wants to serve the model from a saved step. Which tool does that, and what does it need besides the checkpoint?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The checkpoints were fine. The resume did not happen because `--load` named an `iter_` folder, which holds no tracker file, and Miles starts fresh without a message when it finds no step to load. Point `--load` at the parent folder, `/ckpt/run-a`, start again with a new log file, and read the three `Loaded` lines and the first step number before you walk away. The run then continues from the last saved step, as the check run did from `step 2`.
 :::
 
@@ -928,8 +943,11 @@ note: The script counts the 503 lines of the last 60 s and adds a strike when th
 5. Miles kept running after the error. Which second guard would have caught this run, and what does it watch?
 6. What do you run before the next attempt, and which log line proves that the fix worked?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The run failed at its first rollout because the reward module was not on the Python path of the Ray workers. Stop the container, add `-e PYTHONPATH=/root/lab` next to `MILES_EXTRA_ARGS`, and start again. Before that, test the import in the container with the one-line command from the manual, which scores one answer and should print `1.0`, and run the function on ten answers that you scored by hand, including an empty answer and an answer cut at the length limit.
 :::
 

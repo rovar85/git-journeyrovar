@@ -78,7 +78,7 @@
   <p>Planning means deciding what sequence of actions could reach the goal. Instead of you breaking the task into steps (like the prompt chaining of Chapter 5), you ask the model to break it down. Some agents plan once up front. Others re-plan as evidence arrives. Remember: <b>a plan is a hypothesis about the environment, not reality.</b> When a step fails, the agent must adapt.</p>
 
   <h3>Reflection</h3>
-  <p>Reflection means making a draft, critiquing it against criteria, and producing a better version. The Stanford talk's example is refactoring code: first ask the model to read the code and give constructive feedback, then give the code and that feedback to a second call that rewrites it. It is quick to implement and often improves quality. The limit: <b>reflection can improve a result, but it is not proof of correctness.</b> A model can critique an answer and still miss the real defect.</p>
+  <p>Reflection means making a draft, critiquing it against criteria, and producing a better version. A classic example is refactoring code: first ask the model to read the code and give constructive feedback, then give the code and that feedback to a second call that rewrites it. It is quick to implement and often improves quality. The limit: <b>reflection can improve a result, but it is not proof of correctness.</b> A model can critique an answer and still miss the real defect.</p>
   <div class="flow">
     <div class="node">Draft</div><span class="arr">→</span><div class="node">Critique</div><span class="arr">→</span><div class="node">Improve</div><span class="arr">→</span><div class="node hl">Verify with a real check</div>
   </div>
@@ -95,7 +95,7 @@
   <p>Memory should be <b>selective</b>. Storing everything creates privacy, relevance and retrieval problems. A strong system decides what is worth remembering and how it will be retrieved. Chapter 13 shows short-term and long-term memory in a real project.</p>
 
   <h3>Many agents</h3>
-  <p>One design splits the work among specialist agents: an orchestrator hands tasks to a documentation agent, a database agent and a testing agent, then synthesises their results. Benefits: separation of concerns, parallel work, and protecting the main agent's context window. Costs: every extra agent adds another context, another failure surface, more messages and more money. Stanford presents specialised agents as one pattern. Anthropic discusses multi-agent collaboration as an emerging direction while insisting on simplicity first. Open question from Barry Zhang's talk: how do agents talk to each other asynchronously, instead of in rigid user-assistant turns?</p>
+  <p>One design splits the work among specialist agents: an orchestrator hands tasks to a documentation agent, a database agent and a testing agent, then synthesises their results. Benefits: separation of concerns, parallel work, and protecting the main agent's context window. Costs: every extra agent adds another context, another failure surface, more messages and more money. Specialised agents are one common pattern. Anthropic discusses multi-agent collaboration as an emerging direction while insisting on simplicity first. Open question from Barry Zhang's talk: how do agents talk to each other asynchronously, instead of in rigid user-assistant turns?</p>
   <div class="flow">
     <div class="node hl"><b>Orchestrator</b>plans and delegates</div><span class="arr">→</span>
     <div class="node"><b>Docs agent</b></div>

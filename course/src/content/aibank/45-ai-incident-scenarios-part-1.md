@@ -108,8 +108,11 @@ If the count is too small for your traffic, you have four choices. They are in o
 3. The ticket asks to turn off the limit. What are the two honest fixes, and who makes each change?
 4. A second ticket reports the same status code, but the message names the prompt length. What is different, and what is the fix?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The limit is a budget, not a bug. The client asked for 50,000 output tokens on a server whose longest request is 40,960 tokens, and the server refused before any work. The client fix is a `max_tokens` that the product needs, far below the limit, and a check of the finish reason so that a cut answer is visible to the user. That is what the 64-token check shows: the server reports `length` when it cuts.
 :::
 
@@ -264,8 +267,11 @@ Benchmark duration (s):                  64.83
 4. Which flag fixes this, what value did the capture kit use, and what did the pool look like after?
 5. What proves the fix: a startup line or a benchmark result?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The laptop was never the limit. The automatic fraction took 87 percent of the free memory for a pool that the workload used at 5 percent, and left the activations of the next prefill with nothing. With `--mem-fraction-static 0.4` the pool shrank to 181,574 tokens and the same benchmark completed 128 of 128 requests at a concurrency of 32.
 :::
 
@@ -425,8 +431,11 @@ $ sbx ports m101-demo --json
 4. The -p flag on sbx run did not help on a re-attach. Why?
 5. How do you remove a binding, and how do you check that it is gone?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The server was fine. The host binding was `tcp4`, so only `127.0.0.1` listened, and the harness's connection to `::1` found no listener. Publishing `8080/tcp` with a fixed host port gives both loopbacks a binding, and the harness connects. The edits inside the sandbox are reverted.
 :::
 
@@ -558,8 +567,11 @@ note: A folder and one flag.
 4. Which tracker needs no account and no network, and what does it need instead?
 5. The team now has a dashboard. What do they keep as well, and why?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The crash came from one missing flag, `--wandb-group`. Add it, keep offline mode until an account and a network are wanted, and check the two signs: the `W&B offline mode enabled` line and the `offline-run-` folder. The run then reaches `step 0` and `step 1` as the check did. For a team with no tracker account, use TensorBoard with a folder and one flag, and open the folder on the host.
 :::
 
@@ -667,8 +679,11 @@ $ sbx ls --json
 4. How do you get back into this sandbox, and what would prune have done?
 5. How do you keep a job running after you disconnect?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 The daemon stopped the sandbox on purpose after the last session closed and a grace period passed, and its log says so at the INFO level. Nothing crashed and nothing was removed. The developer reattaches with `sbx run --name`, finds the packages that had finished installing still there, and starts the install again. For the next long job they start the sandbox detached, so no session is the last one. Prune stays out of the runbook until a sandbox is wanted gone.
 :::
 
@@ -777,8 +792,11 @@ FlashAttention 3 is built for Hopper GPUs. The engine check accepts compute capa
 4. Is there a pair of settings that gives both sides one kernel on this machine?
 5. What do you change, and which line in the next log shows that the run is healthy?
 
+:::note How to answer it
+Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
+:::
 :::answer Show the answer
-:::say Short answer
+:::say Example answer: what to say
 Remove the attention flag on the trainer side, or set it to a name from the error's own list. Leave the engine on its backend. The two lists are different, and the only pairing that makes both sides bit-exact needs a Hopper GPU, which this machine is not. The healthy run then shows a `rollout 0` line within minutes, and a step-0 gap inside the range of the healthy runs on this machine, 0.0136 to 0.0164 for this model without top-p or top-k.
 :::
 

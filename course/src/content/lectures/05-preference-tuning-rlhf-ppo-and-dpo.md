@@ -14,7 +14,7 @@ sub: Why SFT is not enough, how a reward model is trained from pairs (Bradley-Te
 :::
 
 :::note Provenance
-Built from the **transcript of Stanford CME 295, lecture 5**, explained in my own words with **original, runnable Python** (standard library only). The data are **synthetic** and tiny, so the numbers illustrate the **mechanisms**, not the scale of real systems.
+Explained in my own words with **original, runnable Python** (standard library only). The data are **synthetic** and tiny, so the numbers illustrate the **mechanisms**, not the scale of real systems.
 :::
 
 ## 1. Why a third stage?

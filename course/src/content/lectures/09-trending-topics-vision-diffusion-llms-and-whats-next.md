@@ -14,7 +14,7 @@ sub: A one-page map of the whole course, then how the Transformer was reused for
 :::
 
 :::note Provenance
-Built from the **transcript of Stanford CME 295, lecture 9**, explained in my own words with **original, runnable Python** (standard library only). The diffusion demo uses a **simulated denoiser** (no trained network) to show the **decoding schedule**; model-collapse is shown on a **toy categorical distribution**. Statements about specific products or papers (Gemini diffusion, Inception, LLaDA, DeepSeek-OCR, Muon, Kimi K2) are the lecturer's, from late 2025, and may be outdated.
+Explained in my own words with **original, runnable Python** (standard library only). The diffusion demo uses a **simulated denoiser** (no trained network) to show the **decoding schedule**; model-collapse is shown on a **toy categorical distribution**. Statements about specific products or papers (Gemini diffusion, Inception, LLaDA, DeepSeek-OCR, Muon, Kimi K2) are as reported in late 2025 and may be outdated.
 :::
 
 ## 1. The whole course on one page
@@ -198,7 +198,7 @@ python3 collapse.py
 ## 7. How to keep up
 
 - **arXiv** and conference papers (NeurIPS and others); read the **code** that accompanies them; Hugging Face's trending papers page.
-- **Social media researchers' threads**; YouTube explainers (a classic walk-through of the original Transformer paper, and long lecture series from well-known educators such as Andrej Karpathy); **company engineering blogs**; the study guide that accompanies the course.
+- **Social media researchers' threads**; long-form lecture series and paper walk-throughs from university courses; **company engineering blogs**; the study guide that accompanies the course.
 - Build a habit: one paper a week, one reproduction a month (use this course's runnable scripts as templates).
 
 :::warn Common mistakes

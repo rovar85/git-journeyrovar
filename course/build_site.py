@@ -8,7 +8,7 @@ Output:
   site/{about,privacy,terms,refund,contact}.html, manifest.webmanifest, sw.js, icons, sitemap.xml, robots.txt, 404.html, _headers
 Host the folder on any static host (Cloudflare Pages, GitHub Pages, Netlify). Nothing here needs a server; payments use server/worker.js.
 """
-import hashlib, html, json, os, re, shutil, struct, subprocess, sys, zlib
+import glob, hashlib, html, json, os, re, shutil, struct, subprocess, sys, zlib
 here = os.path.dirname(os.path.abspath(__file__))
 args = [a for a in sys.argv[1:] if not a.startswith("--out=")]
 cfg = json.load(open(args[0] if args else os.path.join(here, "site.config.json"), encoding="utf-8"))      # optional: another config file
@@ -25,7 +25,19 @@ for k, v in cfg["owner"].items():
 E = lambda s: html.escape(str(s), quote=True)
 
 # ---- 1. the app --------------------------------------------------------------------------------------------------------------
-site = {"name": cfg["name"], "mode": MODE, "price": cfg.get("price_inr", 49), "freeLessons": cfg.get("free_lessons_per_track", 3), "freeTracks": cfg.get("free_tracks", []),
+QPW = cfg.get("question_paywall") or {}
+def bank_questions(track):                                 # question titles of an interview bank, in reading order (start-here and round-up excluded)
+    out = []
+    for f in sorted(glob.glob(os.path.join(here, "src", "content", track, "[0-9][0-9]-*.md"))):
+        t = open(f, encoding="utf-8").read()
+        if os.path.basename(f).startswith("01-") or "roundup: true" in t[:400]: continue
+        t = re.sub(r"```.*?```", "", t, flags=re.S)        # headings inside code examples are not questions
+        out += [h.strip() for h in re.findall(r"^## (.*)$", t, re.M)]
+    return out
+QCOUNT = {t: len(bank_questions(t)) for t in QPW.get("tracks", [])} if QPW.get("enabled") else {}
+if QPW.get("enabled") and MODE == "paid": warn.append("question_paywall and mode 'paid' are both on: pick one")
+if QPW.get("enabled") and not (cfg.get("api_base") and cfg.get("license_public_jwk")): warn.append("question_paywall is on but api_base / license_public_jwk are not set: nobody can pay")
+site = {"qpw": QPW if QPW.get("enabled") else None, "qpwCounts": QCOUNT, "name": cfg["name"], "mode": MODE, "price": cfg.get("price_inr", 49), "freeLessons": cfg.get("free_lessons_per_track", 3), "freeTracks": cfg.get("free_tracks", []),
         "api": cfg.get("api_base", "").rstrip("/"), "licenseKey": cfg.get("license_public_jwk"), "product": "course", "sw": True, "base": "",
         "ads": {"client": cfg.get("adsense_client", ""), "slot": cfg.get("adsense_slot", "")}}
 tmp = os.path.join(out, "_app.html")
@@ -96,12 +108,34 @@ adslot = (f'<div class="adbox"><small class="muted">Advertisement</small><ins cl
 by_track = {}
 for l in lessons: by_track.setdefault(l["track"], []).append(l)
 footer = lambda b: (f'<footer><p><a href="{b}index.html">{E(cfg["name"])}</a> · <a href="{b}learn/">All lessons</a> · <a href="{b}about.html">About</a> · <a href="{b}privacy.html">Privacy</a> · <a href="{b}terms.html">Terms</a> · <a href="{b}refund.html">Refunds</a> · <a href="{b}contact.html">Contact</a></p></footer>')
+QSEEN = {}
+def lock_questions(track, inner, app_url):
+    free = QPW.get("free_questions", {}).get(track) or []
+    parts = re.split(r"(?=<h3>)", inner)
+    out = [parts[0]]
+    for part in parts[1:]:
+        i = QSEEN[track] = QSEEN.get(track, -1) + 1
+        title = html.unescape(re.sub(r"<[^>]+>", "", part[:part.find("</h3>")])).strip()
+        ok = any(title.startswith(f[:40]) for f in free) if free else i < QPW.get("free_per_track", 10)
+        if ok:
+            out.append(part.replace("</h3>", ' <span class="qfree">FREE</span></h3>', 1)); continue
+        head = part[:part.find("</h3>") + 5]; rest = part[len(head):]
+        keep = ""
+        for _ in range(4):                                # keep the level line, the prompt and the plain-words / how-to hint
+            m = re.match(r'\s*(<p>.*?</p>|<div class="board note">.*?</div>)', rest, re.S)
+            if not m: break
+            keep += m.group(0); rest = rest[m.end():]
+        tail = re.search(r'<div class="quiz"|<nav class="pn"|<div class="adbox"', rest)
+        out.append(head + keep + f'<div class="qlock"><span>Answer locked</span><a class="btn small" href="{app_url}">Unlock all answers for ₹{cfg.get("price_inr", 99)}</a></div>' + (rest[tail.start():] if tail else ""))
+    return "".join(out)
 for l in lessons:
     b = "../../../"
     inner = l["inner"]
     if not free(l):                                        # paid mode: publish only the title and goals of locked lessons
         cut = inner.find("</div>", inner.find('class="goals"')) if 'class="goals"' in inner else inner.find("</header>")
         inner = inner[:cut + 6] + f'<div class="board note"><span class="tag">Full course</span><p>This lesson is part of the full course. The first {cfg.get("free_lessons_per_track", 3)} lessons of every track are free; one payment of ₹{cfg.get("price_inr", 49)} unlocks the rest.</p></div>'
+    if QPW.get("enabled") and l["track"] in QPW.get("tracks", []) and l["n"] > 1 and not l["title"].startswith("Round-up"):
+        inner = lock_questions(l["track"], inner, b + "index.html#" + l["id"])
     inner = re.sub(r'<a href="#([^"]+)"', lambda m: f'<a href="{b}{url_of[m.group(1)]}"' if m.group(1) in url_of else f'<a href="{b}index.html#{m.group(1)}"', inner)
     inner = re.sub(r'<script type="application/json" class="quizdata".*?</script>', "", inner, flags=re.S)
     sibs = by_track[l["track"]]; k = sibs.index(l)
@@ -115,6 +149,7 @@ idx = "".join(f'<h2 id="{t["id"]}">{E(t["name"])}</h2><p>{E(t["blurb"])}</p><ol 
 os.makedirs(os.path.join(out, "learn"), exist_ok=True)
 open(os.path.join(out, "learn", "index.html"), "w", encoding="utf-8").write(head(f'All lessons | {cfg["name"]}', f'Every lesson of {cfg["name"]}, by track.', "learn/", 1, '<link rel="stylesheet" href="../assets/site.css">\n') + f'<body class="static"><div class="cta"><span>{E(cfg["tagline"])}</span><a href="../index.html">Start learning →</a></div><div class="wrap"><h1 style="margin-top:28px">All lessons</h1>{idx}{footer("../")}</div></body></html>')
 
+sys.path.insert(0, os.path.join(here, "src")); import motion
 for t in tracks:                                          # one page per track, so /learn/<track>/ is a real page and a good landing page
     ls = by_track.get(t["id"])
     if not ls: continue
@@ -123,7 +158,7 @@ for t in tracks:                                          # one page per track, 
     tp = (head(f'{t["name"]} | {cfg["name"]}', t["blurb"], f'learn/{t["id"]}/', 2, f'<link rel="stylesheet" href="{tb}assets/site.css">\n{adsnip}\n')
           + f'<body class="static"><div class="cta"><span>{E(t.get("why", ""))}</span><a href="{tb}index.html#{t["id"]}">Start this track in the live lab →</a></div><div class="wrap">'
           + f'<p class="crumbs"><a href="{tb}index.html">{E(cfg["name"])}</a> › <a href="{tb}learn/">All lessons</a></p><h1 style="margin-top:18px">{E(t["name"])}</h1>'
-          + f'<p class="lede">{E(t["blurb"])}</p><p class="muted">{E(t.get("level", ""))} · {len(ls)} lessons</p><ol class="lessonlist" style="columns:1">{items}</ol>{adslot}</div>{footer(tb)}</body>\n</html>\n')
+          + f'<p class="lede">{E(t["blurb"])}</p>{motion.scene_for(t["id"])}<p class="muted">{E(t.get("level", ""))} · {len(ls)} lessons</p><ol class="lessonlist" style="columns:1">{items}</ol>{adslot}</div>{footer(tb)}</body>\n</html>\n')
     os.makedirs(os.path.join(out, "learn", t["id"]), exist_ok=True)
     open(os.path.join(out, "learn", t["id"], "index.html"), "w", encoding="utf-8").write(tp)
 

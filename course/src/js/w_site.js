@@ -20,7 +20,8 @@ function isFree(c){ return S.mode !== "paid" || paid || (S.freeTracks || []).ind
 function price(){ return "₹" + (S.price || 49); }
 function card(){
   var d = document.createElement("div"); d.className = "board paywall";
-  d.innerHTML = (S.mode === "hybrid" ? '<span class="tag">Remove the ads</span><p><b>Every lesson is free.</b> One payment of <b>' + price() + '</b> removes all advertising on this site for good and supports the course. No subscription.</p>'
+  var qp = S.qpw && S.qpw.enabled;
+  d.innerHTML = (qp ? '<span class="tag">Unlock every answer</span><p><b>The free questions are marked FREE.</b> One payment of <b>' + price() + '</b> unlocks the answers to all ' + (S.qpwTotal || "the") + ' interview questions: the plain-words explanation, how to structure your answer, worked examples and exactly what to say. No subscription; it stays unlocked on this device.</p>' : '') + (qp ? '' : S.mode === "hybrid" ? '<span class="tag">Remove the ads</span><p><b>Every lesson is free.</b> One payment of <b>' + price() + '</b> removes all advertising on this site for good and supports the course. No subscription.</p>'
       : '<span class="tag">Unlock the full course</span><p><b>This lesson is part of the full course.</b> The first ' + (S.freeLessons || 3) + ' lessons of every track are free. One payment of <b>' + price() + '</b> unlocks all ' + chapters.length + ' lessons, the labs, quizzes and certificates. No subscription.</p>') +
     '<p><label>Email for your receipt and to restore your purchase<br><input type="email" class="pw-email" autocomplete="email" placeholder="you@example.com"></label></p>' +
     '<p><button type="button" class="btn" data-pay>Pay ' + price() + (S.mode === "hybrid" ? '' : ' and unlock') + '</button> <button type="button" class="btn ghost" data-have>I already paid</button></p>' +
@@ -61,10 +62,44 @@ function lock(){
   });
   $$("#chips a").forEach(mark);
 }
+/* ---- question paywall: answers after the free questions of each interview bank are locked until payment ---- */
+function qTitle(h){ return (h.textContent || "").replace(/\s+/g, " ").trim(); }
+function bankQuestions(track){
+  var list = [];
+  chapters.filter(function(c){ return c.dataset.track === track && Number(c.dataset.n) > 1 && !/^Round-up/.test(c.dataset.road || ""); })
+    .forEach(function(c){ $$(":scope > h3", c).forEach(function(h){ list.push(h); }); });
+  return list;
+}
+function isFreeQ(track, h, i){
+  var cur = (S.qpw.free_questions || {})[track];
+  if(cur && cur.length) return cur.some(function(t){ return qTitle(h).indexOf(t.slice(0, 40)) === 0; });
+  return i < (S.qpw.free_per_track || 10);
+}
+function lockQuestions(){
+  if(!S.qpw || !S.qpw.enabled || paid) return;
+  (S.qpw.tracks || []).forEach(function(track){
+    bankQuestions(track).forEach(function(h, i){
+      if(h.dataset.qpw) return; h.dataset.qpw = "1";
+      if(isFreeQ(track, h, i)){ var f = document.createElement("span"); f.className = "qfree"; f.textContent = "FREE"; h.appendChild(f); return; }
+      var el = h.nextElementSibling, kept = 0;
+      while(el && kept < 4 && (el.tagName === "P" || (el.classList.contains("board") && el.classList.contains("note")))){ el = el.nextElementSibling; kept++; }
+      var lock = document.createElement("div"); lock.className = "qlock";
+      lock.innerHTML = '<span>Answer locked</span><button type="button" class="btn small">Unlock all answers for ' + price() + '</button>';
+      h.parentNode.insertBefore(lock, el);
+      while(el && el.tagName !== "H3" && !el.classList.contains("quiz") && !el.classList.contains("pn") && !el.classList.contains("adbox")){
+        el.classList.add("lk-hide"); el = el.nextElementSibling;
+      }
+      $("button", lock).addEventListener("click", function(){ var c = card(); lock.parentNode.replaceChild(c, lock); });
+    });
+  });
+}
+function countQuestions(){
+  var n = 0; (S.qpw && S.qpw.tracks || []).forEach(function(t){ n += (S.qpwCounts || {})[t] || 0; }); return n;
+}
 function mark(a){ var c = document.getElementById(a.dataset.t); if(c) a.classList.toggle("lk", c.classList.contains("locked")); }
 function unlock(){
   paid = true; document.documentElement.dataset.paid = "1";
-  chapters.forEach(function(c){ c.classList.remove("locked"); $$(".lk-hide", c).forEach(function(k){ k.classList.remove("lk-hide"); }); $$(".paywall", c).forEach(function(p){ p.parentNode.removeChild(p); }); });
+  chapters.forEach(function(c){ c.classList.remove("locked"); $$(".lk-hide", c).forEach(function(k){ k.classList.remove("lk-hide"); }); $$(".paywall, .qlock", c).forEach(function(p){ p.parentNode.removeChild(p); }); });
   $$("#chips a").forEach(mark); $$("ins.adsbygoogle, .adbox").forEach(function(a){ a.style.display = "none"; });
   banner();
 }
@@ -98,7 +133,8 @@ function shell(){
 function start(){
   shell(); banner();
   var tok = null; try{ tok = localStorage.getItem(LKEY); }catch(e){}
-  verify(tok).then(function(p){ if(p) unlock(); else if(S.mode === "paid") lock(); ads(); });
+  S.qpwTotal = countQuestions();
+  verify(tok).then(function(p){ if(p) unlock(); else { if(S.mode === "paid") lock(); lockQuestions(); } ads(); });
   /* lessons are built when their track opens: lock (paid mode) and add ad slots to them as they appear */
   if(H.onHydrate) H.onHydrate(function(secs){
     if(S.mode === "paid" && !paid){
@@ -110,6 +146,7 @@ function start(){
       });
       lock();
     }
+    lockQuestions();
     ads();
   });
   addEventListener("hashchange", function(){ setTimeout(function(){ $$("#chips a").forEach(mark); ads(); }, 0); });

@@ -14,7 +14,7 @@ sub: Why the model needs outside knowledge, how a two-stage retriever works and 
 :::
 
 :::note Provenance
-Built from the **transcript of Stanford CME 295, lecture 7** (the file you supplied is labelled "llm-evaluation" by my fetch script, but its content is RAG, tool calling and agents; evaluation is lecture 8). Explained in my own words with **original, runnable Python** (standard library only). The "language model" in the agent loop is a **small rule-based stand-in** so the loop is deterministic; the "semantic embedding" in the retriever is a **hand-made concept map** standing in for a trained embedding model. Both are labelled where used.
+Explained in my own words with **original, runnable Python** (standard library only). The "language model" in the agent loop is a **small rule-based stand-in** so the loop is deterministic; the "semantic embedding" in the retriever is a **hand-made concept map** standing in for a trained embedding model. Both are labelled where used.
 :::
 
 ## 1. Why RAG?
