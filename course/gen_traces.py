@@ -5,7 +5,7 @@ For each examples/lessons/*.py it records, before each line executes: which line
 the variables in scope, and the output printed so far. The course page replays this so a
 reader can step through the program without running anything. (Real runs, not mock-ups.)
 """
-import contextlib, glob, io, json, os, sys, types
+import re, contextlib, glob, io, json, os, sys, types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAX_STEPS = 220
@@ -16,7 +16,7 @@ def short(v):
     if hasattr(v, "__dict__") and not isinstance(v, type):
         inner = ", ".join(f"{k}={short(x)}" for k, x in vars(v).items())
         return f"{type(v).__name__}({inner})"
-    r = repr(v)
+    r = re.sub(r" at 0x[0-9a-f]+>", ">", repr(v))             # memory addresses change every run
     return r if len(r) <= 90 else r[:87] + "..."
 
 def trace_file(path):

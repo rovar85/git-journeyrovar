@@ -79,7 +79,7 @@ def lazify(html_text):
 out += [lazify(c[2]) for c in chapter_html]
 out.append(rd("tail.html"))
 out.append('<script type="application/json" id="lessonbodies">' + json.dumps(BODIES, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\u0021--") + "</script>")
-subprocess.run([sys.executable, os.path.join(here, "gen_traces.py")], check=True, stdout=subprocess.DEVNULL)
+subprocess.run([sys.executable, os.path.join(here, "gen_traces.py")], check=True, stdout=subprocess.DEVNULL, env=dict(os.environ, PYTHONHASHSEED="0"))   # fixed seed: sets print in the same order every build
 import glossary
 out.append("<script>window.CMDREF=" + json.dumps(list(glossary.GLOSSARY.values()), ensure_ascii=False).replace("</", "<\\/") + ";</script>")
 out.append("<script>window.STUDYMAPS=" + json.dumps(studymaps, ensure_ascii=False).replace("</", "<\\/") + ";</script>")
