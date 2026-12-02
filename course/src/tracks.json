@@ -152,6 +152,14 @@
   "why": "These are the ideas under every senior backend interview and every serious outage. Each lesson runs code that shows the effect with real numbers."
  },
  {
+  "id": "aibasics",
+  "name": "AI foundations: from one neuron to video AI and GPU data centres",
+  "group": "6 · AI",
+  "level": "Beginner to intermediate · needs Python basics",
+  "blurb": "What generative AI is and where it is used, the map from AI to machine learning to deep learning, a neuron and a small network built by hand, your first trained models, edge AI with ONNX and quantisation, video AI with detection and tracking, GPU-accelerated data science, and how AI data centres are run.",
+  "why": "The ground floor under every other AI track: after this, language models, agents and GPU serving are no longer magic, and you can explain where AI fits in any industry."
+ },
+ {
   "id": "ai",
   "name": "AI and agents",
   "group": "6 · AI",

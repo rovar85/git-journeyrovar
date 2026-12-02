@@ -530,6 +530,37 @@ M["aifield"] = dict(
  round2=["Summarise five papers in one table: problem, idea, cost, limit.", "Implement ReAct in 50 lines.", "Design the memory for an agent that works for a week.", "Write your own reading plan for the next month."],
 )
 
+M["aibasics"] = dict(
+ title="From one neuron to a GPU data centre",
+ intro="Each stop builds on the one before: what generative AI is, how learning works, training and shipping models, and the infrastructure under them.",
+ hops=[
+  H("Generative AI", "Models that learn the patterns of data and sample new content; temperature trades safe for varied; prompt, retrieve, fine-tune or use a classic model.", 1),
+  H("The AI map", "AI contains ML contains deep learning contains GenAI; supervised, unsupervised and reinforcement learning; always judge on unseen data.", 2),
+  H("How learning works", "A neuron is a weighted sum and an activation; gradient descent and backpropagation; hidden layers solve what one neuron cannot.", 3),
+  H("First models", "Baseline, train/validation/test, confusion matrix, label quality, augmentation, regression errors in real units.", 4),
+  H("Edge AI", "Export to ONNX, verify against the original, quantise to INT8, benchmark one frame at a time against the frame budget; TensorRT on Jetson.", 5),
+  H("Video AI", "Detection outputs, IoU and NMS, tracking IDs, counting line crossings, precision and recall, DeepStream pipelines.", 6),
+  H("Accelerated data science", "Vectorised columnar code, Parquet, Polars; RAPIDS cuDF and cuML with zero code changes; profile first.", 7),
+  H("AI data-centre operations", "GPU servers and networks, power and cooling, MIG and scheduling, DCGM metrics and alerts, failure handling.", 8),
+ ],
+ tips=[
+  "Before choosing GenAI, ask which column the problem belongs to: a label or number (classic ML), your documents (RAG), a style (fine-tuning) or a multi-step task (an agent).",
+  "Always beat a trivial baseline and report results on a test set you touched once.",
+  "Most deployment bugs are preprocessing mismatches: same scaling, colour order and layout on the device as in training.",
+  "Count tracks, not boxes; and test detectors on crowded, dark and blurry footage.",
+  "Profile before buying GPUs: per-row Python and slow file formats are not fixed by hardware.",
+  "In a GPU cluster, power, cooling and idle allocated GPUs are where the money goes; alert on all three.",
+  "Retrieval-augmented generation (RAG) agents are covered in depth in the AI deep dives track (RAG and tools, vector search, RAG evaluation) and served at scale in AI infrastructure.",
+ ],
+ docs=[D("NVIDIA training and free self-paced courses", "https://www.nvidia.com/en-us/training/"), D("scikit-learn user guide", "https://scikit-learn.org/stable/user_guide.html"), D("ONNX Runtime documentation", "https://onnxruntime.ai/docs/"), D("Jetson AI Lab", "https://www.jetson-ai-lab.com/"), D("DeepStream SDK documentation", "https://docs.nvidia.com/metropolis/deepstream/dev-guide/"), D("RAPIDS documentation", "https://docs.rapids.ai/"), D("DCGM exporter", "https://github.com/NVIDIA/dcgm-exporter")],
+ round2=["Explain to a non-technical friend, without jargon, how a chat model writes a sentence, then check your explanation against lessons 1 and 3.",
+         "Collect 200 photos of two objects with your phone, train a classifier, and report a confusion matrix on a held-out set.",
+         "Export one of your models to ONNX, quantise it, and report size, accuracy and p99 latency before and after.",
+         "Sketch a camera-counting pipeline for a shop entrance and estimate how many cameras one GPU can serve.",
+         "Take a slow notebook you have, profile it, and remove one row-by-row operation.",
+         "Size the racks, power and MIG layout for 40 small inference services and 2 large ones."],
+)
+
 M["aiinfra"] = dict(
  title="One inference request, from GPU to platform",
  intro="Follow a request through the hardware and the serving stack, then through the platform that ships it.",

@@ -1,4 +1,778 @@
 {
+ "aibasics-1": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/genai && cd ~/lab/genai",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > tinygen.py <<'EOF'\n> import random, collections\n> names = \"\"\"pune mumbai delhi chennai kolkata bengaluru hyderabad jaipur lucknow kanpur nagpur indore\n> bhopal patna vadodara ludhiana agra nashik ranchi meerut rajkot varanasi srinagar amritsar\n> allahabad jodhpur raipur kota guwahati chandigarh mysuru madurai nellore udaipur jamshedpur\n> dehradun shimla cuttack gwalior surat kochi thane solapur ajmer\"\"\".split()\n> counts = collections.defaultdict(collections.Counter)\n> for n in names:\n>     chars = \"^^\" + n + \"$\"                               # ^ = start, $ = end\n>     for i in range(2, len(chars)):\n>         counts[chars[i-2:i]][chars[i]] += 1             # what follows these two characters\n> \n> def generate(temperature, rng):\n>     out = \"^^\"\n>     while len(out) < 16:\n>         options = counts[out[-2:]]\n>         weights = [n ** (1 / temperature) for n in options.values()]   # temperature reshapes the counts\n>         c = rng.choices(list(options), weights)[0]\n>         if c == \"$\": break\n>         out += c\n>     return out[2:]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > sample.py <<'EOF'\n> import random\n> from tinygen import names, counts, generate\n> print(\"after 'pu' the model has seen:\", dict(counts[\"pu\"]))\n> for t in (0.3, 1.0, 3.0):\n>     rng = random.Random(42)\n>     made = [generate(t, rng) for _ in range(300)]\n>     copied = sum(m in names for m in made)\n>     odd = sum(len(m) < 3 or len(m) > 12 for m in made)\n>     new_ok = [m for m in dict.fromkeys(made) if m not in names and 3 <= len(m) <= 12]\n>     print(f\"temperature {t}: {copied:3d} copies of real cities, {odd:3d} too short or too long, \"\n>           f\"{len(new_ok):3d} different new names, e.g. {' '.join(new_ok[:5])}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 sample.py",
+     "o": "after 'pu' the model has seen: {'n': 1, 'r': 8}\ntemperature 0.3:  42 copies of real cities,  24 too short or too long, 119 different new names, e.g. agpur srindigar chi ranashi sur\ntemperature 1.0:  26 copies of real cities,  36 too short or too long, 169 different new names, e.g. vad aliore lur radurut agpune\ntemperature 3.0:  17 copies of real cities,  31 too short or too long, 198 different new names, e.g. vad rata puru vadodaipun bengarh",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/genai",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > novel.py <<'EOF'\n> import random\n> from tinygen import names, generate\n> rng, tries, made = random.Random(7), 0, []\n> while len(made) < 6:\n>     tries += 1\n>     n = generate(1.0, rng)\n>     if n not in names and 4 <= len(n) <= 10 and n not in made:\n>         made.append(n)\n> print(\"new names:\", \" \".join(made))\n> print(\"tries needed:\", tries)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 novel.py",
+     "o": "new names: naipuru ranpur shik hyder solkane gwallapur\ntries needed: 15",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "e2e2a07f6799e0bb"
+ },
+ "aibasics-2": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/aimap && cd ~/lab/aimap",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > tickets.py <<'EOF'\n> # 24 labelled tickets: (text, urgent?)\n> DATA = [\n>  (\"production archive down for all users\", 1), (\"cannot log in, whole team blocked\", 1),\n>  (\"data loss after upgrade, emails missing\", 1), (\"search returns error for every query\", 1),\n>  (\"server crashed again this morning\", 1), (\"backup failed and disk is full\", 1),\n>  (\"outage in mumbai office, nobody can archive\", 1), (\"all exports failing since midnight\", 1),\n>  (\"security alert: unknown admin login\", 1), (\"indexing stopped, legal hold deadline today\", 1),\n>  (\"licence expired, service stopped\", 1), (\"database corrupted after power cut\", 1),\n>  (\"how do I change the report colour\", 0), (\"question about the invoice for march\", 0),\n>  (\"please add a dark mode\", 0), (\"typo on the settings page\", 0),\n>  (\"can you send the user guide\", 0), (\"feature request: export to csv\", 0),\n>  (\"slow search on very old mailboxes\", 0), (\"how to rename a folder\", 0),\n>  (\"training session next week?\", 0), (\"logo looks blurry on login page\", 0),\n>  (\"what is the retention default\", 0), (\"request a demo for a colleague\", 0),\n> ]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > rules.py <<'EOF'\n> from tickets import DATA\n> URGENT_WORDS = [\"down\", \"crash\", \"outage\", \"data loss\", \"blocked\", \"failed\"]   # written by a person\n> def rule(text): return int(any(w in text for w in URGENT_WORDS))\n> right = sum(rule(t) == y for t, y in DATA)\n> print(f\"hand-written rules: {right}/{len(DATA)} correct\")\n> print(\"missed:\", [t for t, y in DATA if y == 1 and rule(t) == 0])\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 rules.py",
+     "o": "hand-written rules: 18/24 correct\nmissed: ['search returns error for every query', 'all exports failing since midnight', 'security alert: unknown admin login', 'indexing stopped, legal hold deadline today', 'licence expired, service stopped', 'database corrupted after power cut']",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/aimap",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > learn.py <<'EOF'\n> from sklearn.feature_extraction.text import TfidfVectorizer\n> from sklearn.linear_model import LogisticRegression\n> from sklearn.model_selection import cross_val_score\n> from sklearn.pipeline import make_pipeline\n> from tickets import DATA\n> texts, labels = [t for t, _ in DATA], [y for _, y in DATA]\n> model = make_pipeline(TfidfVectorizer(ngram_range=(1, 2)), LogisticRegression(C=10))\n> scores = cross_val_score(model, texts, labels, cv=4)        # always judged on tickets it did not train on\n> print(f\"learned model, unseen tickets: {scores.mean():.0%} correct on average\")\n> model.fit(texts, labels)\n> for t in [\"email archive is down for the finance team\", \"how do I export a single mailbox\", \"disk full and backup failed again\"]:\n>     p = model.predict_proba([t])[0][1]\n>     print(f\"{p:5.0%} urgent  <- {t}\")\n> words = model[0].get_feature_names_out(); w = model[1].coef_[0]\n> print(\"words it learned point to urgent:\", \", \".join(words[i] for i in w.argsort()[-6:][::-1]))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 learn.py",
+     "o": "learned model, unseen tickets: 79% correct on average\n  61% urgent  <- email archive is down for the finance team\n  26% urgent  <- how do I export a single mailbox\n  81% urgent  <- disk full and backup failed again\nwords it learned point to urgent: stopped, all, after, archive, in, expired",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/aimap",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > segments.py <<'EOF'\n> import numpy as np\n> from sklearn.cluster import KMeans\n> from sklearn.preprocessing import StandardScaler\n> rng = np.random.default_rng(3)\n> # 300 customers: [orders per month, average order value in rupees]\n> occasional = np.column_stack([rng.normal(1, 0.5, 100), rng.normal(800, 200, 100)])\n> frequent   = np.column_stack([rng.normal(8, 2, 100), rng.normal(400, 100, 100)])\n> premium    = np.column_stack([rng.normal(3, 1, 100), rng.normal(5000, 900, 100)])\n> X = np.vstack([occasional, frequent, premium])\n> groups = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(StandardScaler().fit_transform(X))\n> for g in range(3):\n>     m = X[groups == g]\n>     print(f\"group {g}: {len(m):3d} customers, {m[:,0].mean():4.1f} orders a month, Rs {m[:,1].mean():6.0f} per order\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 segments.py",
+     "o": "group 0:  94 customers,  8.4 orders a month, Rs    401 per order\ngroup 1:  99 customers,  3.1 orders a month, Rs   5141 per order\ngroup 2: 107 customers,  1.2 orders a month, Rs    817 per order",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/aimap",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > bandit.py <<'EOF'\n> import random\n> random.seed(5)\n> true_rate = {\"5% off\": 0.04, \"free shipping\": 0.09, \"Rs 100 voucher\": 0.06}   # unknown to the learner\n> tries = {k: 0 for k in true_rate}; wins = {k: 0 for k in true_rate}\n> for customer in range(5000):\n>     if random.random() < 0.1:                       # explore 10% of the time\n>         offer = random.choice(list(true_rate))\n>     else:                                           # otherwise use the best estimate so far\n>         offer = max(true_rate, key=lambda k: wins[k] / tries[k] if tries[k] else 1.0)\n>     tries[offer] += 1\n>     wins[offer] += random.random() < true_rate[offer]\n> for k in true_rate:\n>     print(f\"{k:15s} shown {tries[k]:5d} times, estimated acceptance {wins[k]/max(tries[k],1):.3f}\")\n> print(\"learned best offer:\", max(true_rate, key=lambda k: wins[k] / max(tries[k], 1)))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 bandit.py",
+     "o": "5% off          shown   226 times, estimated acceptance 0.053\nfree shipping   shown  4431 times, estimated acceptance 0.097\nRs 100 voucher  shown   343 times, estimated acceptance 0.070\nlearned best offer: free shipping",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/aimap",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > overfit.py <<'EOF'\n> from sklearn.feature_extraction.text import TfidfVectorizer\n> from sklearn.tree import DecisionTreeClassifier\n> from sklearn.model_selection import cross_val_score\n> from sklearn.pipeline import make_pipeline\n> from tickets import DATA\n> X, y = [t for t, _ in DATA], [l for _, l in DATA]\n> tree = make_pipeline(TfidfVectorizer(), DecisionTreeClassifier(random_state=0))\n> tree.fit(X, y)\n> print(f\"scored on its own training tickets: {tree.score(X, y):.0%}\")\n> print(f\"scored on unseen tickets (cross-validation): {cross_val_score(tree, X, y, cv=4).mean():.0%}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 overfit.py",
+     "o": "scored on its own training tickets: 100%\nscored on unseen tickets (cross-validation): 62%",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "e74fad49e3523c09"
+ },
+ "aibasics-3": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/neuron && cd ~/lab/neuron",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > one_step.py <<'EOF'\n> import numpy as np\n> sigmoid = lambda z: 1 / (1 + np.exp(-z))\n> x = np.array([0.9, 0.7])          # disk 90% full, errors high\n> w = np.array([0.5, -0.3])         # starting weights (a guess)\n> b = 0.0\n> z = w @ x + b                     # weighted sum\n> p = sigmoid(z)\n> print(f\"weighted sum z = {w[0]}*{x[0]} + ({w[1]})*{x[1]} + {b} = {z:.3f}\")\n> print(f\"prediction p = sigmoid(z) = {p:.3f}   (the true answer is 1: needs attention)\")\n> loss = -np.log(p)                 # cross-entropy loss when the answer is 1\n> print(f\"loss = -log(p) = {loss:.3f}\")\n> grad_w = (p - 1) * x              # how the loss changes if each weight grows a little\n> grad_b = (p - 1)\n> print(\"gradient for the weights:\", np.round(grad_w, 3), \" for the bias:\", round(grad_b, 3))\n> lr = 1.0\n> w, b = w - lr * grad_w, b - lr * grad_b      # step against the gradient\n> p2 = sigmoid(w @ x + b)\n> print(f\"after one step: weights {np.round(w, 3)}, bias {b:.3f}, prediction {p2:.3f}, loss {-np.log(p2):.3f}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 one_step.py",
+     "o": "weighted sum z = 0.5*0.9 + (-0.3)*0.7 + 0.0 = 0.240\nprediction p = sigmoid(z) = 0.560   (the true answer is 1: needs attention)\nloss = -log(p) = 0.580\ngradient for the weights: [-0.396 -0.308]  for the bias: -0.44\nafter one step: weights [0.896 0.008], bias 0.440, prediction 0.778, loss 0.251",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/neuron",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > train.py <<'EOF'\n> import numpy as np\n> rng = np.random.default_rng(0)\n> X = rng.random((200, 2))                          # 200 servers: [disk, errors] between 0 and 1\n> y = (X[:, 0] + X[:, 1] > 1.0).astype(float)       # the hidden rule the neuron must discover\n> sigmoid = lambda z: 1 / (1 + np.exp(-z))\n> w, b, lr = np.zeros(2), 0.0, 2.0\n> for epoch in range(1, 401):\n>     p = sigmoid(X @ w + b)                        # predict all 200 at once\n>     loss = -np.mean(y * np.log(p + 1e-9) + (1 - y) * np.log(1 - p + 1e-9))\n>     w -= lr * (X.T @ (p - y)) / len(y)            # average gradient over the examples\n>     b -= lr * np.mean(p - y)\n>     if epoch in (1, 10, 50, 100, 200, 400):\n>         acc = np.mean((p > 0.5) == y)\n>         print(f\"epoch {epoch:3d}  loss {loss:.3f}  accuracy {acc:.0%}\")\n> print(f\"learned weights {np.round(w, 2)}, bias {b:.2f}\")\n> print(f\"decision boundary: {w[0]:.2f}*disk + {w[1]:.2f}*errors + {b:.2f} = 0  ->  disk + errors = {-b / w[0]:.2f} (approximately)\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 train.py",
+     "o": "epoch   1  loss 0.693  accuracy 46%\nepoch  10  loss 0.565  accuracy 70%\nepoch  50  loss 0.360  accuracy 96%\nepoch 100  loss 0.276  accuracy 98%\nepoch 200  loss 0.211  accuracy 98%\nepoch 400  loss 0.163  accuracy 100%\nlearned weights [9.41 9.32], bias -9.38\ndecision boundary: 9.41*disk + 9.32*errors + -9.38 = 0  ->  disk + errors = 1.00 (approximately)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/neuron",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > xor_one.py <<'EOF'\n> import numpy as np\n> X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)\n> y = np.array([0, 1, 1, 0], dtype=float)                   # XOR\n> sigmoid = lambda z: 1 / (1 + np.exp(-z))\n> w, b = np.zeros(2), 0.0\n> for _ in range(5000):\n>     p = sigmoid(X @ w + b)\n>     w -= 1.0 * X.T @ (p - y) / 4\n>     b -= 1.0 * np.mean(p - y)\n> print(\"one neuron, after 5000 steps:\")\n> for xi, yi, pi in zip(X, y, sigmoid(X @ w + b)):\n>     print(f\"  input {xi.astype(int)}  want {int(yi)}  predicts {pi:.2f}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 xor_one.py",
+     "o": "one neuron, after 5000 steps:\n  input [0 0]  want 0  predicts 0.50\n  input [0 1]  want 1  predicts 0.50\n  input [1 0]  want 1  predicts 0.50\n  input [1 1]  want 0  predicts 0.50",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/neuron",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > xor_net.py <<'EOF'\n> import numpy as np\n> rng = np.random.default_rng(1)\n> X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)\n> y = np.array([[0], [1], [1], [0]], dtype=float)\n> sigmoid = lambda z: 1 / (1 + np.exp(-z))\n> W1, b1 = rng.normal(0, 1, (2, 4)), np.zeros(4)     # 2 inputs -> 4 hidden neurons\n> W2, b2 = rng.normal(0, 1, (4, 1)), np.zeros(1)     # 4 hidden -> 1 output\n> lr = 1.0\n> for step in range(1, 5001):\n>     h = sigmoid(X @ W1 + b1)                       # forward pass: hidden layer\n>     p = sigmoid(h @ W2 + b2)                       #               output\n>     loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))\n>     d_out = (p - y) / 4                            # backward pass: error at the output\n>     d_hid = (d_out @ W2.T) * h * (1 - h)           # chain rule: error passed back to the hidden layer\n>     W2 -= lr * h.T @ d_out;  b2 -= lr * d_out.sum(0)\n>     W1 -= lr * X.T @ d_hid;  b1 -= lr * d_hid.sum(0)\n>     if step in (1, 500, 1000, 2000, 5000):\n>         print(f\"step {step:4d}  loss {loss:.3f}\")\n> print(\"network with one hidden layer:\")\n> for xi, yi, pi in zip(X, y, p):\n>     print(f\"  input {xi.astype(int)}  want {int(yi[0])}  predicts {pi[0]:.2f}\")\n> print(\"weights learned:\", W1.size + b1.size + W2.size + b2.size)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 xor_net.py",
+     "o": "step    1  loss 0.745\nstep  500  loss 0.072\nstep 1000  loss 0.014\nstep 2000  loss 0.005\nstep 5000  loss 0.002\nnetwork with one hidden layer:\n  input [0 0]  want 0  predicts 0.00\n  input [0 1]  want 1  predicts 1.00\n  input [1 0]  want 1  predicts 1.00\n  input [1 1]  want 0  predicts 0.00\nweights learned: 17",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/neuron",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > lr_sweep.py <<'EOF'\n> import numpy as np\n> X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float); y = np.array([[0], [1], [1], [0]], dtype=float)\n> sigmoid = lambda z: 1 / (1 + np.exp(-z))\n> def train(lr, steps=3000):\n>     rng = np.random.default_rng(1)\n>     W1, b1, W2, b2 = rng.normal(0, 1, (2, 4)), np.zeros(4), rng.normal(0, 1, (4, 1)), np.zeros(1)\n>     for _ in range(steps):\n>         h = sigmoid(X @ W1 + b1); p = sigmoid(h @ W2 + b2)\n>         d_out = (p - y) / 4; d_hid = (d_out @ W2.T) * h * (1 - h)\n>         W2 -= lr * h.T @ d_out; b2 -= lr * d_out.sum(0); W1 -= lr * X.T @ d_hid; b1 -= lr * d_hid.sum(0)\n>     return -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)), (p > 0.5).astype(int).ravel()\n> for lr in (0.05, 1.0, 10.0):\n>     loss, pred = train(lr)\n>     print(f\"learning rate {lr:5}: final loss {loss:.3f}, predictions {pred}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 lr_sweep.py",
+     "o": "learning rate  0.05: final loss 0.665, predictions [0 1 0 1]\nlearning rate   1.0: final loss 0.003, predictions [0 1 1 0]\nlearning rate  10.0: final loss 0.000, predictions [0 1 1 0]",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "75bae572ac81991a"
+ },
+ "aibasics-4": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/firstmodels && cd ~/lab/firstmodels",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > look.py <<'EOF'\n> import numpy as np\n> from sklearn.datasets import load_digits\n> d = load_digits()\n> print(\"images:\", d.images.shape, \" labels:\", d.target.shape)\n> img = d.images[0]\n> print(\"label of the first image:\", d.target[0])\n> for row in img.astype(int):\n>     print(\" \".join(f\"{v:2d}\" for v in row), \"  \", \"\".join(\" .:-=+*#%@@@@@@@@@\"[v] for v in row))\n> counts = np.bincount(d.target)\n> print(\"images per class:\", {i: int(n) for i, n in enumerate(counts)})\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 look.py",
+     "o": "images: (1797, 8, 8)  labels: (1797,)\nlabel of the first image: 0\n 0  0  5 13  9  1  0  0      +@@.  \n 0  0 13 15 10 15  5  0      @@@@+ \n 0  3 15  2  0 11  8  0     -@: @% \n 0  4 12  0  0  8  8  0     =@  %% \n 0  5  8  0  0  9  8  0     +%  @% \n 0  4 11  0  1 12  7  0     =@ .@# \n 0  2 14  5 10 12  0  0     :@+@@  \n 0  0  6 13 10  0  0  0      *@@   \nimages per class: {0: 178, 1: 182, 2: 177, 3: 183, 4: 181, 5: 182, 6: 181, 7: 179, 8: 174, 9: 180}",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/firstmodels",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > split.py <<'EOF'\n> from sklearn.datasets import load_digits\n> from sklearn.model_selection import train_test_split\n> d = load_digits()\n> X, y = d.data / 16.0, d.target                      # flatten to 64 numbers per image, scale to 0..1\n> X_tmp, X_test, y_tmp, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=0)\n> X_train, X_val, y_train, y_val = train_test_split(X_tmp, y_tmp, test_size=0.25, stratify=y_tmp, random_state=0)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > compare.py <<'EOF'\n> import time\n> from sklearn.dummy import DummyClassifier\n> from sklearn.linear_model import LogisticRegression\n> from sklearn.neural_network import MLPClassifier\n> from split import X_train, X_val, y_train, y_val\n> print(f\"train {len(y_train)}, validation {len(y_val)} images\")\n> models = {\n>     \"baseline (always the most common digit)\": DummyClassifier(strategy=\"most_frequent\"),\n>     \"logistic regression (one layer)\": LogisticRegression(max_iter=2000),\n>     \"small neural network (64 hidden)\": MLPClassifier(hidden_layer_sizes=(64,), max_iter=800, random_state=0),\n> }\n> for name, m in models.items():\n>     t = time.time(); m.fit(X_train, y_train)\n>     print(f\"{name:42s} validation accuracy {m.score(X_val, y_val):.1%}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 compare.py",
+     "o": "train 1077, validation 360 images\nbaseline (always the most common digit)    validation accuracy 10.3%\nlogistic regression (one layer)            validation accuracy 96.7%\nsmall neural network (64 hidden)           validation accuracy 97.5%",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/firstmodels",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > confusion.py <<'EOF'\n> import numpy as np\n> from sklearn.metrics import confusion_matrix\n> from sklearn.linear_model import LogisticRegression\n> from split import X_train, X_val, y_train, y_val\n> m = LogisticRegression(max_iter=2000).fit(X_train, y_train)\n> cm = confusion_matrix(y_val, m.predict(X_val))\n> print(\"true\\\\pred \" + \" \".join(f\"{i:3d}\" for i in range(10)))\n> for i, row in enumerate(cm):\n>     print(f\"   {i}      \" + \" \".join(f\"{v:3d}\" if v else \"  .\" for v in row))\n> off = [(cm[i, j], i, j) for i in range(10) for j in range(10) if i != j and cm[i, j]]\n> for n, i, j in sorted(off, reverse=True)[:3]:\n>     print(f\"most common mistake: a {i} read as a {j}, {n} times\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 confusion.py",
+     "o": "true\\pred   0   1   2   3   4   5   6   7   8   9\n   0       33   .   .   .   1   1   .   .   .   .\n   1        .  37   .   .   .   .   .   .   .   .\n   2        .   .  35   .   .   .   .   1   .   .\n   3        .   .   .  35   .   .   .   .   1   1\n   4        .   .   .   .  35   .   .   .   .   1\n   5        .   1   .   .   .  34   .   .   .   1\n   6        .   .   .   .   .   .  36   .   .   .\n   7        .   .   .   .   .   .   .  35   .   1\n   8        .   1   .   .   .   1   .   .  33   .\n   9        .   1   .   .   .   .   .   .   .  35\nmost common mistake: a 9 read as a 1, 1 times\nmost common mistake: a 8 read as a 5, 1 times\nmost common mistake: a 8 read as a 1, 1 times",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/firstmodels",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > noise.py <<'EOF'\n> import numpy as np\n> from sklearn.linear_model import LogisticRegression\n> from split import X_train, X_val, y_train, y_val\n> rng = np.random.default_rng(0)\n> for share in (0.0, 0.1, 0.3, 0.5):\n>     y_bad = y_train.copy()\n>     flip = rng.random(len(y_bad)) < share\n>     y_bad[flip] = rng.integers(0, 10, flip.sum())        # replace with a random digit\n>     acc = LogisticRegression(max_iter=2000).fit(X_train, y_bad).score(X_val, y_val)\n>     print(f\"{share:4.0%} wrong labels in training -> validation accuracy {acc:.1%}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 noise.py",
+     "o": "  0% wrong labels in training -> validation accuracy 96.7%\n 10% wrong labels in training -> validation accuracy 94.4%\n 30% wrong labels in training -> validation accuracy 92.8%\n 50% wrong labels in training -> validation accuracy 87.8%",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/firstmodels",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > augment.py <<'EOF'\n> import numpy as np\n> from sklearn.neural_network import MLPClassifier\n> from split import X_train, X_val, y_train, y_val\n> def shift(X, dx, dy):\n>     imgs = X.reshape(-1, 8, 8)\n>     out = np.roll(np.roll(imgs, dy, axis=1), dx, axis=2)\n>     if dy > 0: out[:, :dy, :] = 0\n>     if dy < 0: out[:, dy:, :] = 0\n>     if dx > 0: out[:, :, :dx] = 0\n>     if dx < 0: out[:, :, dx:] = 0\n>     return out.reshape(len(X), 64)\n> moves = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n> X_val_shifted = np.vstack([shift(X_val, dx, dy) for dx, dy in moves]); y_val_shifted = np.tile(y_val, 4)\n> plain = MLPClassifier(hidden_layer_sizes=(64,), max_iter=800, random_state=0).fit(X_train, y_train)\n> X_aug = np.vstack([X_train] + [shift(X_train, dx, dy) for dx, dy in moves]); y_aug = np.tile(y_train, 5)\n> augmented = MLPClassifier(hidden_layer_sizes=(64,), max_iter=800, random_state=0).fit(X_aug, y_aug)\n> print(f\"trained on centred images:  centred {plain.score(X_val, y_val):.1%}   shifted by 1 px {plain.score(X_val_shifted, y_val_shifted):.1%}\")\n> print(f\"trained with augmentation:  centred {augmented.score(X_val, y_val):.1%}   shifted by 1 px {augmented.score(X_val_shifted, y_val_shifted):.1%}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 augment.py",
+     "o": "trained on centred images:  centred 97.5%   shifted by 1 px 47.2%\ntrained with augmentation:  centred 96.9%   shifted by 1 px 95.7%",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/firstmodels",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > regress.py <<'EOF'\n> import numpy as np\n> from sklearn.neural_network import MLPRegressor\n> from sklearn.model_selection import train_test_split\n> rng = np.random.default_rng(4)\n> def frame(x, y):\n>     yy, xx = np.mgrid[0:16, 0:16]\n>     img = np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / 3.0)          # a soft bright spot\n>     return (img + rng.normal(0, 0.08, img.shape)).ravel()          # plus camera noise\n> pos = rng.uniform(2, 14, (1500, 2))\n> X = np.array([frame(x, y) for x, y in pos])\n> X_tr, X_te, p_tr, p_te = train_test_split(X, pos, test_size=0.2, random_state=0)\n> model = MLPRegressor(hidden_layer_sizes=(64,), max_iter=1500, random_state=0).fit(X_tr, p_tr)\n> err = np.abs(model.predict(X_te) - p_te)\n> print(f\"mean error: {err.mean():.2f} pixels (x {err[:,0].mean():.2f}, y {err[:,1].mean():.2f}) on a 16-pixel frame\")\n> for (tx, ty), (px, py) in list(zip(p_te, model.predict(X_te)))[:3]:\n>     print(f\"  true ({tx:4.1f}, {ty:4.1f})  predicted ({px:4.1f}, {py:4.1f})\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 regress.py",
+     "o": "mean error: 0.51 pixels (x 0.48, y 0.53) on a 16-pixel frame\n  true (14.0,  2.2)  predicted (12.3,  2.0)\n  true ( 4.1,  9.3)  predicted ( 3.4,  8.5)\n  true ( 8.1,  3.5)  predicted ( 7.7,  4.1)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/firstmodels",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > final.py <<'EOF'\n> import joblib, numpy as np\n> from sklearn.neural_network import MLPClassifier\n> from split import X_tmp, y_tmp, X_test, y_test\n> model = MLPClassifier(hidden_layer_sizes=(64,), max_iter=800, random_state=0).fit(X_tmp, y_tmp)   # train + validation together\n> print(f\"final test accuracy (reported once): {model.score(X_test, y_test):.1%}\")\n> joblib.dump(model, \"digits_mlp.joblib\")\n> print(\"saved digits_mlp.joblib,\", sum(w.size for w in model.coefs_) + sum(b.size for b in model.intercepts_), \"learned numbers\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 final.py",
+     "o": "final test accuracy (reported once): 96.9%\nsaved digits_mlp.joblib, 4810 learned numbers",
+     "x": 0
+    },
+    {
+     "c": "$ ls -la digits_mlp.joblib | awk '{print $5, \"bytes\"}'",
+     "o": "168864 bytes",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/firstmodels",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > worst.py <<'EOF'\n> import numpy as np\n> from sklearn.neural_network import MLPClassifier\n> from split import X_train, X_val, y_train, y_val\n> m = MLPClassifier(hidden_layer_sizes=(64,), max_iter=800, random_state=0).fit(X_train, y_train)\n> proba = m.predict_proba(X_val); pred = proba.argmax(1); conf = proba.max(1)\n> wrong = np.where(pred != y_val)[0]\n> for i in wrong[np.argsort(-conf[wrong])][:5]:\n>     print(f\"image {i:3d}: labelled {y_val[i]}, model says {pred[i]} with {conf[i]:.0%} confidence\")\n> print(f\"{len(wrong)} wrong out of {len(y_val)}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 worst.py",
+     "o": "image 303: labelled 5, model says 9 with 96% confidence\nimage 110: labelled 3, model says 8 with 96% confidence\nimage   6: labelled 8, model says 1 with 93% confidence\nimage 238: labelled 4, model says 9 with 85% confidence\nimage 134: labelled 7, model says 9 with 83% confidence\n9 wrong out of 360",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "911ac9c20a02a035"
+ },
+ "aibasics-5": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/edge && cd ~/lab/edge",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > export.py <<'EOF'\n> import numpy as np, onnx\n> from sklearn.datasets import load_digits\n> from sklearn.model_selection import train_test_split\n> from sklearn.neural_network import MLPClassifier\n> from skl2onnx import convert_sklearn\n> from skl2onnx.common.data_types import FloatTensorType\n> d = load_digits()\n> X, y = (d.data / 16.0).astype(np.float32), d.target\n> X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)\n> model = MLPClassifier(hidden_layer_sizes=(256, 128), max_iter=600, random_state=0).fit(X_tr, y_tr)\n> print(f\"scikit-learn model accuracy: {model.score(X_te, y_te):.2%}\")\n> onx = convert_sklearn(model, initial_types=[(\"pixels\", FloatTensorType([None, 64]))],\n>                       options={id(model): {\"zipmap\": False}}, target_opset=17)\n> onnx.save(onx, \"digits.onnx\")\n> np.save(\"X_te.npy\", X_te); np.save(\"y_te.npy\", y_te)\n> print(\"graph inputs :\", [(i.name, [d.dim_value or \"batch\" for d in i.type.tensor_type.shape.dim]) for i in onx.graph.input])\n> print(\"graph outputs:\", [o.name for o in onx.graph.output])\n> print(\"operators    :\", sorted({n.op_type for n in onx.graph.node}))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 export.py",
+     "o": "scikit-learn model accuracy: 97.56%\ngraph inputs : [('pixels', ['batch', 64])]\ngraph outputs: ['label', 'probabilities']\noperators    : ['Add', 'ArgMax', 'ArrayFeatureExtractor', 'Cast', 'Identity', 'MatMul', 'Relu', 'Reshape', 'Softmax']",
+     "x": 0
+    },
+    {
+     "c": "$ ls -l digits.onnx | awk '{print \"digits.onnx:\", $5, \"bytes\"}'",
+     "o": "digits.onnx: 204615 bytes",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/edge",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > verify.py <<'EOF'\n> import numpy as np, onnxruntime as ort\n> X_te, y_te = np.load(\"X_te.npy\"), np.load(\"y_te.npy\")\n> sess = ort.InferenceSession(\"digits.onnx\", providers=[\"CPUExecutionProvider\"])\n> labels, probs = sess.run(None, {\"pixels\": X_te})\n> print(f\"ONNX Runtime accuracy: {(labels == y_te).mean():.2%}\")\n> print(\"providers available on this machine:\", ort.get_available_providers())\n> inverted = sess.run(None, {\"pixels\": 1.0 - X_te})[0]                                   # camera gives light digits on dark\n> swapped = sess.run(None, {\"pixels\": X_te.reshape(-1, 8, 8).transpose(0, 2, 1).reshape(-1, 64)})[0]   # rows and columns swapped\n> print(f\"same model, brightness inverted: {(inverted == y_te).mean():.2%}\")\n> print(f\"same model, image axes swapped:  {(swapped == y_te).mean():.2%}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 verify.py",
+     "o": "ONNX Runtime accuracy: 97.56%\nproviders available on this machine: ['AzureExecutionProvider', 'CPUExecutionProvider']\nsame model, brightness inverted: 0.44%\nsame model, image axes swapped:  10.00%",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/edge",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > quantise.py <<'EOF'\n> import logging, os, time, numpy as np, onnxruntime as ort\n> from onnxruntime.quantization import quantize_dynamic, QuantType\n> logging.getLogger().setLevel(logging.ERROR)                         # hide an advisory message about pre-processing\n> quantize_dynamic(\"digits.onnx\", \"digits_int8.onnx\", weight_type=QuantType.QInt8)\n> X_te, y_te = np.load(\"X_te.npy\"), np.load(\"y_te.npy\")\n> def measure(path):\n>     so = ort.SessionOptions(); so.intra_op_num_threads = 1          # one core, like a small device\n>     sess = ort.InferenceSession(path, so, providers=[\"CPUExecutionProvider\"])\n>     acc = (sess.run(None, {\"pixels\": X_te})[0] == y_te).mean()\n>     times = []\n>     for i in range(400):                                            # one image at a time, as a camera delivers them\n>         x = X_te[i % len(X_te)][None, :]\n>         t = time.perf_counter(); sess.run(None, {\"pixels\": x}); times.append((time.perf_counter() - t) * 1000)\n>     times = np.array(times[50:])                                    # drop the warm-up runs\n>     return os.path.getsize(path), acc, np.percentile(times, 50), np.percentile(times, 99)\n> for name in (\"digits.onnx\", \"digits_int8.onnx\"):\n>     size, acc, p50, p99 = measure(name)\n>     print(f\"{name:18s} size {size/1024:6.1f} KB  accuracy {acc:.2%}  latency p50 {p50:.3f} ms  p99 {p99:.3f} ms\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 quantise.py",
+     "o": "digits.onnx        size  199.8 KB  accuracy 97.56%  latency p50 0.013 ms  p99 0.054 ms\ndigits_int8.onnx   size   54.6 KB  accuracy 97.56%  latency p50 0.015 ms  p99 0.050 ms",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/edge",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > small.py <<'EOF'\n> import os, numpy as np, onnx, onnxruntime as ort\n> from sklearn.datasets import load_digits\n> from sklearn.model_selection import train_test_split\n> from sklearn.neural_network import MLPClassifier\n> from skl2onnx import convert_sklearn\n> from skl2onnx.common.data_types import FloatTensorType\n> from onnxruntime.quantization import quantize_dynamic, QuantType\n> import logging; logging.getLogger().setLevel(logging.ERROR)\n> d = load_digits(); X, y = (d.data / 16.0).astype(np.float32), d.target\n> X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)\n> small = MLPClassifier(hidden_layer_sizes=(32,), max_iter=1500, random_state=0).fit(X_tr, y_tr)\n> onnx.save(convert_sklearn(small, initial_types=[(\"pixels\", FloatTensorType([None, 64]))], options={id(small): {\"zipmap\": False}}, target_opset=17), \"small.onnx\")\n> quantize_dynamic(\"small.onnx\", \"small_int8.onnx\", weight_type=QuantType.QInt8)\n> for f in (\"digits.onnx\", \"digits_int8.onnx\", \"small.onnx\", \"small_int8.onnx\"):\n>     acc = (ort.InferenceSession(f, providers=[\"CPUExecutionProvider\"]).run(None, {\"pixels\": X_te})[0] == y_te).mean()\n>     print(f\"{f:18s} {os.path.getsize(f)/1024:6.1f} KB  accuracy {acc:.2%}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 small.py",
+     "o": "digits.onnx         199.8 KB  accuracy 97.56%\ndigits_int8.onnx     54.6 KB  accuracy 97.56%\nsmall.onnx           10.5 KB  accuracy 97.33%\nsmall_int8.onnx       5.2 KB  accuracy 97.33%",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "78b19dfd83424b34"
+ },
+ "aibasics-6": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/video && cd ~/lab/video",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > make_video.py <<'EOF'\n> import json, cv2, numpy as np\n> rng = np.random.default_rng(2)\n> W, H, N = 320, 180, 150\n> parcels = [dict(id=i, x=-40 - 55 * i, y=int(rng.integers(30, 120)), w=int(rng.integers(28, 44)), h=int(rng.integers(22, 36)),\n>                 speed=float(rng.uniform(3.0, 5.0)), shade=int(rng.integers(150, 230))) for i in range(7)]\n> out = cv2.VideoWriter(\"conveyor.avi\", cv2.VideoWriter_fourcc(*\"MJPG\"), 30, (W, H))\n> truth = []\n> for f in range(N):\n>     img = np.full((H, W, 3), 40, np.uint8)\n>     cv2.rectangle(img, (0, 20), (W, 160), (70, 70, 70), -1)                  # the belt\n>     boxes = []\n>     for p in parcels:\n>         x = int(p[\"x\"] + p[\"speed\"] * f)\n>         if -p[\"w\"] < x < W:\n>             cv2.rectangle(img, (x, p[\"y\"]), (x + p[\"w\"], p[\"y\"] + p[\"h\"]), (p[\"shade\"],) * 3, -1)\n>             boxes.append([p[\"id\"], max(x, 0), p[\"y\"], min(x + p[\"w\"], W - 1), p[\"y\"] + p[\"h\"]])\n>     img = np.clip(img + rng.normal(0, 6, img.shape), 0, 255).astype(np.uint8)  # sensor noise\n>     out.write(img); truth.append(boxes)\n> out.release()\n> json.dump(truth, open(\"truth.json\", \"w\"))\n> cap = cv2.VideoCapture(\"conveyor.avi\")\n> print(\"frames:\", int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), \" size:\", int(cap.get(3)), \"x\", int(cap.get(4)), \" fps:\", cap.get(5))\n> print(\"parcels that appear:\", len({b[0] for fr in truth for b in fr}))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 make_video.py",
+     "o": "frames: 150  size: 320 x 180  fps: 30.0\nparcels that appear: 7",
+     "x": 0
+    },
+    {
+     "c": "$ ls -l conveyor.avi | awk '{print \"conveyor.avi:\", $5, \"bytes\"}'",
+     "o": "conveyor.avi: 1012352 bytes",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/video",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > detect.py <<'EOF'\n> import cv2, numpy as np\n> def iou(a, b):\n>     ix = max(0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))\n>     inter = ix * iy\n>     union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter\n>     return inter / union if union else 0.0\n> \n> def detect(frame, rng):\n>     \"\"\"Stand-in detector: bright blobs, each proposed several times with jitter, like raw detector output.\"\"\"\n>     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n>     _, mask = cv2.threshold(cv2.GaussianBlur(gray, (5, 5), 0), 120, 255, cv2.THRESH_BINARY)\n>     cands = []\n>     for c in cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:\n>         x, y, w, h = cv2.boundingRect(c)\n>         if w < 10 or h < 10: continue                             # minimum object size: noise specks and slivers at the edge\n>         for _ in range(4):\n>             j = rng.integers(-3, 4, 4)\n>             x1, y1 = max(0, x + j[0]), max(0, y + j[1])\n>             cands.append([x1, y1, max(x1 + 5, x + w + j[2]), max(y1 + 5, y + h + j[3]), float(rng.uniform(0.5, 0.95))])\n>     return cands\n> \n> def nms(boxes, thr=0.5):\n>     boxes = sorted(boxes, key=lambda b: -b[4]); keep = []\n>     while boxes:\n>         best = boxes.pop(0); keep.append(best)\n>         boxes = [b for b in boxes if iou(best, b) < thr]\n>     return keep\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > nms_demo.py <<'EOF'\n> import cv2, numpy as np\n> from detect import detect, nms, iou\n> print(\"IoU examples: same box\", iou([0,0,10,10],[0,0,10,10]), \"| half overlap\", round(iou([0,0,10,10],[5,0,15,10]), 3), \"| apart\", iou([0,0,10,10],[20,20,30,30]))\n> cap = cv2.VideoCapture(\"conveyor.avi\"); rng = np.random.default_rng(0)\n> for _ in range(40): ok, frame = cap.read()\n> raw = detect(frame, rng)\n> kept = nms(raw)\n> print(f\"frame 40: {len(raw)} raw candidate boxes -> {len(kept)} after NMS\")\n> for b in kept: print(\"  box\", [int(v) for v in b[:4]], \"confidence\", round(b[4], 2))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 nms_demo.py",
+     "o": "IoU examples: same box 1.0 | half overlap 0.333 | apart 0.0\nframe 40: 12 raw candidate boxes -> 3 after NMS\n  box [76, 71, 110, 96] confidence 0.95\n  box [0, 116, 19, 156] confidence 0.91\n  box [139, 108, 173, 126] confidence 0.83",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/video",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > track_count.py <<'EOF'\n> import cv2, json, time, numpy as np\n> from detect import detect, nms, iou\n> LINE_X = 160\n> centre = lambda b: ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)\n> \n> def run(step):\n>     \"\"\"Process every `step`-th frame (step 2 = a 15 fps camera). Returns counts and timings.\"\"\"\n>     cap = cv2.VideoCapture(\"conveyor.avi\"); rng = np.random.default_rng(0)\n>     tracks, next_id, counted, naive, frames = {}, 1, set(), 0, 0\n>     timing = dict(decode=0.0, detect=0.0, nms=0.0, track=0.0)\n>     f = -1\n>     while True:\n>         t = time.perf_counter(); ok, frame = cap.read(); timing[\"decode\"] += time.perf_counter() - t\n>         if not ok: break\n>         f += 1\n>         if f % step: continue\n>         frames += 1\n>         t = time.perf_counter(); raw = detect(frame, rng); timing[\"detect\"] += time.perf_counter() - t\n>         t = time.perf_counter(); boxes = nms(raw); timing[\"nms\"] += time.perf_counter() - t\n>         t = time.perf_counter(); new_tracks = {}\n>         for b in boxes:\n>             free = {k: v for k, v in tracks.items() if k not in new_tracks}\n>             def score(kv):                                   # overlap first, then distance between centres\n>                 (cx, cy), (px, py) = centre(b), centre(kv[1])\n>                 return iou(kv[1], b) - 0.001 * ((cx - px) ** 2 + (cy - py) ** 2) ** 0.5\n>             best = max(free.items(), key=score, default=None)\n>             near = best and (iou(best[1], b) > 0.1 or abs(centre(best[1])[0] - centre(b)[0]) < 12 * step and abs(centre(best[1])[1] - centre(b)[1]) < 8)\n>             tid = best[0] if near else next_id\n>             if not near: next_id += 1\n>             if tid in tracks and centre(tracks[tid])[0] < LINE_X <= centre(b)[0]:\n>                 counted.add(tid)\n>             new_tracks[tid] = b\n>         naive += sum(1 for b in boxes if abs(centre(b)[0] - LINE_X) < 3)   # counting boxes near the line instead\n>         tracks = new_tracks; timing[\"track\"] += time.perf_counter() - t\n>     return len(counted), naive, next_id - 1, frames, timing\n> \n> truth = json.load(open(\"truth.json\"))\n> really = len({p for fr in truth for p, x1, y1, x2, y2 in fr if (x1 + x2) / 2 >= LINE_X})\n> print(f\"parcels that really crossed the line: {really}\")\n> for step, label in ((1, \"30 fps\"), (2, \"15 fps\")):\n>     tracked, naive, ids, frames, timing = run(step)\n>     print(f\"{label}: counted with tracking {tracked}, counted as boxes near the line {naive}, track IDs created {ids}\")\n> total = sum(timing.values())\n> print(f\"pipeline speed: {frames / total:.0f} frames per second on one CPU core\")\n> for k, v in timing.items(): print(f\"  {k:6s} {v / frames * 1000:6.2f} ms per frame ({v / total:4.0%})\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 track_count.py",
+     "o": "parcels that really crossed the line: 7\n30 fps: counted with tracking 6, counted as boxes near the line 7, track IDs created 18\n15 fps: counted with tracking 6, counted as boxes near the line 6, track IDs created 11\npipeline speed: 1036 frames per second on one CPU core\n  decode   0.62 ms per frame ( 64%)\n  detect   0.27 ms per frame ( 28%)\n  nms      0.04 ms per frame (  4%)\n  track    0.04 ms per frame (  4%)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/video",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > score.py <<'EOF'\n> import cv2, json, numpy as np\n> from detect import detect, nms, iou\n> truth = json.load(open(\"truth.json\"))\n> cap = cv2.VideoCapture(\"conveyor.avi\"); rng = np.random.default_rng(0)\n> for use_nms in (False, True):\n>     cap.set(cv2.CAP_PROP_POS_FRAMES, 0); rng = np.random.default_rng(0)\n>     tp = fp = fn = 0\n>     for f in range(len(truth)):\n>         ok, frame = cap.read()\n>         preds = detect(frame, rng); preds = nms(preds) if use_nms else preds\n>         gts = [g[1:] for g in truth[f] if g[3] - g[1] >= 10 and g[4] - g[2] >= 10]   # same minimum size as the detector\n>         matched = set()\n>         for p in sorted(preds, key=lambda b: -b[4]):\n>             best = max(range(len(gts)), key=lambda i: iou(p, gts[i]), default=None)\n>             if best is not None and best not in matched and iou(p, gts[best]) >= 0.5:\n>                 tp += 1; matched.add(best)\n>             else:\n>                 fp += 1\n>         fn += len(gts) - len(matched)\n>     print(f\"{'with NMS   ' if use_nms else 'without NMS'}  precision {tp / (tp + fp):.2f}  recall {tp / (tp + fn):.2f}  (TP {tp}, FP {fp}, FN {fn})\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 score.py",
+     "o": "without NMS  precision 0.24  recall 0.84  (TP 465, FP 1467, FN 91)\nwith NMS     precision 0.93  recall 0.82  (TP 458, FP 36, FN 98)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/video",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > nms_sweep.py <<'EOF'\n> import cv2, json, numpy as np\n> from detect import detect, nms\n> truth = json.load(open(\"truth.json\"))\n> cap = cv2.VideoCapture(\"conveyor.avi\")\n> f = max(range(len(truth)), key=lambda i: len(truth[i]))          # the busiest frame\n> cap.set(cv2.CAP_PROP_POS_FRAMES, f); ok, frame = cap.read()\n> raw = detect(frame, np.random.default_rng(1))\n> print(f\"frame {f}: {len(truth[f])} parcels in view, {len(raw)} raw boxes\")\n> for thr in (0.1, 0.3, 0.5, 0.7, 0.9):\n>     print(f\"  NMS IoU threshold {thr}: {len(nms(raw, thr))} boxes kept\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 nms_sweep.py",
+     "o": "frame 64: 6 parcels in view, 20 raw boxes\n  NMS IoU threshold 0.1: 5 boxes kept\n  NMS IoU threshold 0.3: 5 boxes kept\n  NMS IoU threshold 0.5: 5 boxes kept\n  NMS IoU threshold 0.7: 8 boxes kept\n  NMS IoU threshold 0.9: 19 boxes kept",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "cbf786d6a06a4665"
+ },
+ "aibasics-7": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/fastdata && cd ~/lab/fastdata",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > make_data.py <<'EOF'\n> import numpy as np, pandas as pd\n> rng = np.random.default_rng(0)\n> n = 2_000_000\n> df = pd.DataFrame({\n>     \"customer\": rng.integers(0, 50_000, n),\n>     \"region\": rng.choice([\"pune\", \"mumbai\", \"delhi\", \"chennai\", \"kolkata\"], n),\n>     \"size_mb\": rng.gamma(2.0, 3.0, n).round(2),\n>     \"ts\": pd.Timestamp(\"2026-11-01\") + pd.to_timedelta(rng.integers(0, 30 * 86400, n), unit=\"s\"),\n> })\n> customers = pd.DataFrame({\"customer\": np.arange(50_000), \"plan\": rng.choice([\"basic\", \"pro\", \"enterprise\"], 50_000, p=[0.6, 0.3, 0.1])})\n> df.to_parquet(\"events.parquet\"); customers.to_parquet(\"customers.parquet\")\n> print(f\"{len(df):,} events, {len(customers):,} customers, {df.memory_usage(deep=True).sum() / 1e6:.0f} MB in memory\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 make_data.py",
+     "o": "2,000,000 events, 50,000 customers, 76 MB in memory",
+     "x": 0
+    },
+    {
+     "c": "$ ls -l *.parquet | awk '{printf \"%s %.1f MB\\n\", $9, $5/1e6}'",
+     "o": "customers.parquet 0.3 MB\nevents.parquet 23.4 MB",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/fastdata",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > compare.py <<'EOF'\n> import time, pandas as pd, polars as pl\n> ev = pd.read_parquet(\"events.parquet\"); cu = pd.read_parquet(\"customers.parquet\")\n> plan_of = dict(zip(cu.customer, cu.plan))\n> \n> t = time.perf_counter()                                   # 1. row by row in Python\n> totals = {}\n> for customer, region, size in zip(ev.customer.values[:200_000], ev.region.values[:200_000], ev.size_mb.values[:200_000]):\n>     if size > 5:\n>         key = (plan_of[customer], region); totals[key] = totals.get(key, 0.0) + size\n> loop_s = (time.perf_counter() - t) * 10                    # measured on 10% of the rows, scaled up\n> print(f\"python loop      ~{loop_s:6.2f} s  (estimated from 200,000 rows)\")\n> \n> t = time.perf_counter()                                   # 2. vectorised pandas (one core)\n> res_pd = (ev[ev.size_mb > 5].merge(cu, on=\"customer\").groupby([\"plan\", \"region\"]).size_mb.sum())\n> pd_s = time.perf_counter() - t\n> print(f\"pandas           {pd_s:7.2f} s\")\n> \n> t = time.perf_counter()                                   # 3. Polars: columnar, multi-threaded\n> res_pl = (pl.scan_parquet(\"events.parquet\").filter(pl.col(\"size_mb\") > 5)\n>           .join(pl.scan_parquet(\"customers.parquet\"), on=\"customer\")\n>           .group_by([\"plan\", \"region\"]).agg(pl.col(\"size_mb\").sum()).collect())\n> pl_s = time.perf_counter() - t\n> print(f\"polars (4 cores) {pl_s:7.2f} s  (including reading the files)\")\n> print(f\"pandas is ~{loop_s / pd_s:.0f}x faster than the loop; same answer: {'yes' if abs(res_pd.sum() - res_pl['size_mb'].sum()) < 1 else 'NO'}\")\n> print(res_pd.unstack().round(0).astype(int).to_string())\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 compare.py",
+     "o": "python loop      ~  2.64 s  (estimated from 200,000 rows)\npandas              0.17 s\npolars (4 cores)    0.05 s  (including reading the files)\npandas is ~15x faster than the loop; same answer: yes\nregion      chennai    delhi  kolkata   mumbai     pune\nplan                                                   \nbasic       1092198  1095222  1092660  1091801  1092462\nenterprise   186572   184818   184278   184688   185258\npro          555561   558166   555687   562005   557399",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/fastdata",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > profile.py <<'EOF'\n> import time, pandas as pd\n> t0 = time.perf_counter(); ev = pd.read_parquet(\"events.parquet\"); cu = pd.read_parquet(\"customers.parquet\"); t1 = time.perf_counter()\n> big = ev[ev.size_mb > 5];                    t2 = time.perf_counter()\n> joined = big.merge(cu, on=\"customer\");       t3 = time.perf_counter()\n> out = joined.groupby([\"plan\", \"region\"]).size_mb.sum(); t4 = time.perf_counter()\n> daily = ev.set_index(\"ts\").resample(\"1D\").size_mb.sum(); t5 = time.perf_counter()\n> slow = ev.region.head(200_000).apply(lambda r: r.upper()); t6 = time.perf_counter()\n> for name, a, b in [(\"read parquet\", t0, t1), (\"filter\", t1, t2), (\"join\", t2, t3), (\"group by\", t3, t4), (\"daily resample\", t4, t5), (\"apply() on 10% of rows\", t5, t6)]:\n>     print(f\"{name:24s} {(b - a) * 1000:8.1f} ms\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 profile.py",
+     "o": "read parquet                 83.4 ms\nfilter                       52.6 ms\njoin                         48.4 ms\ngroup by                     74.0 ms\ndaily resample              916.1 ms\napply() on 10% of rows       44.3 ms",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/fastdata",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > vectorise.py <<'EOF'\n> import time, numpy as np, pandas as pd\n> ev = pd.read_parquet(\"events.parquet\").head(200_000).merge(pd.read_parquet(\"customers.parquet\"), on=\"customer\")\n> PRICE = {\"basic\": 0.10, \"pro\": 0.08, \"enterprise\": 0.05}            # rupees per MB\n> def bill(row):                                                      # the slow, row-at-a-time version\n>     rate = PRICE[row[\"plan\"]]\n>     return row[\"size_mb\"] * rate * (0.5 if row[\"region\"] == \"kolkata\" else 1.0)\n> t = time.perf_counter(); slow = ev.apply(bill, axis=1); a = time.perf_counter() - t\n> t = time.perf_counter()\n> fast = ev.size_mb * ev.plan.map(PRICE) * np.where(ev.region == \"kolkata\", 0.5, 1.0)\n> b = time.perf_counter() - t\n> print(f\"apply(axis=1): {a*1000:8.1f} ms   column operations: {b*1000:6.1f} ms   ({a / b:.0f}x faster)\")\n> print(\"identical results:\", bool(np.allclose(slow, fast)))\n> print(f\"total bill: Rs {fast.sum():,.0f}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 vectorise.py",
+     "o": "apply(axis=1):   1490.0 ms   column operations:   58.6 ms   (25x faster)\nidentical results: True\ntotal bill: Rs 95,865",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "948c87de80ffc5b5"
+ },
+ "aibasics-8": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/dcops && cd ~/lab/dcops",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > power.py <<'EOF'\n> # Rack planning for an inference and fine-tuning cluster (illustrative figures; use vendor data sheets for real plans)\n> server_kw   = 10.2      # one 8-GPU server at full load\n> servers     = 32        # 256 GPUs\n> rack_limit  = 40        # kW the data hall can power and cool per rack (air-cooled racks are often 15-40)\n> pue         = 1.3       # power usage effectiveness: total facility power / IT power\n> price_kwh   = 8.0       # rupees per kWh\n> it_kw = server_kw * servers\n> per_rack = int(rack_limit // server_kw)\n> racks = -(-servers // per_rack)\n> facility_kw = it_kw * pue\n> print(f\"IT load: {it_kw:.0f} kW for {servers * 8} GPUs\")\n> print(f\"servers per rack at a {rack_limit} kW limit: {per_rack}  ->  {racks} racks\")\n> print(f\"facility power with PUE {pue}: {facility_kw:.0f} kW (cooling and losses add {facility_kw - it_kw:.0f} kW)\")\n> print(f\"heat to remove: {it_kw * 3412 / 12000:.0f} tons of cooling ({it_kw:.0f} kW of heat)\")\n> print(f\"energy cost per month at full load: Rs {facility_kw * 24 * 30 * price_kwh / 1e5:.1f} lakh\")\n> for limit in (15, 40, 80, 130):\n>     print(f\"  rack limit {limit:3d} kW -> {max(1, int(limit // server_kw))} servers per rack, {-(-servers // max(1, int(limit // server_kw))):2d} racks\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 power.py",
+     "o": "IT load: 326 kW for 256 GPUs\nservers per rack at a 40 kW limit: 3  ->  11 racks\nfacility power with PUE 1.3: 424 kW (cooling and losses add 98 kW)\nheat to remove: 93 tons of cooling (326 kW of heat)\nenergy cost per month at full load: Rs 24.4 lakh\n  rack limit  15 kW -> 1 servers per rack, 32 racks\n  rack limit  40 kW -> 3 servers per rack, 11 racks\n  rack limit  80 kW -> 7 servers per rack,  5 racks\n  rack limit 130 kW -> 12 servers per rack,  3 racks",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dcops",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > mig_plan.py <<'EOF'\n> # Place inference services on 80 GB GPUs: whole GPUs versus MIG slices (simplified: slices are counted in sevenths)\n> PROFILES = {\"1g.10gb\": 1, \"2g.20gb\": 2, \"3g.40gb\": 3, \"7g.80gb\": 7}\n> services = {\"ticket-classifier\": \"1g.10gb\", \"embedder\": \"1g.10gb\", \"reranker\": \"2g.20gb\", \"summariser-8b\": \"3g.40gb\",\n>             \"ocr\": \"1g.10gb\", \"search-api\": \"1g.10gb\", \"translation\": \"2g.20gb\", \"chat-70b\": \"7g.80gb\",\n>             \"pii-detector\": \"1g.10gb\", \"code-assist-14b\": \"3g.40gb\"}\n> whole = len(services)                                    # one full GPU each\n> gpus = []                                                # first-fit decreasing into 7-slice GPUs\n> for name, prof in sorted(services.items(), key=lambda kv: -PROFILES[kv[1]]):\n>     need = PROFILES[prof]\n>     for g in gpus:\n>         if 7 - sum(PROFILES[p] for _, p in g) >= need: g.append((name, prof)); break\n>     else:\n>         gpus.append([(name, prof)])\n> print(f\"whole GPU per service: {whole} GPUs\")\n> print(f\"with MIG slices:       {len(gpus)} GPUs\")\n> for i, g in enumerate(gpus):\n>     used = sum(PROFILES[p] for _, p in g)\n>     print(f\"  GPU {i}: {used}/7 used  \" + \", \".join(f\"{n} ({p})\" for n, p in g))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 mig_plan.py",
+     "o": "whole GPU per service: 10 GPUs\nwith MIG slices:       4 GPUs\n  GPU 0: 7/7 used  chat-70b (7g.80gb)\n  GPU 1: 7/7 used  summariser-8b (3g.40gb), code-assist-14b (3g.40gb), ticket-classifier (1g.10gb)\n  GPU 2: 7/7 used  reranker (2g.20gb), translation (2g.20gb), embedder (1g.10gb), ocr (1g.10gb), search-api (1g.10gb)\n  GPU 3: 1/7 used  pii-detector (1g.10gb)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dcops",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > fake_dcgm.py <<'EOF'\n> import http.server, random\n> random.seed(1)\n> def gpu(i):\n>     util, temp, power, xid, mem = random.uniform(85, 98), random.uniform(62, 74), random.uniform(560, 680), 0, random.uniform(60000, 76000)\n>     if i == 3: temp, power = 91.0, 410.0                  # hot and throttling\n>     if i == 5: xid = 79                                   # \"GPU has fallen off the bus\"\n>     if i == 6: util, power, mem = 0.0, 92.0, 1200.0       # allocated to a job but doing nothing\n>     return dict(DCGM_FI_DEV_GPU_UTIL=util, DCGM_FI_DEV_GPU_TEMP=temp, DCGM_FI_DEV_POWER_USAGE=power,\n>                 DCGM_FI_DEV_XID_ERRORS=xid, DCGM_FI_DEV_FB_USED=mem)\n> class H(http.server.BaseHTTPRequestHandler):\n>     def do_GET(self):\n>         lines = []\n>         for i in range(8):\n>             for name, v in gpu(i).items():\n>                 lines.append(f'{name}{{gpu=\"{i}\",Hostname=\"gpu-node-07\",modelName=\"NVIDIA H100 80GB HBM3\",namespace=\"ml-team\",pod=\"job-{1000 + i}\"}} {v:.1f}')\n>         body = (\"\\n\".join(lines) + \"\\n\").encode()\n>         self.send_response(200); self.send_header(\"Content-Type\", \"text/plain\"); self.end_headers(); self.wfile.write(body)\n>     def log_message(self, *a): pass\n> http.server.HTTPServer((\"127.0.0.1\", 9400), H).serve_forever()\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > gpu-rules.yml <<'EOF'\n> groups:\n>   - name: gpu-health\n>     rules:\n>       - alert: GPUTooHot\n>         expr: DCGM_FI_DEV_GPU_TEMP > 85\n>         labels: {severity: page}\n>       - alert: GPUXidError\n>         expr: DCGM_FI_DEV_XID_ERRORS > 0\n>         labels: {severity: page}\n>         annotations: {action: \"cordon the node, drain jobs, run diagnostics (dcgmi diag)\"}\n>       - alert: GPUAllocatedButIdle\n>         expr: DCGM_FI_DEV_GPU_UTIL < 5 and DCGM_FI_DEV_FB_USED > 0\n>         labels: {severity: ticket}\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > prometheus.yml <<'EOF'\n> global: {scrape_interval: 1s, evaluation_interval: 1s}\n> rule_files: [/home/student/lab/dcops/gpu-rules.yml]\n> scrape_configs:\n>   - job_name: dcgm\n>     static_configs: [{targets: [\"127.0.0.1:9400\"]}]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 fake_dcgm.py > /dev/null 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promtool check rules gpu-rules.yml | tail -1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ prom_start prometheus.yml",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- average utilisation of the node:\"; promq 'round(avg(DCGM_FI_DEV_GPU_UTIL))'",
+     "o": "--- average utilisation of the node:\n(no labels)  82.0",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- hottest GPUs (degrees C):\"; promq 'topk(2, max by (gpu) (DCGM_FI_DEV_GPU_TEMP))'",
+     "o": "--- hottest GPUs (degrees C):\ngpu=2  72.3\ngpu=3  91.0",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- power draw (W): the hot GPU against the node average\"; promq 'max by (gpu) (DCGM_FI_DEV_POWER_USAGE{gpu=\"3\"})'; promq 'round(avg(DCGM_FI_DEV_POWER_USAGE))'",
+     "o": "--- power draw (W): the hot GPU against the node average\ngpu=3  410.0\n(no labels)  521.0",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- firing alerts:\"",
+     "o": "--- firing alerts:",
+     "x": 0
+    },
+    {
+     "c": "$ cat > show_alerts.py <<'EOF'\n> import sys, json\n> for a in sorted(json.load(sys.stdin)[\"data\"][\"alerts\"], key=lambda a: a[\"labels\"][\"alertname\"]):\n>     l = a[\"labels\"]\n>     print(f\"{l['alertname']:20s} gpu={l['gpu']} pod={l['pod']} state={a['state']}\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s $PROM/api/v1/alerts | python3 show_alerts.py",
+     "o": "GPUAllocatedButIdle  gpu=6 pod=job-1006 state=firing\nGPUTooHot            gpu=3 pod=job-1003 state=firing\nGPUXidError          gpu=5 pod=job-1005 state=firing",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- rupees wasted per day by idle allocated GPUs (at Rs 250 per GPU-hour):\"",
+     "o": "--- rupees wasted per day by idle allocated GPUs (at Rs 250 per GPU-hour):",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'count(DCGM_FI_DEV_GPU_UTIL < 5) * 250 * 24'",
+     "o": "(no labels)  6000.0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dcops",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > worked.py <<'EOF'\n> sizes = [1] * 7 + [2] * 3 + [3] * 2                      # in sevenths of a GPU\n> gpus = []\n> for need in sorted(sizes, reverse=True):\n>     for g in gpus:\n>         if sum(g) + need <= 7: g.append(need); break\n>     else: gpus.append([need])\n> print(f\"one GPU per service: {len(sizes)} GPUs; with MIG: {len(gpus)} GPUs\")\n> print(\"slices per GPU:\", [f\"{sum(g)}/7\" for g in gpus])\n> print(f\"saving: {1 - len(gpus) / len(sizes):.0%} of the GPUs\")\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 worked.py",
+     "o": "one GPU per service: 12 GPUs; with MIG: 3 GPUs\nslices per GPU: ['7/7', '7/7', '5/7']\nsaving: 75% of the GPUs",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "ca383e305189ccbc"
+ },
  "aideep-1": {
   "blocks": [
    [

@@ -8,7 +8,7 @@ KIND = {
     "terraform": "cloud", "cloud": "cloud", "aws": "cloud", "cloudsenior": "cloud",
     "monitoring": "chart", "secops": "shield", "aisec": "shield",
     "dataeng": "data", "sqlprac": "data", "systems": "data", "sysdesign": "network",
-    "ai": "neural", "aideep": "neural", "aifield": "neural", "aiinfra": "neural", "lectures": "neural",
+    "ai": "neural", "aibasics": "neural", "aideep": "neural", "aifield": "neural", "aiinfra": "neural", "lectures": "neural",
     "python": "code", "dsa": "code",
     "qbank": "cards", "aibank": "cards", "seniorqa": "cards",
 }
