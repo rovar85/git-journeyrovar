@@ -1,0 +1,172 @@
+[
+ {
+  "id": "fresher-devops",
+  "label": "Fresher: DevOps / Cloud",
+  "level": "0 to 1 year",
+  "template": "classic",
+  "data": {
+   "name": "Asha Rao",
+   "title": "Junior DevOps Engineer",
+   "email": "asha.rao@example.com",
+   "phone": "+91 90000 00001",
+   "location": "Pune, India",
+   "links": "linkedin.com/in/asha-rao-example, github.com/asha-rao-example",
+   "summary": "Computer science graduate with hands-on projects in Linux, Docker, Kubernetes and AWS. Built a CI/CD pipeline that deploys a containerised web app to a Kubernetes cluster on every push. Seeking a junior DevOps or cloud role automating builds, deployments and monitoring.",
+   "skills": "Cloud: AWS (EC2, S3, IAM, VPC), basics of Azure\nContainers: Docker, Docker Compose, Kubernetes (Deployments, Services, Ingress)\nCI/CD: GitHub Actions, Jenkins\nInfrastructure as Code: Terraform, Ansible\nScripting: Bash, Python\nMonitoring: Prometheus, Grafana\nTools: Git, Linux, Nginx",
+   "experience": [
+    {"role": "DevOps Intern", "company": "Example Tech Solutions", "location": "Pune", "start": "Jan 2026", "end": "Jun 2026",
+     "bullets": "Automated the build and test of 3 Java services with Jenkins pipelines, cutting manual release steps from 12 to 2\nWrote Dockerfiles with multi-stage builds that reduced image size from 780 MB to 190 MB\nCreated Grafana dashboards for CPU, memory and error rate of 15 containers, used by the on-call team every day\nDocumented the deployment runbook used to onboard 4 new interns"}
+   ],
+   "projects": [
+    {"name": "GitOps deployment of a two-tier web app", "tech": "Kubernetes, Helm, Argo CD, GitHub Actions",
+     "bullets": "Built a pipeline that runs 40 unit tests, builds an image and deploys to a kind cluster in under 6 minutes\nAdded readiness and liveness probes and a rolling update strategy for zero-downtime releases"},
+    {"name": "AWS infrastructure with Terraform", "tech": "Terraform, AWS VPC, EC2, S3, IAM",
+     "bullets": "Provisioned a VPC with public and private subnets, a bastion host and an S3 bucket with versioning using 5 reusable modules\nStored Terraform state remotely with locking so 2 team members could work safely"}
+   ],
+   "education": [
+    {"degree": "B.Tech, Computer Science and Engineering", "school": "Example Institute of Technology, Pune", "start": "2022", "end": "2026", "detail": "CGPA 8.1 / 10"}
+   ],
+   "certs": "AWS Certified Cloud Practitioner (2026)\nHashiCorp Certified: Terraform Associate (2026)"
+  }
+ },
+ {
+  "id": "devops-mid",
+  "label": "DevOps Engineer",
+  "level": "3 to 5 years",
+  "template": "modern",
+  "data": {
+   "name": "Rahul Mehta",
+   "title": "DevOps Engineer",
+   "email": "rahul.mehta@example.com",
+   "phone": "+91 90000 00002",
+   "location": "Bengaluru, India",
+   "links": "linkedin.com/in/rahul-mehta-example, github.com/rahul-mehta-example",
+   "summary": "DevOps engineer with 4 years of experience building CI/CD pipelines, Kubernetes platforms and infrastructure as code on AWS. Reduced deployment time by 70 percent and cloud spend by 22 percent at a fintech company serving 2 million users. Strong in Terraform, Kubernetes, GitHub Actions and observability.",
+   "skills": "Cloud: AWS (EKS, EC2, RDS, S3, IAM, CloudWatch), GCP basics\nContainers and orchestration: Docker, Kubernetes, Helm, Argo CD\nCI/CD: GitHub Actions, Jenkins, GitLab CI\nInfrastructure as Code: Terraform, Ansible, Packer\nObservability: Prometheus, Grafana, Loki, OpenTelemetry\nScripting: Bash, Python, Go (basic)\nSecurity: Trivy, Vault, IAM least privilege, SAST in pipelines",
+   "experience": [
+    {"role": "DevOps Engineer", "company": "Example Payments Pvt Ltd", "location": "Bengaluru", "start": "Mar 2023", "end": "Present",
+     "bullets": "Migrated 28 microservices from EC2 to Amazon EKS with Helm and Argo CD, cutting average deployment time from 45 to 12 minutes\nIntroduced Terraform modules and remote state for 4 AWS accounts, removing manual console changes and drift\nReduced monthly AWS spend by 22 percent through rightsizing, Savings Plans and autoscaling on queue depth\nBuilt Prometheus and Grafana dashboards with SLO-based alerts, lowering pages per week from 35 to 9\nAdded image scanning and secret detection to every pipeline, blocking 60+ vulnerable builds before release"},
+    {"role": "Associate DevOps Engineer", "company": "Example Software Services", "location": "Hyderabad", "start": "Jul 2021", "end": "Feb 2023",
+     "bullets": "Built Jenkins pipelines for 12 Java and Node.js applications with automated tests and blue-green deployments\nAutomated server configuration for 150 Linux hosts with Ansible, reducing setup time from 2 days to 3 hours\nWrote Bash and Python scripts for log rotation, backups and certificate renewal, removing 10 hours of manual work per month"}
+   ],
+   "projects": [],
+   "education": [
+    {"degree": "B.E., Information Technology", "school": "Example College of Engineering, Hyderabad", "start": "2017", "end": "2021", "detail": ""}
+   ],
+   "certs": "Certified Kubernetes Administrator (CKA)\nAWS Certified Solutions Architect – Associate"
+  }
+ },
+ {
+  "id": "cloud-engineer",
+  "label": "Cloud Engineer (AWS)",
+  "level": "2 to 4 years",
+  "template": "classic",
+  "data": {
+   "name": "Priya Nair",
+   "title": "Cloud Engineer",
+   "email": "priya.nair@example.com",
+   "phone": "+91 90000 00003",
+   "location": "Chennai, India",
+   "links": "linkedin.com/in/priya-nair-example",
+   "summary": "Cloud engineer with 3 years of experience designing secure, cost-efficient AWS environments. Led a landing zone of 9 accounts with guardrails, centralised logging and automated account vending. Comfortable with networking, IAM, serverless and Terraform.",
+   "skills": "AWS: Organizations, Control Tower, VPC, Transit Gateway, IAM, Lambda, ECS, RDS, CloudFront\nInfrastructure as Code: Terraform, CloudFormation\nNetworking: subnets, routing, VPN, DNS (Route 53), load balancers\nSecurity: GuardDuty, Security Hub, KMS, SCPs\nAutomation: Python (boto3), Bash, GitHub Actions\nFinOps: Cost Explorer, budgets, tagging policies",
+   "experience": [
+    {"role": "Cloud Engineer", "company": "Example Retail Group", "location": "Chennai", "start": "Aug 2023", "end": "Present",
+     "bullets": "Designed a multi-account landing zone with 9 accounts, service control policies and centralised CloudTrail logging\nBuilt an account vending pipeline in Terraform that creates a compliant account in 20 minutes instead of 3 days\nMoved 6 batch jobs to Lambda and Step Functions, saving about ₹3.5 lakh per year in compute\nConnected 3 VPCs and the on-premise data centre through Transit Gateway with documented routing and failover"},
+    {"role": "Systems Engineer", "company": "Example IT Services", "location": "Chennai", "start": "Jun 2022", "end": "Jul 2023",
+     "bullets": "Administered 80 Linux and Windows servers with a patch compliance rate above 98 percent\nAutomated user access reviews with Python, reducing review time from 2 weeks to 2 days"}
+   ],
+   "projects": [],
+   "education": [
+    {"degree": "B.Sc., Computer Science", "school": "Example University, Chennai", "start": "2019", "end": "2022", "detail": ""}
+   ],
+   "certs": "AWS Certified Solutions Architect – Associate\nAWS Certified Security – Specialty"
+  }
+ },
+ {
+  "id": "sre-senior",
+  "label": "Senior SRE",
+  "level": "7+ years",
+  "template": "modern",
+  "data": {
+   "name": "Vikram Singh",
+   "title": "Senior Site Reliability Engineer",
+   "email": "vikram.singh@example.com",
+   "phone": "+91 90000 00004",
+   "location": "Gurugram, India",
+   "links": "linkedin.com/in/vikram-singh-example",
+   "summary": "Site reliability engineer with 8 years of experience running large Kubernetes platforms and leading incident response. Raised availability of a payments API from 99.5 to 99.95 percent, introduced SLOs across 40 services and mentored a team of 6 engineers.",
+   "skills": "Reliability: SLOs and error budgets, incident command, postmortems, capacity planning, chaos testing\nPlatforms: Kubernetes, Istio, Kafka, PostgreSQL, Redis\nCloud: AWS, GCP\nObservability: Prometheus, Grafana, OpenTelemetry, Datadog\nAutomation: Go, Python, Terraform, Argo CD\nLeadership: mentoring, on-call design, cross-team roadmaps",
+   "experience": [
+    {"role": "Senior Site Reliability Engineer", "company": "Example Commerce Ltd", "location": "Gurugram", "start": "Apr 2021", "end": "Present",
+     "bullets": "Led reliability for a payments platform processing 4,000 requests per second across 3 regions\nIntroduced SLOs and error budgets for 40 services, which cut customer-facing incidents by 45 percent in one year\nRedesigned on-call with runbooks and alert tuning, reducing pages per engineer per week from 14 to 3\nRan 25 game days and chaos experiments that found 11 failure modes before they reached production\nMentored 6 engineers, 2 of whom were promoted to senior roles"},
+    {"role": "Site Reliability Engineer", "company": "Example Media Networks", "location": "Noida", "start": "Jan 2018", "end": "Mar 2021",
+     "bullets": "Migrated 120 services to Kubernetes with zero customer-visible downtime\nBuilt autoscaling based on request latency, handling 5x traffic during live events without manual action"},
+    {"role": "Systems Engineer", "company": "Example Hosting", "location": "Delhi", "start": "Jul 2016", "end": "Dec 2017",
+     "bullets": "Managed 300 Linux servers and automated provisioning with Ansible and Terraform"}
+   ],
+   "projects": [],
+   "education": [
+    {"degree": "B.Tech, Electronics and Communication", "school": "Example Technical University, Delhi", "start": "2012", "end": "2016", "detail": ""}
+   ],
+   "certs": "Certified Kubernetes Administrator (CKA)\nGoogle Cloud Professional Cloud DevOps Engineer"
+  }
+ },
+ {
+  "id": "data-engineer",
+  "label": "Data Engineer",
+  "level": "2 to 5 years",
+  "template": "compact",
+  "data": {
+   "name": "Neha Kulkarni",
+   "title": "Data Engineer",
+   "email": "neha.kulkarni@example.com",
+   "phone": "+91 90000 00005",
+   "location": "Mumbai, India",
+   "links": "linkedin.com/in/neha-kulkarni-example, github.com/neha-kulkarni-example",
+   "summary": "Data engineer with 4 years of experience building batch and streaming pipelines on Spark, Airflow and Snowflake. Delivered a lakehouse that serves 300 analysts and reduced pipeline failures by 60 percent with data quality checks and alerting.",
+   "skills": "Languages: Python, SQL, Scala (basic)\nProcessing: Apache Spark, PySpark, Kafka, Flink (basic)\nOrchestration: Apache Airflow, dbt\nStorage: Snowflake, Delta Lake, PostgreSQL, Amazon S3\nCloud: AWS (Glue, EMR, Redshift), Azure Data Factory\nQuality and governance: Great Expectations, data contracts, lineage",
+   "experience": [
+    {"role": "Data Engineer", "company": "Example Insurance Co.", "location": "Mumbai", "start": "May 2022", "end": "Present",
+     "bullets": "Built a Delta Lake lakehouse on S3 with Spark and Airflow that serves 300 analysts and 45 dashboards\nCut nightly pipeline run time from 6 hours to 90 minutes by partitioning, incremental loads and tuning joins\nAdded Great Expectations checks to 70 tables, reducing data incidents reported by business users by 60 percent\nStreamed policy events from Kafka into Snowflake with under 2 minutes of latency for fraud analytics"},
+    {"role": "Junior Data Engineer", "company": "Example Analytics", "location": "Pune", "start": "Jul 2021", "end": "Apr 2022",
+     "bullets": "Wrote 40 dbt models and SQL tests for sales reporting used by 5 regional teams\nAutomated CSV ingestion from 12 partners with validation and alerts, replacing a manual daily process"}
+   ],
+   "projects": [],
+   "education": [
+    {"degree": "M.Sc., Statistics", "school": "Example University, Pune", "start": "2019", "end": "2021", "detail": ""}
+   ],
+   "certs": "Databricks Certified Data Engineer Associate\nSnowflake SnowPro Core"
+  }
+ },
+ {
+  "id": "ai-engineer",
+  "label": "AI / ML Engineer",
+  "level": "2 to 5 years",
+  "template": "modern",
+  "data": {
+   "name": "Karthik Iyer",
+   "title": "AI Engineer",
+   "email": "karthik.iyer@example.com",
+   "phone": "+91 90000 00006",
+   "location": "Hyderabad, India",
+   "links": "linkedin.com/in/karthik-iyer-example, github.com/karthik-iyer-example",
+   "summary": "AI engineer with 3 years of experience shipping LLM applications to production: retrieval-augmented generation, agents with tool use and evaluation pipelines. Built a support assistant that resolves 38 percent of tickets without a human, with measured faithfulness and guardrails.",
+   "skills": "LLM applications: RAG, agents and tool calling, prompt design, structured output\nEvaluation: offline eval sets, LLM-as-judge with human calibration, A/B tests\nML: PyTorch, Hugging Face Transformers, LoRA fine-tuning, scikit-learn\nRetrieval: embeddings, hybrid search (BM25 + vectors), rerankers, pgvector, OpenSearch\nServing: vLLM, FastAPI, Docker, Kubernetes, caching, rate limits\nSafety: prompt-injection defences, PII redaction, output validation",
+   "experience": [
+    {"role": "AI Engineer", "company": "Example SaaS Platforms", "location": "Hyderabad", "start": "Feb 2024", "end": "Present",
+     "bullets": "Built a RAG support assistant over 40,000 help articles that resolves 38 percent of tickets end to end\nCreated an evaluation set of 600 real questions and raised answer faithfulness from 0.71 to 0.92 with hybrid search and a reranker\nCut LLM cost per conversation by 55 percent with prompt caching, model routing and response streaming\nAdded prompt-injection and PII filters, blocking 99 percent of a 300-case red-team suite"},
+    {"role": "Machine Learning Engineer", "company": "Example Fintech", "location": "Bengaluru", "start": "Jun 2023", "end": "Jan 2024",
+     "bullets": "Trained a document classifier with LoRA on 8,000 labelled forms, reaching 94 percent accuracy\nDeployed models behind FastAPI on Kubernetes with p95 latency under 300 ms"}
+   ],
+   "projects": [
+    {"name": "Open-source agent evaluation harness", "tech": "Python, pytest, Docker",
+     "bullets": "Wrote a harness that replays 200 agent tasks in sandboxes and reports pass rate with confidence intervals; 150 GitHub stars"}
+   ],
+   "education": [
+    {"degree": "B.Tech, Computer Science", "school": "Example National Institute of Technology", "start": "2019", "end": "2023", "detail": ""}
+   ],
+   "certs": ""
+  }
+ }
+]

@@ -37,7 +37,8 @@ def bank_questions(track):                                 # question titles of 
 QCOUNT = {t: len(bank_questions(t)) for t in QPW.get("tracks", [])} if QPW.get("enabled") else {}
 if QPW.get("enabled") and MODE == "paid": warn.append("question_paywall and mode 'paid' are both on: pick one")
 if QPW.get("enabled") and not (cfg.get("api_base") and cfg.get("license_public_jwk")): warn.append("question_paywall is on but api_base / license_public_jwk are not set: nobody can pay")
-site = {"qpw": QPW if QPW.get("enabled") else None, "qpwCounts": QCOUNT, "name": cfg["name"], "mode": MODE, "price": cfg.get("price_inr", 49), "freeLessons": cfg.get("free_lessons_per_track", 3), "freeTracks": cfg.get("free_tracks", []),
+RPRICE = cfg.get("resume_price_inr", 49)
+site = {"resume": True, "qpw": QPW if QPW.get("enabled") else None, "qpwCounts": QCOUNT, "name": cfg["name"], "mode": MODE, "price": cfg.get("price_inr", 49), "freeLessons": cfg.get("free_lessons_per_track", 3), "freeTracks": cfg.get("free_tracks", []),
         "api": cfg.get("api_base", "").rstrip("/"), "licenseKey": cfg.get("license_public_jwk"), "product": "course", "sw": True, "base": "",
         "ads": {"client": cfg.get("adsense_client", ""), "slot": cfg.get("adsense_slot", "")}}
 tmp = os.path.join(out, "_app.html")
@@ -107,7 +108,7 @@ adsnip = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/a
 adslot = (f'<div class="adbox"><small class="muted">Advertisement</small><ins class="adsbygoogle" style="display:block" data-ad-client="{E(cfg.get("adsense_client", ""))}" data-ad-slot="{E(cfg.get("adsense_slot", ""))}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if adsnip else "")
 by_track = {}
 for l in lessons: by_track.setdefault(l["track"], []).append(l)
-footer = lambda b: (f'<footer><p><a href="{b}index.html">{E(cfg["name"])}</a> · <a href="{b}learn/">All lessons</a> · <a href="{b}about.html">About</a> · <a href="{b}privacy.html">Privacy</a> · <a href="{b}terms.html">Terms</a> · <a href="{b}refund.html">Refunds</a> · <a href="{b}contact.html">Contact</a></p></footer>')
+footer = lambda b: (f'<footer><p><a href="{b}index.html">{E(cfg["name"])}</a> · <a href="{b}learn/">All lessons</a> · <a href="{b}resume/">Resume builder</a> · <a href="{b}about.html">About</a> · <a href="{b}privacy.html">Privacy</a> · <a href="{b}terms.html">Terms</a> · <a href="{b}refund.html">Refunds</a> · <a href="{b}contact.html">Contact</a></p></footer>')
 QSEEN = {}
 def lock_questions(track, inner, app_url):
     free = QPW.get("free_questions", {}).get(track) or []
@@ -121,7 +122,11 @@ def lock_questions(track, inner, app_url):
             out.append(part.replace("</h3>", ' <span class="qfree">FREE</span></h3>', 1)); continue
         head = part[:part.find("</h3>") + 5]; rest = part[len(head):]
         keep = ""
-        for _ in range(6):                                # keep the level line, the prompt and the plain-words / how-to hint
+        fold = rest.find('<details class="ans">')
+        stop = re.search(r'<div class="quiz"|<nav class="pn"|<div class="adbox"', rest)
+        if fold >= 0 and (not stop or fold < stop.start()):   # everything before the folded answer stays: prompt, code, plain words, how to answer
+            keep, rest = rest[:fold], rest[fold:]
+        for _ in range(0 if keep else 6):                                # keep the level line, the prompt and the plain-words / how-to hint
             m = re.match(r'\s*(<p>.*?</p>|<div class="board note">.*?</div>)', rest, re.S)
             if not m: break
             keep += m.group(0); rest = rest[m.end():]
@@ -162,13 +167,30 @@ for t in tracks:                                          # one page per track, 
     os.makedirs(os.path.join(out, "learn", t["id"]), exist_ok=True)
     open(os.path.join(out, "learn", t["id"], "index.html"), "w", encoding="utf-8").write(tp)
 
+# ---- 2b. the resume builder (src/resume): a separate page; ATS check and downloads run in the browser ----------------------------
+R_SRC = os.path.join(here, "src", "resume")
+shutil.copy(os.path.join(R_SRC, "resume.css"), os.path.join(out, "assets", "resume.css"))
+shutil.copy(os.path.join(R_SRC, "resume.js"), os.path.join(out, "assets", "resume.js"))
+rz_cfg = {"base": "../", "name": cfg["name"], "price": RPRICE, "coursePrice": cfg.get("price_inr", 99), "api": cfg.get("api_base", "").rstrip("/"),
+          "licenseKey": cfg.get("license_public_jwk"), "samples": json.load(open(os.path.join(R_SRC, "samples.json"), encoding="utf-8"))}
+rz_body = open(os.path.join(R_SRC, "resume.html"), encoding="utf-8").read()
+for k, v in {"BASE": "../", "NAME": E(cfg["name"]), "PRICE": str(RPRICE), "COURSEPRICE": str(cfg.get("price_inr", 99))}.items(): rz_body = rz_body.replace("{{" + k + "}}", v)
+rz_ld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "Resume builder with ATS check", "applicationCategory": "BusinessApplication", "operatingSystem": "Any",
+                    "offers": {"@type": "Offer", "price": str(RPRICE), "priceCurrency": "INR"}, "provider": {"@type": "Organization", "name": cfg["name"]}})
+os.makedirs(os.path.join(out, "resume"), exist_ok=True)
+open(os.path.join(out, "resume", "index.html"), "w", encoding="utf-8").write(
+    head(f'Free ATS resume builder with samples | {cfg["name"]}', "Build an ATS-friendly resume from role samples (DevOps, Cloud, SRE, Data, AI), check it against a job description, and download a text-based PDF and Word file.", "resume/", 1,
+         f'<link rel="stylesheet" href="../assets/site.css">\n<link rel="stylesheet" href="../assets/resume.css">\n<script type="application/ld+json">{rz_ld}</script>\n')
+    + '<body class="rz">\n' + rz_body + "\n<script>window.RZ=" + json.dumps(rz_cfg, ensure_ascii=False).replace("</", "<\\/") + ';</script>\n<script src="../assets/resume.js"></script>\n</body>\n</html>\n')
+
 # ---- 3. information and legal pages (templates: have them reviewed before taking payments) -------------------------------------
 O = cfg["owner"]; price = cfg.get("price_inr", 49)
+BUYABLE = ([f"the full course, ₹{price}"] if MODE == "paid" else [f"an ad-free site, ₹{price}"] if MODE == "hybrid" else []) + ([f"all interview answers, ₹{price}"] if QPW.get("enabled") else []) + [f"resume downloads (PDF and Word), ₹{RPRICE}"]
 PAGES = {
  "about": ("About", f"""<p>{E(cfg["name"])} is a self-paced, hands-on course: {E(cfg["description"])}</p><p>It contains {len(lessons)} lessons in {len(by_track)} tracks. Commands marked <b>Real output</b> were run on a Linux machine and the output recorded. The practice lab runs inside your browser; nothing you type there leaves your device.</p><p>Run by {E(O["name"])}, {E(O["country"])}. Questions: <a href="contact.html">contact</a>.</p><h2>Sources and credits</h2><p>Lessons that draw on public talks, papers or open-source material name and link the source inside the lesson. Question-bank lessons include the original licence notice (CC BY 4.0 or MIT) in their first lesson.</p>"""),
  "privacy": ("Privacy policy", f"""<p>Last updated: set this date when you publish.</p><h2>What is stored on your device</h2><p>Your progress, quiz results, notes, flashcard schedule, practice-lab files and, if you buy the course, your licence key are stored in your browser's local storage. They are not sent to us. Clearing your browser data removes them.</p><h2>What we receive</h2><ul><li><b>Payments</b> (only if you buy): your email address and payment are processed by Razorpay. We receive the payment ID, amount, status and your email, and use them only to issue and restore your licence and to meet tax and accounting duties. We never see your card or UPI details.</li><li><b>Hosting logs:</b> our hosting provider records standard request logs (IP address, time, page) for security and reliability.</li>{"<li><b>Advertising:</b> this site shows ads from Google AdSense. Google and its partners may use cookies to show ads based on your visits to this and other sites. You can turn off personalised ads at <a href='https://adssettings.google.com'>adssettings.google.com</a>.</li>" if MODE in ("ads", "hybrid") else ""}</ul><h2>Third-party services</h2><p>Fonts are loaded from Google Fonts. Python in the practice lab is loaded from the jsDelivr content network. These providers receive your IP address when your browser fetches those files.</p><h2>Children</h2><p>The course is intended for learners aged 16 and over.</p><h2>Your choices</h2><p>You can ask what payment data we hold about you, or ask us to delete it where the law allows, by writing to <a href="mailto:{E(O["email"])}">{E(O["email"])}</a>.</p><h2>Contact</h2><p>{E(O["name"])}, {E(O["address"])}. Email: {E(O["email"])}.</p>"""),
  "terms": ("Terms of use", f"""<p>Last updated: set this date when you publish.</p><h2>The service</h2><p>{E(cfg["name"])} provides educational material and a browser-based practice environment. It is provided as is, for learning. It does not grant an accredited qualification; certificates record course completion only.</p><h2>Your licence</h2><p>{"A one-time payment of ₹" + str(price) + " gives you a personal, non-transferable licence to use the full course. " if MODE in ("paid", "hybrid") else ""}You may use the material for your own learning. You may not resell or republish the course or share a licence key publicly.</p><h2>Acceptable use</h2><p>Do not attempt to disrupt the service or bypass its payment checks. Commands taught here are for systems you own or are authorised to use.</p><h2>Accuracy</h2><p>Tools change quickly. We work to keep lessons correct, but you are responsible for checking official documentation before using anything in production. To the extent the law allows, our liability is limited to the amount you paid.</p><h2>Governing law</h2><p>These terms are governed by the laws of {E(O["country"])}.</p><h2>Contact</h2><p>{E(O["name"])}, {E(O["address"])}. Email: {E(O["email"])}.</p>"""),
- "refund": ("Refund and cancellation policy", f"""<p>Last updated: set this date when you publish.</p><p>{"The full course is a one-time purchase of ₹" + str(price) + ". There is no subscription, so there is nothing to cancel." if MODE in ("paid", "hybrid") else "The course is currently free; no payment is taken."}</p><p>The first {cfg.get("free_lessons_per_track", 3)} lessons of every track are free so that you can decide before paying. If you paid and the course did not unlock, or you were charged twice, write to <a href="mailto:{E(O["email"])}">{E(O["email"])}</a> with your payment ID within 7 days and we will fix it or refund you in full. Approved refunds are returned to the original payment method, normally within 5 to 7 working days.</p>"""),
+ "refund": ("Refund and cancellation policy", f"""<p>Last updated: set this date when you publish.</p><p>{"What you can buy: " + "; ".join(BUYABLE) + ". Each is a one-time purchase with no subscription, so there is nothing to cancel."}</p><p>Everything you can buy can be tried first: {"the first " + str(cfg.get("free_lessons_per_track", 3)) + " lessons of every track are free; " if MODE in ("paid", "hybrid") else ""}{"10 interview questions in each bank are fully open; " if QPW.get("enabled") else ""}the resume builder, preview and ATS check are free, and only downloads are paid. If you paid and the purchase did not unlock, or you were charged twice, write to <a href="mailto:{E(O["email"])}">{E(O["email"])}</a> with your payment ID within 7 days and we will fix it or refund you in full. Approved refunds are returned to the original payment method, normally within 5 to 7 working days.</p>"""),
  "contact": ("Contact", f"""<p>Support and questions: <a href="mailto:{E(O["email"])}">{E(O["email"])}</a></p><p>{E(O["name"])}<br>{E(O["address"])}</p><p>We aim to reply within two working days.</p>"""),
 }
 for name, (title, content) in PAGES.items():
@@ -219,7 +241,7 @@ self.addEventListener("fetch", (e) => {
   }));
 });
 """ % build_id)
-urls = [""] + ["learn/"] + [f"learn/{t}/" for t in by_track] + [l["url"] for l in lessons] + [p + ".html" for p in ("about", "privacy", "terms", "refund", "contact")]
+urls = [""] + ["learn/", "resume/"] + [f"learn/{t}/" for t in by_track] + [l["url"] for l in lessons] + [p + ".html" for p in ("about", "privacy", "terms", "refund", "contact")]
 open(os.path.join(out, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{E(DOMAIN)}/{E(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
 open(os.path.join(out, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
 open(os.path.join(out, "_headers"), "w").write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/sw.js\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/assets/*\n  Cache-Control: public, max-age=86400\n")

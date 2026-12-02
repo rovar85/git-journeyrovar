@@ -1,0 +1,191 @@
+<header class="rz-top">
+  <div class="rz-top-in">
+    <a class="rz-brand" href="{{BASE}}index.html">{{NAME}}</a>
+    <nav class="rz-nav" aria-label="Site">
+      <a href="{{BASE}}index.html">Courses</a>
+      <a href="{{BASE}}learn/">All lessons</a>
+      <a href="#builder" aria-current="page">Resume builder</a>
+    </nav>
+  </div>
+</header>
+
+<section class="rz-hero">
+  <div class="rz-wrap rz-hero-grid">
+    <div>
+      <span class="rz-kicker">Resume builder · ATS check</span>
+      <h1>A resume the <em>software</em> can read and a <em>person</em> wants to.</h1>
+      <p class="rz-lede">Start from a sample written for your role, edit it with a live preview, and check it the way an applicant tracking system reads it: headings, contact details, keywords from the job post, numbers in every bullet. Building, checking and previewing are free.</p>
+      <div class="rz-cta">
+        <a class="btn sun" href="#samples">Start from a sample</a>
+        <a class="btn ghost rz-ghost" href="#builder" data-blank>Start blank</a>
+      </div>
+      <ul class="rz-facts">
+        <li>Single-column, ATS-safe templates</li>
+        <li>Keyword match against a job post</li>
+        <li>Your data stays in this browser</li>
+        <li>₹{{PRICE}} once: PDF and Word</li>
+      </ul>
+    </div>
+    <div class="rz-hero-art" aria-hidden="true">
+      <div class="rz-sheet"><b></b><i></i><i class="s"></i><u></u><i></i><i></i><i class="s"></i><u></u><i></i><i class="s"></i></div>
+      <div class="rz-scan"></div>
+      <div class="rz-badge"><span>ATS score</span><strong>92</strong></div>
+    </div>
+  </div>
+</section>
+
+<main class="rz-wrap">
+
+<section id="samples" class="rz-section">
+  <h2>1. Pick a sample for your role</h2>
+  <p class="muted">Each sample is a complete, realistic resume that passes every check below. Load one, then replace the details with your own. Loading a sample replaces what is in the editor.</p>
+  <div class="rz-samples" id="rz-samples"></div>
+</section>
+
+<section id="builder" class="rz-section">
+  <div class="rz-builder-head">
+    <h2>2. Edit and preview</h2>
+    <div class="rz-toolbar">
+      <label class="rz-inline">Template
+        <select id="rz-template">
+          <option value="classic">Classic</option>
+          <option value="modern">Modern</option>
+          <option value="compact">Compact</option>
+        </select>
+      </label>
+      <button type="button" class="btn ghost small" id="rz-clear">Clear all</button>
+    </div>
+  </div>
+  <div class="rz-mobile-tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-pane="form">Edit</button>
+    <button type="button" role="tab" aria-selected="false" data-pane="preview">Preview</button>
+    <button type="button" role="tab" aria-selected="false" data-pane="check">ATS check</button>
+  </div>
+  <div class="rz-grid">
+    <form class="rz-form" id="rz-form" data-pane="form" autocomplete="on" onsubmit="return false">
+      <fieldset>
+        <legend>Contact</legend>
+        <div class="rz-row2">
+          <label>Full name<input name="name" autocomplete="name"></label>
+          <label>Job title you want<input name="title" placeholder="e.g. DevOps Engineer"></label>
+          <label>Email<input name="email" type="email" autocomplete="email"></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
+          <label>City, country<input name="location"></label>
+          <label>Links (comma separated)<input name="links" placeholder="linkedin.com/in/you, github.com/you"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Summary</legend>
+        <label class="rz-hint">Two to four sentences: who you are, your strongest result with a number, what you want next.<textarea name="summary" rows="4"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Skills</legend>
+        <label class="rz-hint">One group per line, for example <code>Cloud: AWS, Azure</code>. Use the exact words from job posts.<textarea name="skills" rows="6"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Work experience</legend>
+        <div id="rz-experience"></div>
+        <button type="button" class="btn ghost small" data-add="experience">+ Add a job</button>
+      </fieldset>
+      <fieldset>
+        <legend>Projects</legend>
+        <div id="rz-projects"></div>
+        <button type="button" class="btn ghost small" data-add="projects">+ Add a project</button>
+      </fieldset>
+      <fieldset>
+        <legend>Education</legend>
+        <div id="rz-education"></div>
+        <button type="button" class="btn ghost small" data-add="education">+ Add education</button>
+      </fieldset>
+      <fieldset>
+        <legend>Certifications</legend>
+        <label class="rz-hint">One per line.<textarea name="certs" rows="3"></textarea></label>
+      </fieldset>
+      <p class="muted rz-saved" id="rz-saved" aria-live="polite"></p>
+    </form>
+
+    <div class="rz-side">
+      <div class="rz-preview-box" data-pane="preview">
+        <div class="rz-preview-scale" id="rz-preview-scale"><article class="rz-paper" id="rz-paper" aria-label="Resume preview"></article></div>
+        <p class="rz-pages muted" id="rz-pages"></p>
+      </div>
+      <div class="rz-download board">
+        <span class="tag">3. Download</span>
+        <p id="rz-dl-text">Download a text-based PDF and an editable Word file. Both use real text and standard headings, so tracking systems read them correctly.</p>
+        <div class="rz-dl-btns">
+          <button type="button" class="btn" data-dl="pdf">Download PDF</button>
+          <button type="button" class="btn" data-dl="docx">Download Word (.docx)</button>
+        </div>
+        <div class="rz-pay" id="rz-pay" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="check" class="rz-section" data-pane="check">
+  <h2>4. ATS check</h2>
+  <div class="rz-check-grid">
+    <div>
+      <label class="rz-jd-label" for="rz-jd"><b>Paste the job description</b> <span class="muted">(optional, makes the keyword check work)</span></label>
+      <textarea id="rz-jd" rows="9" placeholder="Paste the full job post here. Nothing is sent anywhere."></textarea>
+      <div id="rz-keywords" class="rz-keywords"></div>
+    </div>
+    <div class="rz-score-card">
+      <div class="rz-ring" id="rz-ring" role="img" aria-label="ATS score"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rz-ring-bg"/><circle cx="60" cy="60" r="52" class="rz-ring-fg" id="rz-ring-fg"/></svg><strong id="rz-score">0</strong><span>of 100</span></div>
+      <p class="rz-verdict" id="rz-verdict"></p>
+      <ul class="rz-checks" id="rz-checks"></ul>
+    </div>
+  </div>
+  <p class="muted rz-note">This check reads your resume the way most tracking systems parse it and scores what they and recruiters look for. No checker can promise an interview; a high score means nothing will stop a person from reading your resume.</p>
+</section>
+
+<section id="guide" class="rz-section">
+  <h2>How tracking systems read a resume</h2>
+  <div class="rz-guide">
+    <div class="board">
+      <h3>What an ATS actually does</h3>
+      <p>An applicant tracking system turns your file into text, splits it into fields (name, contact, jobs, dates, education, skills) and stores it. Recruiters then <b>search and filter</b> those fields by keywords, job titles and years. Most systems do not reject you for formatting; the real risk is a resume that <b>parses badly</b>, so your skills land in the wrong field or disappear, and a search never finds you.</p>
+    </div>
+    <div class="board">
+      <h3>Do</h3>
+      <ul>
+        <li>One column, top to bottom, in normal reading order.</li>
+        <li>Standard headings: Summary, Skills, Work Experience, Projects, Education, Certifications.</li>
+        <li>Contact details in the body, not in the page header or footer.</li>
+        <li>The exact words from the job post (for example "Kubernetes", not only "K8s").</li>
+        <li>Start every bullet with an action verb and include a number: time, money, percent, users.</li>
+        <li>Consistent dates such as "Mar 2023 – Present".</li>
+        <li>A text-based PDF or a Word file, whichever the employer asks for.</li>
+      </ul>
+    </div>
+    <div class="board">
+      <h3>Avoid</h3>
+      <ul>
+        <li>Tables, text boxes, multiple columns and icons for contact details.</li>
+        <li>Skill bars and star ratings: the software reads nothing from them.</li>
+        <li>A scanned or image-only PDF: there is no text to read.</li>
+        <li>Creative headings such as "My journey" instead of "Work Experience".</li>
+        <li>"Responsible for" and "worked on": they say what you were assigned, not what you achieved.</li>
+        <li>A photo, date of birth or marital status, unless the employer asks for them.</li>
+      </ul>
+    </div>
+  </div>
+  <details class="rz-sources"><summary>Sources for this guidance</summary>
+    <p>Guidance summarised in our own words from public advice by applicant-tracking and resume specialists (several sell their own checkers, so treat their rankings with care): <a href="https://www.jobscan.co/blog/20-ats-friendly-resume-templates/" rel="noopener">Jobscan</a>, <a href="https://enhancv.com/blog/create-ATS-friendly-resume/" rel="noopener">Enhancv</a>, <a href="https://www.toptal.com/resume/career-center/ats-friendly-resumes-formatting-examples-and-common-mistakes" rel="noopener">Toptal</a>, <a href="https://www.visualcv.com/blog/best-ats-resume-builders/" rel="noopener">VisualCV</a>, <a href="https://geekflare.com/guides/best-resume-builders/" rel="noopener">Geekflare</a>.</p>
+  </details>
+</section>
+
+<section id="pricing" class="rz-section">
+  <h2>Questions</h2>
+  <div class="rz-faq">
+    <details open><summary>What is free and what costs ₹{{PRICE}}?</summary><p>Choosing a sample, editing, the live preview and the full ATS check are free with no sign-up. A one-time payment of ₹{{PRICE}} unlocks unlimited PDF and Word downloads on this device, for as many versions of your resume as you like. If you bought the ₹{{COURSEPRICE}} interview answers on this site, downloads are already included.</p></details>
+    <details><summary>Is my information uploaded anywhere?</summary><p>No. Your resume is saved only in this browser (so it is still here when you come back) and the files are created on your device. Only the payment goes to Razorpay, with your email for the receipt.</p></details>
+    <details><summary>PDF or Word?</summary><p>Send what the job post asks for. If it does not say, a text-based PDF keeps your layout exactly; a Word file is easier for recruiters and agencies to edit. You get both.</p></details>
+    <details><summary>How long should my resume be?</summary><p>One page for students and up to about five years of experience; two pages are fine beyond that. The preview shows the page count as you type.</p></details>
+    <details><summary>I paid on another device or cleared my browser</summary><p>Use "I already paid" in the download box with the payment ID from your Razorpay receipt and the same email.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="rz-foot"><p><a href="{{BASE}}index.html">{{NAME}}</a> · <a href="{{BASE}}learn/">All lessons</a> · <a href="{{BASE}}about.html">About</a> · <a href="{{BASE}}privacy.html">Privacy</a> · <a href="{{BASE}}terms.html">Terms</a> · <a href="{{BASE}}refund.html">Refunds</a> · <a href="{{BASE}}contact.html">Contact</a></p></footer>

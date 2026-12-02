@@ -10,7 +10,7 @@ Follow the phases in order. Everything up to phase 4 costs ₹0. Each step says 
 
 1. **Make the repository private** (GitHub: the repository, Settings, General, Danger zone, Change visibility, Private). It holds study transcripts and the full course; Cloudflare Pages still builds private repositories for free.
 2. **Fill in your details** in `course/site.config.json`: `owner.name` (your name or business name), `owner.email` (a support address), `owner.address` (postal address; Razorpay and AdSense both ask for one). Have the generated privacy, terms and refund pages reviewed before taking money.
-3. Decide whether to keep "Acme MailArchive" as the example product in lessons (a real trademark) or switch to a neutral name. Tell Claude and it will change it everywhere.
+3. Done: the example product in every lesson is now the neutral, made-up "Acme MailArchive" (servers MA01 to MA03); no real product name remains.
 4. Merge the branch `claude/llm-agent-transcripts-jhz2nq` into `main` on GitHub (Pull requests, New, compare, Merge).
 
 ### Phase 1. Put the site online for free (1 hour)
@@ -38,6 +38,17 @@ Get-ChildItem -Path $HOME -Recurse -Directory -Filter masalaspin -ErrorAction Si
 
 It prints the publisher ID (`ca-pub-` followed by digits) and any ad-slot numbers. The publisher ID belongs to your AdSense **account**, so it is reused; the slot belongs to a specific ad unit, so create a new one for this site.
 
+**If that search prints nothing** (the ID may live only in a hosting dashboard or a site builder, not in local files), any one of these gives the same ID:
+
+1. **AdSense itself:** sign in at adsense.google.com, open **Account**, **Settings**, **Account information**. The **Publisher ID** is shown there (`pub-` and 16 digits; write it as `ca-pub-...` in `site.config.json`).
+2. **The live masalaspin site:** open it in a browser and add `/ads.txt` to the address (for example `https://your-masalaspin-domain/ads.txt`). The line reads `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`.
+3. **The page source:** on any masalaspin page press Ctrl+U and search for `ca-pub-`.
+4. **A wider search on your PC**, all drives, for the bare `pub-` form too:
+
+```
+Get-PSDrive -PSProvider FileSystem | ForEach-Object { Get-ChildItem -Path $_.Root -Recurse -File -Include *.html,*.htm,*.js,*.jsx,*.ts,*.tsx,*.php,*.json,*.txt,*.env,*.yml -ErrorAction SilentlyContinue | Select-String -Pattern 'ca-pub-\d{16}','pub-\d{16}' -AllMatches -ErrorAction SilentlyContinue } | ForEach-Object { $_.Matches.Value } | Sort-Object -Unique
+```
+
 1. **Buy a domain** (often under ₹200 for the first year, about ₹700 to ₹1,200 a year after). AdSense works with sites you own at the root domain; shared `*.pages.dev` addresses are not accepted in practice. In Cloudflare Pages, **Custom domains**, add it; Cloudflare sets up HTTPS. Update `"domain"` in `site.config.json`.
 2. In **AdSense**, **Sites**, **Add site**, enter the new domain. Paste the publisher ID into `"adsense_client"` in `site.config.json`.
 3. In AdSense, **Ads**, **By ad unit**, **Display ads**, create a responsive unit named for this site and paste its number into `"adsense_slot"`.
@@ -59,13 +70,23 @@ It prints the publisher ID (`ca-pub-` followed by digits) and any ad-slot number
 2. In Razorpay, **Account & Settings**, **API keys**: generate **test mode** keys first.
 3. On your computer: `npm install -g wrangler`, then `wrangler login`.
 4. `cd course/server`, then `node keygen.mjs`. Copy the PUBLIC key into `"license_public_jwk"` in `site.config.json`. Keep the PRIVATE key for the next step only.
-5. `wrangler secret put RAZORPAY_KEY_ID`, `wrangler secret put RAZORPAY_KEY_SECRET`, `wrangler secret put LICENSE_PRIVATE_JWK` (paste each value when asked). In `wrangler.toml` set `ALLOWED_ORIGIN` to your site address (the price is already `PRICE_PAISE = "9900"`, ₹99).
+5. `wrangler secret put RAZORPAY_KEY_ID`, `wrangler secret put RAZORPAY_KEY_SECRET`, `wrangler secret put LICENSE_PRIVATE_JWK` (paste each value when asked). In `wrangler.toml` set `ALLOWED_ORIGIN` to your site address (prices are already set: `PRICES = '{"course": 9900, "resume": 4900}'`, ₹99 for the interview answers and ₹49 for resume downloads; one worker serves both).
 6. `wrangler deploy`. Copy the worker URL it prints into `"api_base"` in `site.config.json`.
 7. Set `"question_paywall": {"enabled": true, ...}` and push.
 8. Test with Razorpay's **test** UPI or card details: open a locked question, pay, check that all answers unlock, reload, and try "I already paid" with the payment ID.
 9. Switch Razorpay to **live** keys (`wrangler secret put` both again), `wrangler deploy`, and make one real ₹99 payment yourself, then refund it from the Razorpay dashboard to test refunds.
 
 **Honest limit:** the answer text is still delivered to the browser and hidden until a licence is present, so a technical person could read it without paying. At ₹99 with no server costs that is a reasonable trade. If sales grow, move the locked answers behind the payment worker so they are only sent after a valid licence.
+
+### Phase 4b. The resume builder (live from day one)
+
+**What is built:** `/resume/` is a separate page, linked from the app header and every footer. Visitors pick one of 6 role samples (fresher DevOps or cloud, DevOps, cloud on AWS, senior SRE, data engineer, AI engineer), edit with a live A4 preview in 3 single-column templates, and get a free ATS check: a score out of 100, 12 checks (contact details, headings, action verbs, numbers in bullets, weak phrases, pronouns, dates, length, symbols) and a keyword match against a pasted job description. **Downloads cost ₹49 once** on that device: a text-based PDF (real text, standard fonts, A4) and an editable Word file with real headings and bullet lists. Anyone who paid ₹99 for the interview answers gets downloads included. Nothing the visitor types leaves the browser.
+
+**Needs:** the same worker and licence key as Phase 4 (steps 1 to 6). Until `api_base` and `license_public_jwk` are set, the builder and the ATS check work and the download button says payments are not set up yet.
+
+**Price check:** several Indian builders charge ₹9 to ₹30 per download (for example ReadyResume ₹9, Resume10 ₹10, EasyResume ₹30), and a few are free with no watermark. ₹49 is at the top of that range; it is justified by the samples, the ATS check and getting both PDF and Word, but watch the conversion rate in the Razorpay dashboard and try ₹29 if few visitors pay (`resume_price_inr` in `site.config.json` and `"resume"` in `PRICES` in `wrangler.toml`; change both).
+
+**Honest limit:** as with the answers, the preview is visible in the browser, so a determined visitor could screenshot it. Printing the page shows the resume only after unlocking.
 
 ### Phase 5. Keep improving (monthly)
 

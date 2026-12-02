@@ -5,6 +5,7 @@
   "domain": "https://YOUR-DOMAIN",
   "mode": "free",
   "price_inr": 99,
+  "resume_price_inr": 49,
   "free_lessons_per_track": 3,
   "free_tracks": [
     "reference"

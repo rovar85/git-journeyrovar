@@ -4,6 +4,7 @@
 var S = window.SITE;
 if(S){
 var LKEY = "agentschool-license", paid = false, chapters = $$(".chapter");
+if(S.resume){ var sl = $(".studylink"); if(sl){ var ra = document.createElement("a"); ra.className = "studylink"; ra.href = (S.base || "") + "resume/"; ra.textContent = "Resume builder"; sl.parentNode.insertBefore(ra, sl.nextSibling); } }
 function b64u(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var bin = atob(s), a = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
 function verify(token){                       /* licence = base64url(JSON payload) + "." + base64url(ECDSA P-256 signature); checked with the public key only */
   try{
@@ -81,8 +82,10 @@ function lockQuestions(){
     bankQuestions(track).forEach(function(h, i){
       if(h.dataset.qpw) return; h.dataset.qpw = "1";
       if(isFreeQ(track, h, i)){ var f = document.createElement("span"); f.className = "qfree"; f.textContent = "FREE"; h.appendChild(f); return; }
-      var el = h.nextElementSibling, kept = 0;
-      while(el && kept < 6 && (el.tagName === "P" || (el.classList.contains("board") && el.classList.contains("note")))){ el = el.nextElementSibling; kept++; }
+      var el = h.nextElementSibling, kept = 0, f = el;
+      while(f && f.tagName !== "H3" && !(f.tagName === "DETAILS" && f.classList.contains("ans"))) f = f.nextElementSibling;
+      if(f && f.tagName === "DETAILS") el = f;           /* everything before the folded answer stays: prompt, code, plain words, how to answer */
+      else while(el && kept < 6 && (el.tagName === "P" || (el.classList.contains("board") && el.classList.contains("note")))){ el = el.nextElementSibling; kept++; }
       var lock = document.createElement("div"); lock.className = "qlock";
       lock.innerHTML = '<span>Answer locked</span><button type="button" class="btn small">Unlock all answers for ' + price() + '</button>';
       h.parentNode.insertBefore(lock, el);
