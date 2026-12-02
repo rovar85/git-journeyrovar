@@ -24,27 +24,27 @@
   },
   "replace": [
     [
-      "Connect it to a real task in your own Enterprise Vault work.",
+      "Connect it to a real task in your own Acme MailArchive work.",
       "Connect it to a real task in your own work or project."
     ],
     [
-      "Every lesson uses your own Enterprise Vault world as the example, so the code always has a meaning you recognise",
+      "Every lesson uses your own Acme MailArchive world as the example, so the code always has a meaning you recognise",
       "Every lesson uses one realistic support scenario, an email-archiving product, as the example, so the code always has a meaning you recognise"
     ],
     [
-      "Even if your Enterprise Vault servers run Windows",
+      "Even if your Acme MailArchive servers run Windows",
       "Even if your servers run Windows"
     ],
     [
-      "your EV configuration",
+      "your MA configuration",
       "your product configuration"
     ],
     [
-      "Capstone: design your Enterprise Vault agent",
+      "Capstone: design your Acme MailArchive agent",
       "Capstone: design a support agent for an archiving product"
     ],
     [
-      "Mapping this to your Enterprise Vault agent",
+      "Mapping this to your Acme MailArchive agent",
       "Mapping this to the capstone agent"
     ],
     [

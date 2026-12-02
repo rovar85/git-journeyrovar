@@ -108,6 +108,9 @@ If the count is too small for your traffic, you have four choices. They are in o
 3. The ticket asks to turn off the limit. What are the two honest fixes, and who makes each change?
 4. A second ticket reports the same status code, but the message names the prompt length. What is different, and what is the fix?
 
+:::note In simple words
+The server's maximum length is smaller than what the client asked for. It is a budget limit, not a bug.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -267,6 +270,9 @@ Benchmark duration (s):                  64.83
 4. Which flag fixes this, what value did the capture kit use, and what did the pool look like after?
 5. What proves the fix: a startup line or a benchmark result?
 
+:::note In simple words
+The memory pool was far bigger than needed and squeezed everything else out. Give it a smaller share.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -431,6 +437,9 @@ $ sbx ports m101-demo --json
 4. The -p flag on sbx run did not help on a re-attach. Why?
 5. How do you remove a binding, and how do you check that it is gone?
 
+:::note In simple words
+The port only listened on IPv4, and the test connected over IPv6. Bind both or use the right address.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -567,6 +576,9 @@ note: A folder and one flag.
 4. Which tracker needs no account and no network, and what does it need instead?
 5. The team now has a dashboard. What do they keep as well, and why?
 
+:::note In simple words
+A required setting was missing, so the run stopped immediately. Read the error and add it.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -679,6 +691,9 @@ $ sbx ls --json
 4. How do you get back into this sandbox, and what would prune have done?
 5. How do you keep a job running after you disconnect?
 
+:::note In simple words
+The sandbox stopped itself on purpose after everyone left. The log says so.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -792,6 +807,9 @@ FlashAttention 3 is built for Hopper GPUs. The engine check accepts compute capa
 4. Is there a pair of settings that gives both sides one kernel on this machine?
 5. What do you change, and which line in the next log shows that the run is healthy?
 
+:::note In simple words
+The trainer and the engine accept different attention names. Use a name from the trainer's own list.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Screening level: a clear, correct explanation and one example are enough.
 :::

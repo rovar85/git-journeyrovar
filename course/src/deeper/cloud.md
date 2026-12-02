@@ -59,7 +59,7 @@ A /16 holds 256 /24 networks. Twelve are used, so 244 remain. In practice cloud 
 === cloud/03
 ## A worked answer and common mistakes
 
-One reasonable answer for EV's SQL database:
+One reasonable answer for MA's SQL database:
 
 | Item | Choice | Why |
 |---|---|---|

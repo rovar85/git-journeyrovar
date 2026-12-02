@@ -30,11 +30,11 @@ export LABNS=lab5
 ## ConfigMap
 
 ```run
-kubectl create configmap ev-config --from-literal=LOG_LEVEL=info --from-literal=SQL_SERVER=SQL01
-printf 'retries=3\ntimeout=30\n' > evault.conf
-kubectl create configmap ev-file --from-file=evault.conf
-kubectl get configmap ev-config -o jsonpath='{.data}{"\n"}'
-kubectl get configmap ev-file -o jsonpath='{.data.evault\.conf}'
+kubectl create configmap ma-config --from-literal=LOG_LEVEL=info --from-literal=SQL_SERVER=SQL01
+printf 'retries=3\ntimeout=30\n' > arcsvc.conf
+kubectl create configmap ma-file --from-file=arcsvc.conf
+kubectl get configmap ma-config -o jsonpath='{.data}{"\n"}'
+kubectl get configmap ma-file -o jsonpath='{.data.arcsvc\.conf}'
 ```
 
 ## Using it: environment variables and files
@@ -49,20 +49,20 @@ spec:
   containers:
   - name: app
     image: busybox:1.37
-    command: ["sh", "-c", "echo LOG_LEVEL=$LOG_LEVEL; echo SQL=$SQL_SERVER; echo '--- file:'; cat /etc/ev/evault.conf; sleep 3600"]
+    command: ["sh", "-c", "echo LOG_LEVEL=$LOG_LEVEL; echo SQL=$SQL_SERVER; echo '--- file:'; cat /etc/ma/arcsvc.conf; sleep 3600"]
     env:
     - name: LOG_LEVEL
       valueFrom:
-        configMapKeyRef: {name: ev-config, key: LOG_LEVEL}
+        configMapKeyRef: {name: ma-config, key: LOG_LEVEL}
     envFrom:
-    - configMapRef: {name: ev-config}
+    - configMapRef: {name: ma-config}
     volumeMounts:
     - name: cfg
-      mountPath: /etc/ev
+      mountPath: /etc/ma
   volumes:
   - name: cfg
     configMap:
-      name: ev-file
+      name: ma-file
 EOF
 kubectl apply -f pod.yaml
 kubectl wait --for=condition=Ready pod/app --timeout=60s
@@ -79,9 +79,9 @@ Env var values do **not** change in a running Pod; you restart the Pods. A commo
 ## Secrets
 
 ```run
-kubectl create secret generic ev-db --from-literal=username=evsvc --from-literal=password='S3cr3t-lab-only'
-kubectl get secret ev-db -o jsonpath='{.data}{"\n"}'
-kubectl get secret ev-db -o jsonpath='{.data.password}' | base64 -d; echo
+kubectl create secret generic ma-db --from-literal=username=masvc --from-literal=password='S3cr3t-lab-only'
+kubectl get secret ma-db -o jsonpath='{.data}{"\n"}'
+kubectl get secret ma-db -o jsonpath='{.data.password}' | base64 -d; echo
 ```
 
 Look at that: the secret's value is only **base64-encoded**, which is a way of writing bytes as text, **not encryption**. Anyone who can `kubectl get secret` can read it. So:
@@ -114,7 +114,7 @@ spec:
   volumes:
   - name: db
     secret:
-      secretName: ev-db
+      secretName: ma-db
       defaultMode: 0400
 EOF
 kubectl apply -f pod2.yaml
@@ -134,16 +134,16 @@ The Secret files are mode `400` (owner read only), as you set (mounted files are
 | `kubernetes.io/service-account-token` | API tokens for ServiceAccounts |
 
 ```run
-openssl req -x509 -newkey rsa:2048 -nodes -keyout tls.key -out tls.crt -days 30 -subj "/CN=ev.example.com" 2>/dev/null
-kubectl create secret tls ev-tls --cert=tls.crt --key=tls.key
-kubectl get secret ev-tls -o jsonpath='{.type}{"\n"}'
+openssl req -x509 -newkey rsa:2048 -nodes -keyout tls.key -out tls.crt -days 30 -subj "/CN=ma.example.com" 2>/dev/null
+kubectl create secret tls ma-tls --cert=tls.crt --key=tls.key
+kubectl get secret ma-tls -o jsonpath='{.type}{"\n"}'
 rm -f tls.key tls.crt
 ```
 
 ## Changing configuration safely
 
 ```run
-kubectl patch configmap ev-config -p '{"data":{"LOG_LEVEL":"debug"}}' > /dev/null
+kubectl patch configmap ma-config -p '{"data":{"LOG_LEVEL":"debug"}}' > /dev/null
 echo "Pod environment (still the old value):"
 kubectl exec app -- sh -c 'echo LOG_LEVEL=$LOG_LEVEL'
 kubectl delete pod app --wait=true > /dev/null

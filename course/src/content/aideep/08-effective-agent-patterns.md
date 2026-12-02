@@ -130,13 +130,13 @@ def orchestrator_plan(goal):
 
 WORKERS = {
     "worker_logs":   lambda t: "3 errors, all SQL timeouts",
-    "worker_config": lambda t: "evault.conf differs: max_index_threads 8 vs baseline 4",
+    "worker_config": lambda t: "arcsvc.conf differs: max_index_threads 8 vs baseline 4",
     "worker_certs":  lambda t: "1 certificate expires in 12 days",
 }
 def synthesise(results):
     return "Audit findings:\n" + "\n".join(f"  - {name}: {res}" for name, res in results)
 
-goal = "audit the EV01 server"
+goal = "audit the MA01 server"
 plan = orchestrator_plan(goal)
 print("plan:", [name for name, _ in plan])
 results = [(name, WORKERS[name](task)) for name, task in plan]
@@ -189,7 +189,7 @@ You spend effort on human interfaces; tools deserve the same. Principles:
 
 | Principle | Example |
 |---|---|
-| **Make the right usage obvious** | a tool named `search_ev_docs(query)` beats `run(cmd)` |
+| **Make the right usage obvious** | a tool named `search_ma_docs(query)` beats `run(cmd)` |
 | **Describe like documentation for a new colleague** | purpose, when to use, when not to, an example call, edge cases |
 | **Use names and formats the model has seen** | absolute paths and plain text are easier than custom syntax |
 | **Poka-yoke (mistake-proof)** | require absolute paths, validate enums, reject out-of-range values with a helpful message |

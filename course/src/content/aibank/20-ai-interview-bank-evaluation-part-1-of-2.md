@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your question answering system returns "June 29th, 2007." The reference says "June 29, 2007." A teammate reports that this case gets a zero and asks you to replace the whole eval with token F1. What do you tell them?
 
+:::note In simple words
+Exact match wants the identical string; token overlap gives partial credit. Choose by the kind of answer you expect.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -66,6 +69,9 @@ Token F1 pays for shared words, not for correctness. A long answer that repeats 
 
 You can score a summarization feature in three ways: n-gram overlap against a reference, a strong model that grades with a rubric, or human experts. The team has one afternoon and a small budget. How do you decide which to use, and for what?
 
+:::note In simple words
+Use cheap metrics for quick checks, a judge model for scale, and people for the final word on quality.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -119,6 +125,9 @@ Run the overlap metric on everything to catch gross breakage. Run the judge on t
 
 A vendor shows you that their new model scores 89 percent on a public multiple choice benchmark and the model you run today scores 87. They say the gap proves the new model is smarter. Why are you not convinced, and what do you ask for instead?
 
+:::note In simple words
+When every top model scores nearly the same on a test, a small difference tells you little. Test on your own tasks.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -170,6 +179,9 @@ Benchmarks still help with rough model selection. The final decision needs your 
 
 A colleague reports that the new checkpoint reaches a perplexity of 10 on the held out text, better than last week, and wants to ship it as the stronger model. What does the number mean, and what does it not tell you?
 
+:::note In simple words
+A perplexity of 10 means the model is, on average, choosing between about 10 equally likely next words.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -220,6 +232,9 @@ A model can reach low perplexity by predicting common patterns well while it is 
 
 A prompt change scores 90 percent on your 50 case golden set, and the baseline scored 86 on the same set. The author wants to ship it as a four point win. How sure can you be, and what sample size would you need to make this call?
 
+:::note In simple words
+With only 50 test cases, scores wobble by many points by chance. A four point gain is too small to trust; you need more cases.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -275,6 +290,9 @@ The lesson splits the set into a golden core of 50 to 100 curated cases, 20 to 5
 
 A model card advertises a context window of one million tokens and a perfect score on a needle in a haystack test at that length. Your product asks the model to reconcile figures that appear in several places across a long contract. Does the card answer your question, and what do you measure instead?
 
+:::note In simple words
+Finding one hidden fact in a long text is easy for modern models. Combining many facts spread across a long contract is much harder, so test that.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -325,6 +343,9 @@ Plant three linked assignments in filler, such as a value, a second value define
 
 Two papers report BLEU on the same test set. One says 28.3 and the other says 0.283. A third team reports a ROUGE-L score ten points below yours on the same outputs. Your manager asks which number is right. How do you answer?
 
+:::note In simple words
+The same metric can be reported as 28.3 or 0.283 and changes with small settings. Compare scores only when they were computed the same way.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -373,6 +394,9 @@ Write the metrics yourself so a colleague can audit them. Pin them with referenc
 
 You wrote a rubric, and a judge model now scores faithfulness for your retrieval system. The dashboard shows a high mean, and the team wants to use it as the release gate from Monday. What has to happen before this number can block or approve a release?
 
+:::note In simple words
+Before trusting a model as a grader, check that its scores agree with people on about 100 hand-labelled examples.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -425,6 +449,9 @@ Use a judge from a different model family than the generator. A model that grade
 
 Overnight every metric on the eval dashboard moved by several points, up for some criteria and down for others, with no prompt change and no model change in the product. The last merged change switched the judge to the newest version of its model. What happened, and how should such a change be made?
 
+:::note In simple words
+If you change the grader, every score moves even though the product did not. Freeze the grader version.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -472,6 +499,9 @@ An edit to the eval set without a version tag. A change in how missing scores ar
 
 Your coding agent scores a pass at one of 0.6 on the fixture suite and a pass at five of 0.95. One manager reads this as a failing agent; another reads it as a passing agent. What does each number tell you, and what do you put in the report?
 
+:::note In simple words
+Pass@1 is "right on the first try"; pass@5 is "right in at least one of five tries". The gap shows how much retrying helps.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -521,6 +551,9 @@ The harness exists to stop three failures: an unverified pass, where the agent c
 
 A faithfulness dashboard reports a mean of 0.85 over a thousand cases, above the 0.8 release threshold. Support tickets say the assistant invents policy details in some answers. The eval owner says the metric is green. Where do you look, and what do you change in the report?
 
+:::note In simple words
+An average can look fine while a few cases fail badly. Look at the worst cases, because those become user complaints.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -568,6 +601,9 @@ Most cases score high while a small slice scores near zero. The average barely m
 
 Your product generates answers with one model, and your eval pipeline grades them using that same model plus a rubric. Scores rose after the last release and the team is pleased. A reviewer asks why the gain might not be real. What is the risk, and what do you change?
 
+:::note In simple words
+A model grading its own answers is too generous to its own style. Use a different model to grade.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::

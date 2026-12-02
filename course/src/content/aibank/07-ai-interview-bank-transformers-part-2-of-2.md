@@ -38,6 +38,9 @@ def tiled_softmax_dot(q, K, V, tile=4):
 
 Explain the role of `exp_old`, argue that the result equals the one-shot `softmax(qK^T) V`, and point at the input that makes this code produce a NaN.
 
+:::note In simple words
+The code keeps a running total and a running maximum, and fixes up the earlier total whenever a bigger value appears. The rescale line is the fragile one.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -96,6 +99,9 @@ A causal kernel skips blocks that lie entirely above the diagonal; a kernel that
 
 You inherit a decoder block written in the 2017 style: layer normalization after the residual add, a ReLU feed-forward network at four times the width, sinusoidal absolute positions summed into the input, bias terms on every linear layer, and full multi-head attention. Review it against what production decoders ship today and justify each change you ask for.
 
+:::note In simple words
+Modern blocks use a few proven upgrades: normalise before each part, a better feed-forward design and rotary positions.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -155,6 +161,9 @@ All of these change the function the block computes, so a checkpoint trained wit
 
 A model was trained with a context of 8K tokens. The product now needs 128K. You have a modest fine-tuning budget and no budget to pretrain again. Lay out the options by the way the model encodes position, and give me the plan you would run.
 
+:::note In simple words
+How far you can stretch the context depends on how the model encodes positions. Check that first, then scale it and train a little on long text.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -214,6 +223,9 @@ The positional scheme is the gate. A rotary model gives you a clean knob and a s
 
 This is the take-home we send: train a small decoder-only transformer on a character-level text corpus of about one megabyte, on a laptop, and return the code, the loss curves and a few samples. Tell me how you would approach it, what a reviewer checks in your submission, and which results prove that the model works.
 
+:::note In simple words
+Build the smallest working version first, prove it learns by overfitting one batch, then train and sample, showing loss curves as evidence.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -287,6 +299,9 @@ Replace the learned positions with rotation of the queries and keys and show the
 
 Between two model sizes a benchmark accuracy goes from near zero to high. The team calls it an emergent ability and asks for a larger budget to find the next jump. How do you evaluate the claim before you sign?
 
+:::note In simple words
+The test may score all-or-nothing, so steady small improvements look like a sudden jump. Use a scorer that gives partial credit to see the real trend.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -339,6 +354,9 @@ In-context learning, following a few examples with no fine-tuning, is usually de
 
 Design the attention stack of a new 70B-class decoder that must serve 128K-token contexts on a single 80 GB accelerator at batch size one. Cover the head layout, the positional scheme, the kernel, and the memory arithmetic that ties them together.
 
+:::note In simple words
+For very long context, the saved keys and values take most of the memory. Size them first, then choose sharing and compression to fit the card.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -401,6 +419,9 @@ Attention is memory-bound from about 2K tokens, so a tiled kernel is not optiona
 
 You lead a pretraining run with a fixed compute budget. One plan trains a 175B-parameter model on 300B tokens. Another trains a much smaller model on far more tokens. Which do you pick, how do you defend it to leadership, and when would you deliberately train past the point that the scaling law calls optimal?
 
+:::note In simple words
+A fixed compute budget is model size times training data. Too big a model on too little data wastes it; about 20 tokens per parameter is the balance.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

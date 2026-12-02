@@ -14,7 +14,7 @@ sub: What Linux is, how to get a Linux prompt, and your first commands.
 
 ## What is Linux, really?
 
-Almost every server in a data centre, every cloud virtual machine and every container runs {{Linux|An operating system kernel first released in 1991, now the foundation of most servers, Android phones and cloud platforms.}}. Even if your Enterprise Vault servers run Windows, the tools around them (containers, pipelines, automation, monitoring) mostly run on Linux. Learning it is the best single investment you can make as an infrastructure engineer.
+Almost every server in a data centre, every cloud virtual machine and every container runs {{Linux|An operating system kernel first released in 1991, now the foundation of most servers, Android phones and cloud platforms.}}. Even if your Acme MailArchive servers run Windows, the tools around them (containers, pipelines, automation, monitoring) mostly run on Linux. Learning it is the best single investment you can make as an infrastructure engineer.
 
 Four words get mixed up, so let us separate them:
 
@@ -47,9 +47,9 @@ When the terminal is ready for a command it shows a **prompt**, something like `
 
 ## Your first commands
 
-The commands below run in a small pretend Enterprise Vault server folder, so there is something to look at.
+The commands below run in a small pretend Acme MailArchive server folder, so there is something to look at.
 
-@setup evlab
+@setup malab
 
 ```run
 whoami
@@ -118,8 +118,8 @@ type cd
 The shell does exactly what you say, immediately, with no "are you sure". Commands such as `rm` (delete) have no recycle bin. Develop the habit now: read a command through before pressing Enter, and practise in a throwaway folder.
 :::
 
-:::note Enterprise Vault connection
-When an Enterprise Vault server misbehaves, people often ask you to "send me the log file" or "check the service". If those servers or their monitoring run on Linux, every one of those requests is a few of the commands you are about to learn.
+:::note Acme MailArchive connection
+When an Acme MailArchive server misbehaves, people often ask you to "send me the log file" or "check the service". If those servers or their monitoring run on Linux, every one of those requests is a few of the commands you are about to learn.
 :::
 
 :::try Your turn

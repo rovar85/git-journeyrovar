@@ -41,7 +41,7 @@ Items under legal hold are never expired, even when the retention period has pas
 
 # Backup
 Back up the vault store, the indexes and the SQL databases together so they stay consistent. Test a restore regularly; an untested backup is only a hope.
-Put the Enterprise Vault services in backup mode before taking snapshots of the vault store partitions.
+Put the Acme MailArchive services in backup mode before taking snapshots of the vault store partitions.
 EOF
 cat > chunking.py <<'EOF'
 import re
@@ -183,8 +183,8 @@ def rrf(rankings, k=60):
             score[doc] = score.get(doc, 0) + 1 / (k + rank)
     return sorted(score.items(), key=lambda x: -x[1])
 
-keyword = ["ev-error-4417", "indexing-guide", "backup-guide", "expiry-guide"]     # exact term match wins
-vector  = ["indexing-guide", "expiry-guide", "ev-error-4417", "backup-guide"]     # meaning match
+keyword = ["ma-error-4417", "indexing-guide", "backup-guide", "expiry-guide"]     # exact term match wins
+vector  = ["indexing-guide", "expiry-guide", "ma-error-4417", "backup-guide"]     # meaning match
 fused = rrf([keyword, vector])
 print("keyword ranking:", keyword)
 print("vector  ranking:", vector)
@@ -233,7 +233,7 @@ import json
 
 TOOLS = {
     "get_queue_length": {
-        "description": "Return the number of items waiting in an Enterprise Vault indexing queue.",
+        "description": "Return the number of items waiting in an Acme MailArchive indexing queue.",
         "schema": {"server": {"type": "string", "required": True}},
     },
     "read_log": {
@@ -263,7 +263,7 @@ def run_tool(tool, args):
 
 # Pretend these are tool calls the model produced (some are wrong, as real ones sometimes are)
 calls = [
-    ("get_queue_length", {"server": "EV01"}),
+    ("get_queue_length", {"server": "MA01"}),
     ("read_log", {"name": "indexing", "lines": 2}),
     ("read_log", {"name": "../../etc/passwd", "lines": 2}),     # a path-traversal attempt
     ("read_log", {"name": "storage", "lines": 5000}),           # out of range

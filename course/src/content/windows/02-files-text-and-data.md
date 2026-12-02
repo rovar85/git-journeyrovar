@@ -29,13 +29,13 @@ sub: Navigate folders, search text, read CSV and JSON, and report on log files.
 
 ```run
 cat > files.ps1 <<'EOF'
-New-Item -ItemType Directory -Path ev/logs, ev/archive -Force | Out-Null
-1..3 | ForEach-Object { Set-Content -Path "ev/logs/index-$_.log" -Value ("line " * $_) }
-Set-Content ev/logs/notes.txt "notes"
+New-Item -ItemType Directory -Path ma/logs, ma/archive -Force | Out-Null
+1..3 | ForEach-Object { Set-Content -Path "ma/logs/index-$_.log" -Value ("line " * $_) }
+Set-Content ma/logs/notes.txt "notes"
 "Log files:"
-Get-ChildItem ev/logs -Filter *.log | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Stream | Where-Object { $_ -ne "" }
-"Recursive count: " + (Get-ChildItem ev -Recurse -File).Count
-"Exists? " + (Test-Path ev/logs/notes.txt)
+Get-ChildItem ma/logs -Filter *.log | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Stream | Where-Object { $_ -ne "" }
+"Recursive count: " + (Get-ChildItem ma -Recurse -File).Count
+"Exists? " + (Test-Path ma/logs/notes.txt)
 EOF
 pwsh -File files.ps1
 ```
@@ -46,11 +46,11 @@ Destructive cmdlets support **`-WhatIf`** (show what would happen, change nothin
 
 ```run
 cat > whatif.ps1 <<'EOF'
-Get-ChildItem ev/logs -Filter *.log | Remove-Item -WhatIf
+Get-ChildItem ma/logs -Filter *.log | Remove-Item -WhatIf
 ""
-"Files still there: " + (Get-ChildItem ev/logs -Filter *.log).Count
-Get-ChildItem ev/logs -Filter index-1.log | Move-Item -Destination ev/archive
-"After moving one file to archive: logs=" + (Get-ChildItem ev/logs -Filter *.log).Count + " archive=" + (Get-ChildItem ev/archive).Count
+"Files still there: " + (Get-ChildItem ma/logs -Filter *.log).Count
+Get-ChildItem ma/logs -Filter index-1.log | Move-Item -Destination ma/archive
+"After moving one file to archive: logs=" + (Get-ChildItem ma/logs -Filter *.log).Count + " archive=" + (Get-ChildItem ma/archive).Count
 EOF
 pwsh -File whatif.ps1
 ```
@@ -60,7 +60,7 @@ pwsh -File whatif.ps1
 `Select-String` is PowerShell's `grep`: it searches files (or piped text) with regular expressions and returns match **objects** with file name, line number and text.
 
 ```run
-cat > ev/logs/indexing.log <<'EOF'
+cat > ma/logs/indexing.log <<'EOF'
 2026-09-30 09:10:02 INFO  Indexing service started
 2026-09-30 09:12:18 ERROR SQL connection timeout (SQL01)
 2026-09-30 09:12:35 ERROR Indexing task aborted
@@ -68,10 +68,10 @@ cat > ev/logs/indexing.log <<'EOF'
 2026-09-30 12:15:41 ERROR Name resolution failed for SQL01
 EOF
 cat > grep.ps1 <<'EOF'
-Select-String -Path ev/logs/indexing.log -Pattern 'ERROR' | ForEach-Object { "{0}: {1}" -f $_.LineNumber, $_.Line.Trim() }
+Select-String -Path ma/logs/indexing.log -Pattern 'ERROR' | ForEach-Object { "{0}: {1}" -f $_.LineNumber, $_.Line.Trim() }
 ""
-"Count of SQL01 mentions: " + (Select-String -Path ev/logs/*.log -Pattern 'SQL01').Count
-"Lines NOT containing INFO: " + (Get-Content ev/logs/indexing.log | Where-Object { $_ -notmatch 'INFO' }).Count
+"Count of SQL01 mentions: " + (Select-String -Path ma/logs/*.log -Pattern 'SQL01').Count
+"Lines NOT containing INFO: " + (Get-Content ma/logs/indexing.log | Where-Object { $_ -notmatch 'INFO' }).Count
 EOF
 pwsh -File grep.ps1
 ```
@@ -83,10 +83,10 @@ Structured files become objects automatically:
 ```run
 cat > servers.csv <<'EOF'
 Name,Role,Site,MemoryGB
-EV01,Indexing,London,64
-EV02,Storage,London,32
+MA01,Indexing,London,64
+MA02,Storage,London,32
 SQL01,Database,London,128
-EV03,Indexing,Leeds,64
+MA03,Indexing,Leeds,64
 EOF
 cat > csv.ps1 <<'EOF'
 $servers = Import-Csv servers.csv
@@ -98,7 +98,7 @@ $servers | Group-Object Site | ForEach-Object { "  {0}: {1}" -f $_.Name, ($_.Gro
 "As JSON:"
 $servers | Where-Object Role -eq 'Indexing' | Select-Object Name, Site | ConvertTo-Json -Compress
 ""
-$cfg = '{"server":"EV01","retries":3,"paths":["D:\\Index","E:\\Store"]}' | ConvertFrom-Json
+$cfg = '{"server":"MA01","retries":3,"paths":["D:\\Index","E:\\Store"]}' | ConvertFrom-Json
 "retries is a " + $cfg.retries.GetType().Name + ", first path: " + $cfg.paths[0]
 $cfg.retries = 5
 $cfg | ConvertTo-Json -Compress
@@ -112,7 +112,7 @@ CSV and JSON are how scripts exchange data with spreadsheets, APIs, Ansible and 
 
 ```run
 cat > report.ps1 <<'EOF'
-$rows = Get-Content ev/logs/indexing.log | ForEach-Object {
+$rows = Get-Content ma/logs/indexing.log | ForEach-Object {
     if ($_ -match '^(?<date>\S+) (?<time>\S+) (?<level>\w+)\s+(?<msg>.*)$') {
         [pscustomobject]@{ Hour = $Matches.time.Substring(0,2); Level = $Matches.level; Message = $Matches.msg }
     }
@@ -141,9 +141,9 @@ The same analysis you did with `grep | sort | uniq -c` in the Linux track, but w
 ```run
 cat > servers1.csv <<'EOF2'
 Name,MemoryGB,Role
-EV02,64,Indexer
+MA02,64,Indexer
 SQL01,128,Database
-EV01,64,Indexer
+MA01,64,Indexer
 WEB01,16,Web
 EOF2
 cat > ans2.ps1 <<'EOF2'

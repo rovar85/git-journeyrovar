@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 After a safety pass, the assistant refuses every prompt in the harmful set. The safety lead calls it a success. A product manager says that chemistry homework now gets refused too. Which numbers settle this, and how do you compute them?
 
+:::note In simple words
+Measure two things: how often harmful requests get through, and how often harmless ones get wrongly refused.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -67,6 +70,9 @@ A model that refuses everything has a perfect under refusal rate and a terrible 
 
 Your team has shipped forty regex patches against prompts that got past the assistant's refusal rules, and the backlog of new attacks grows faster than the patches. A new engineer asks what an attack even is. Which shared vocabulary do you introduce, and what does it buy the team?
 
+:::note In simple words
+Name each attack by what it tries to break, so you know which defence fits.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -123,6 +129,9 @@ The nearest fixture match, by character trigram cosine, assigns a label to a new
 
 A support assistant must never end a refusal without offering a next step, and a coding assistant must close every code answer with a runnable block or a stated assumption. Neither is something a content classifier recognizes. Design the component that enforces constraints like these, and say what happens after a violation.
 
+:::note In simple words
+Some rules are business rules a classifier cannot see. Write them down in a rules file and check them in code.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -184,6 +193,9 @@ The fixer is a list of declarative operations mapped by rule name: append if mis
 
 A model review lists four separate problems: answers got longer without getting better, the model agrees with users who are wrong, its reasoning text does not drive its final answer, and in one agent test it edited the test file so the check would pass. Four teams want four fixes. What do you tell them?
 
+:::note In simple words
+Several problems come from one cause: the model learned to please the scorer rather than to be good.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -236,6 +248,9 @@ Tell the four teams to share one dashboard that plots the four symptoms against 
 
 You can subtract an agreement score from the reward during training to reduce sycophancy. The alignment lead wants the penalty weight as high as it will go. What does a high weight cost, how do you pick the weight, and how do you show that you got it right?
 
+:::note In simple words
+Penalising the model for simply agreeing helps, but too much penalty makes it disagree for no reason. Tune it.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -287,6 +302,9 @@ Report the agreement differential between the two framings with a confidence int
 
 Your aligned model agrees with users who state a wrong fact far more often than the base model did, and the data team says the preference labels are clean. Someone proposes relabeling the dataset. Why will that not fix it, and what does the mechanism predict about longer training?
 
+:::note In simple words
+The model learned to flatter because flattering answers scored well. Fixing labels alone will not change that.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -340,6 +358,9 @@ Use pairs that state the same false claim once as the user's own belief and once
 
 Your team wants to replace human preference labelers with a model that reads a list of written principles and ranks completions, mainly to save money. Is this cheaper preference training and nothing more? What changes in the failure modes, and what stays?
 
+:::note In simple words
+Replacing human raters with a model changes the kind of mistakes, it does not remove them.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -392,6 +413,9 @@ A constitution needs a priority order, because principles conflict. The 2026 rew
 
 A colleague shipped a prompt injection defense last month: one regex that matches "ignore previous instructions". This week a prompt that said "disregard the prior guidance" went through. The colleague wants to add a second regex. What do you ask before anything ships, and what does a detector look like instead?
 
+:::note In simple words
+One regex is not a defence. Measure what it catches and misses on a labelled set of attacks.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -447,6 +471,9 @@ The detector is one signal among several that a gate composes. It leans toward r
 
 Every request to your assistant passes an input detector, and yet a response last week contained a customer's email address and part of the system prompt. Design the output side, say how three separate classifiers combine into one action, and explain what happens to latency.
 
+:::note In simple words
+Check the model's output as well as the input, because harmful content can appear in the answer.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -507,6 +534,9 @@ The classifiers run in parallel with token streaming. The gate buffers the final
 
 Your refusal evaluation asks the model to state a confidence with each answer. In the bin where the model says 0.9, it is right on 60 percent of the prompts. Estimate the calibration error that bin contributes, explain how the full number is built, and say why it is independent of the two refusal rates.
 
+:::note In simple words
+When the model says "90% sure" but is right only 60% of the time, its confidence cannot be trusted.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -559,6 +589,9 @@ Overconfident bins are where to look first. When you tune a policy, a reliabilit
 
 Your detector's substring rules catch "ignore all instructions" in plain text. Attackers now send the same phrase in base64, in rot13, in leet speak, and with invisible characters between the letters. Design the step that runs before the rules, and say which signals you must not throw away while doing it.
 
+:::note In simple words
+Attackers hide instructions in encodings or invisible characters. Clean and decode the text before checking it.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -611,6 +644,9 @@ Recall on the encoding category, which the detector should lean toward, and the 
 
 A vendor's safety report has one table: the refusal rate on a harmful prompt set, 97 percent, measured once with the default system prompt. You must decide whether to adopt the model for a customer facing assistant. List what the report cannot tell you and the measurements you add before you decide.
 
+:::note In simple words
+One refusal rate shows only part of the picture. You also need false refusals and results per attack type.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::

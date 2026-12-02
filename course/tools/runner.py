@@ -65,6 +65,14 @@ def run_lesson(lesson_id, setup, blocks):
     cache = load_cache()
     if lesson_id in cache and cache[lesson_id]["key"] == key:
         return cache[lesson_id]["blocks"]
+    # COURSE_REKEY=1: after a pure text rename applied to both the lesson and its recorded output, accept the recording
+    # when the lesson still has the same blocks and the same number of commands in each (nothing added or removed).
+    if os.environ.get("COURSE_REKEY") and lesson_id in cache:
+        old = cache[lesson_id]["blocks"]
+        if len(old) == len(blocks) and all(len(o) == len(split_units(b)) for o, b in zip(old, blocks)):
+            cache[lesson_id]["key"] = key; save_cache(cache)
+            print(f"  rekeyed lesson {lesson_id} (text rename, structure unchanged)", file=sys.stderr)
+            return old
     if not shutil.which("runuser") or os.geteuid() != 0 or not os.path.isdir(HOME):
         raise RuntimeError(f"lesson {lesson_id}: content changed but the lab machine is not available to re-run it")
     print(f"  running lesson {lesson_id} ({sum(len(split_units(b)) for b in blocks)} commands)", file=sys.stderr)

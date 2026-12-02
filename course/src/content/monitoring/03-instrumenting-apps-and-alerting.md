@@ -186,7 +186,7 @@ receivers:
   - name: oncall-pager
     pagerduty_configs: [{routing_key: "<secret from a vault>"}]
   - name: team-slack
-    slack_configs: [{channel: "#ev-alerts", send_resolved: true}]
+    slack_configs: [{channel: "#ma-alerts", send_resolved: true}]
 inhibit_rules:
   - source_matchers: [alertname="AppDown"]
     target_matchers: [severity="ticket"]

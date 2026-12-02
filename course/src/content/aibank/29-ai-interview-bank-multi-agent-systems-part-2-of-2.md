@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your multi-agent prototype runs in one process with an in-memory event loop. In production, runs last hours while they wait for human input, worker processes crash and lose everything, peak load is ten times the average, and users are charged per run so a retried side effect is a double charge. Design the layer that goes under the agents, and say what you would build first.
 
+:::note In simple words
+Save the run's progress after every step so another worker can continue after a crash, without charging twice.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -94,6 +97,9 @@ The lesson's counterpoint is that most teams over-engineer before they measure. 
 
 You are adding a checking agent to a team that shares a memory. A colleague wants the checker to fix wrong entries directly, because that is the simplest design. Specify the checker: what it reads, what it may write, where its results go, and what it can and cannot protect against. Defend the restrictions.
 
+:::note In simple words
+The checker can read everything but cannot change the shared memory, so it can flag mistakes without causing new ones.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -175,6 +181,9 @@ def plurality(votes: list[Vote]) -> tuple[str, dict[str, int]]:
     return rep[winner_key], counts
 ```
 
+:::note In simple words
+Simple majority voting fails when the wrong answer has more votes. Group answers that mean the same thing and weigh evidence.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -232,6 +241,9 @@ It has no idea which agents share a base model, no confidence, no source. It ret
 
 A three-level agent hierarchy reviews a contract. The top manager splits the work into an engineering branch and a legal branch, each with its own sub-manager and workers. The final report is complete and confident, and it contains finance findings where the legal review should be. Nobody asked a finance question. Trace the failure and say what you change in the design.
 
+:::note In simple words
+The task was mislabelled when it was split up, so the wrong experts worked on it. Check the plan before work starts.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -293,6 +305,9 @@ Before you keep the hierarchy, ask whether the task has independent sub-teams or
 
 In a lead-and-workers research system, two workers answered overlapping sub-questions with numbers that contradict each other. The final report contains one of the numbers and no mention of the other. The user found the second number in a source and asks why the report hid it. Where did the system fail, and what do you change?
 
+:::note In simple words
+Two workers disagreed and the lead silently picked one. Show the disagreement instead of hiding it.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -352,6 +367,9 @@ Each claim in the final answer carries the worker and the source it came from. T
 
 Take-home. Design a research system in which one lead agent plans and several workers search in parallel, for a product where users ask open questions and expect a cited answer. Deliver a design document with the lead and worker prompts in outline, the shared memory, the failure modes you expect and the mitigation for each, the operational limits, and the cost model. Say what you would cut if the budget were halved.
 
+:::note In simple words
+A production research system splits the question, sizes the team to the job, checks sources and reports conflicts.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -434,6 +452,9 @@ The outlined prompts, the memory schema with provenance fields, the failure tabl
 
 A multi-agent product has been in production for two quarters. Failures arrive as a stream of unrelated tickets and nothing gets fixed systematically. Design the audit that turns the stream into a ranked list of fixes, and say which failure class you would weight most heavily even if it is not the most frequent.
 
+:::note In simple words
+Regularly sample real runs, sort the failures into known types and fix the biggest causes first.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -506,6 +527,9 @@ Set a failure budget per category, an explicit objective for the rate. When a ca
 
 Five agents answer the same factual question and vote. Three of them run the same base model and agree on a wrong answer, and the two others are right. Majority vote picks the wrong answer. A colleague says that classical fault-tolerant consensus solves this. Explain why it does not, which assumptions break, and what the recent agent-specific protocols change.
 
+:::note In simple words
+Copies of the same model share the same blind spots, so their votes are not independent. Use different models or checks.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

@@ -16,9 +16,9 @@ sub: Companion to chapter 14. Turn everything into a design document: requiremen
 
 Most failed agent projects fail at step zero: nobody wrote down **what success is**. Fill this in first, in plain words, before choosing a framework or a model.
 
-| Question | Example answer (Enterprise Vault diagnostic assistant) |
+| Question | Example answer (Acme MailArchive diagnostic assistant) |
 |---|---|
-| **Who is the user?** | first-line support engineers handling EV incidents |
+| **Who is the user?** | first-line support engineers handling MA incidents |
 | **What job do they hire it for?** | find the likely cause of an indexing or archiving problem faster |
 | **What does the agent do today by hand?** | read logs, check SQL and DNS, search the runbook, write an incident note |
 | **Success measure** | median time to a correct root-cause hypothesis falls from 25 to 10 minutes; at least 85% of hypotheses judged correct by a senior engineer |
@@ -179,7 +179,7 @@ Prepare short, evidence-backed answers.
 
 ## 9. Your capstone deliverables
 
-Using the [Enterprise Vault agent from chapter 14](#ch14) as your base, produce:
+Using the [Acme MailArchive agent from chapter 14](#ch14) as your base, produce:
 
 1. a one-page **requirements** statement (section 1),
 2. an **architecture diagram** and 4 to 6 **ADRs** (sections 2 and 3),

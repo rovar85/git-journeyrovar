@@ -37,17 +37,17 @@ Real providers (AWS, Azure...) need accounts, credentials and downloads from the
 ```run
 mkdir -p ~/lab/tf1 && cd ~/lab/tf1
 cat > main.tf <<'EOF'
-resource "terraform_data" "ev_server" {
-  input            = "EV01"
+resource "terraform_data" "ma_server" {
+  input            = "MA01"
   triggers_replace = "v1"
 
   provisioner "local-exec" {
-    command = "echo 'server ${self.input} created' > ev01.txt"
+    command = "echo 'server ${self.input} created' > ma01.txt"
   }
 }
 
 output "server_name" {
-  value = terraform_data.ev_server.output
+  value = terraform_data.ma_server.output
 }
 EOF
 terraform version | head -1
@@ -73,7 +73,7 @@ Read it like a diff: `+` create, `~` change in place, `-` destroy, `-/+` destroy
 ```run
 cd ~/lab/tf1
 terraform apply -auto-approve | grep -E "Plan:|Apply complete|server_name"
-cat ev01.txt
+cat ma01.txt
 ```
 
 Without `-auto-approve`, `apply` shows the plan and waits for you to type `yes`. **Always read the plan before approving.** Now look at the state, and run plan again:
@@ -88,7 +88,7 @@ terraform plan | grep -E "No changes|Plan:"
 
 ```run
 cd ~/lab/tf1
-sed -i 's/input            = "EV01"/input            = "EV01-prod"/' main.tf
+sed -i 's/input            = "MA01"/input            = "MA01-prod"/' main.tf
 terraform plan | grep -E "^  # |Plan:"
 ```
 
@@ -105,7 +105,7 @@ terraform plan | grep -E "^  # |Plan:"
 ```run
 cd ~/lab/tf1
 terraform apply -auto-approve | grep -E "Plan:|Apply complete"
-cat ev01.txt
+cat ma01.txt
 terraform destroy -auto-approve | grep -E "Destroy complete|Plan:"
 terraform state list | wc -l
 ```
@@ -130,11 +130,11 @@ provider "aws" {
   region = "eu-west-2"        # credentials come from the environment, never from this file
 }
 
-resource "aws_instance" "ev_server" {
+resource "aws_instance" "ma_server" {
   ami           = "ami-0abcdef1234567890"
   instance_type = "t3.large"
   tags = {
-    Name = "ev01"
+    Name = "ma01"
     Env  = "prod"
   }
 }

@@ -54,7 +54,7 @@ The event says exactly what failed to pull. Fix the tag or add `imagePullSecrets
 ## 2. CrashLoopBackOff
 
 ```run
-kubectl run crashy --image=busybox:1.37 -- sh -c 'echo "FATAL: cannot read /etc/ev/evault.conf"; exit 2' > /dev/null
+kubectl run crashy --image=busybox:1.37 -- sh -c 'echo "FATAL: cannot read /etc/ma/arcsvc.conf"; exit 2' > /dev/null
 for i in $(seq 1 30); do kubectl get pod crashy -o jsonpath='{.status.containerStatuses[0].restartCount}' 2>/dev/null | grep -qE '^[1-9]' && break; sleep 2; done
 kubectl get pod crashy -o custom-columns=NAME:.metadata.name,EXIT:.status.containerStatuses[0].lastState.terminated.exitCode --no-headers
 kubectl logs crashy --previous

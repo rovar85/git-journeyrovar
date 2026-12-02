@@ -8,8 +8,8 @@ def get_service_status(server, service):
 def summarise(result):
     return f"{result['service']} on {result['server']}: {result['status']}"
 
-first = get_service_status("EV01", "Indexing")
+first = get_service_status("MA01", "Indexing")
 print(first)
 print(summarise(first))
-print(summarise(get_service_status("EV01", "Storage")))
-print(summarise(get_service_status("EV01", "Search")))
+print(summarise(get_service_status("MA01", "Storage")))
+print(summarise(get_service_status("MA01", "Search")))

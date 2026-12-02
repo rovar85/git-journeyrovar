@@ -18,7 +18,7 @@ To create several similar resources use a **meta-argument**.
 
 | | `count = N` | `for_each = set or map` |
 |---|---|---|
-| Identity | by position: `res[0]`, `res[1]` | by key: `res["ev01"]` |
+| Identity | by position: `res[0]`, `res[1]` | by key: `res["ma01"]` |
 | Remove from the middle | **shifts** everything after it (dangerous) | removes only that key |
 | Best for | N identical copies, on/off switch (`count = var.enabled ? 1 : 0`) | named, distinct things |
 
@@ -27,7 +27,7 @@ mkdir -p ~/lab/tf3 && cd ~/lab/tf3
 cat > main.tf <<'EOF'
 variable "servers" {
   type    = set(string)
-  default = ["ev01", "ev02", "sql01"]
+  default = ["ma01", "ma02", "sql01"]
 }
 
 resource "terraform_data" "server" {
@@ -45,14 +45,14 @@ terraform output hosts
 terraform state list
 ```
 
-Each instance is addressed by its key, for example `terraform_data.server["ev02"]`. Now remove the middle server from the list, which is the case where `count` goes wrong:
+Each instance is addressed by its key, for example `terraform_data.server["ma02"]`. Now remove the middle server from the list, which is the case where `count` goes wrong:
 
 ```run
 cd ~/lab/tf3
-terraform plan -var 'servers=["ev01","sql01"]' | grep -E "^  # |Plan:"
+terraform plan -var 'servers=["ma01","sql01"]' | grep -E "^  # |Plan:"
 ```
 
-Only `ev02` is destroyed; the others stay untouched, because their identity is the key. With `count` and a list, removing the second item would rename the third to index 1, and Terraform would destroy and recreate it. **Prefer `for_each` for anything with an identity.**
+Only `ma02` is destroyed; the others stay untouched, because their identity is the key. With `count` and a list, removing the second item would rename the third to index 1, and Terraform would destroy and recreate it. **Prefer `for_each` for anything with an identity.**
 
 ### count as a switch
 
@@ -140,7 +140,7 @@ terraform destroy -auto-approve | grep -E "Destroy complete"
 ```run
 cd ~/lab/tf3
 terraform apply -auto-approve > /dev/null
-terraform plan -replace='terraform_data.server["ev01"]' | grep -E "# terraform_data.server\[\"ev01\"\] will be replaced|Plan:|replace"
+terraform plan -replace='terraform_data.server["ma01"]' | grep -E "# terraform_data.server\[\"ma01\"\] will be replaced|Plan:|replace"
 terraform destroy -auto-approve > /dev/null
 ```
 
@@ -153,8 +153,8 @@ cat > main.tf <<'EOF'
 variable "servers" {
   type = map(object({ size = string }))
   default = {
-    ev01  = { size = "large" }
-    ev02  = { size = "small" }
+    ma01  = { size = "large" }
+    ma02  = { size = "small" }
     sql01 = { size = "xlarge" }
   }
 }
@@ -172,7 +172,7 @@ terraform init > /dev/null 2>&1
 terraform apply -auto-approve | grep -E "Apply complete"
 terraform output sizes
 echo "--- change one size: only that server is touched"
-sed -i 's/ev02  = { size = "small" }/ev02  = { size = "medium" }/' main.tf
+sed -i 's/ma02  = { size = "small" }/ma02  = { size = "medium" }/' main.tf
 terraform plan | grep -E "^  # |Plan:"
 terraform destroy -auto-approve | grep "Destroy complete"
 ```

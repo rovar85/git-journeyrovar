@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Every request to your service starts with the same long system prompt, and the prefix cache is on. The server reports almost no cached tokens, and the first token is slow. Last week a teammate added a request ID to the start of the system prompt for tracing. What happened, and what do you change?
 
+:::note In simple words
+The cache matches from the first token. A changing ID at the very top makes everything after it a miss.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -79,6 +82,9 @@ On vLLM, read `vllm:prefix_cache_hits` and `vllm:prefix_cache_queries` from `/me
 
 Explain how vLLM keeps the KV cache in GPU memory. Why does it not give each request its own buffer, how does it recognize a prompt it has seen before, and what happens when the memory runs out?
 
+:::note In simple words
+Memory is handed out in small fixed blocks as a request grows, like seats on a train, so little space is wasted.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -135,6 +141,9 @@ A model with sliding-window or state-space layers does not keep one entry per to
 
 Every request to your chat service repeats the same long system prompt, and the engine has prefix caching on by default. What decides whether the next request reuses the work of the last one? How would you lay out the prompt, and how do you show a hit with a number instead of a guess?
 
+:::note In simple words
+Put the parts of the prompt that never change first, so many requests share the same cached beginning.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -206,6 +215,9 @@ Two users with the same prefix share blocks, and the timing of one can reveal wh
 
 A teammate proposes `--max-num-batched-tokens 16384` so that long prompts get their first token sooner. The server runs a model with mixture-of-experts layers on one card. Requests arrive at about half a request per second, with prompts between 1,024 and 4,096 tokens. What do you expect to change, and what would you measure before you accept the change?
 
+:::note In simple words
+A larger budget processes long prompts in fewer, bigger steps. The first token comes sooner, but other users' streams stutter more.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -270,6 +282,9 @@ The median first token at 0.5 requests per second was slower than at 1 request p
 
 A vLLM server runs Qwen/Qwen3-8B with an EAGLE3 draft of depth 3. Over a run of answers near 2,000 tokens at 8 users, the counters show that the draft at position one was accepted with probability 0.77, position two with 0.54, and position three with 0.38. Estimate the mean number of tokens that one verify pass commits, and say what you would check before you rely on that gain for long answers.
 
+:::note In simple words
+Each check by the big model accepts some guessed tokens and adds one more. Add up the acceptance rates to get tokens per check.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -349,6 +364,9 @@ One incident shows a different cause. A draft config with 2,048 positions and no
 
 At 32 concurrent users your L4 chat service streams badly: the P99 inter-token gap is 613 ms, and your target is 100 ms or less per token with a first token within 1 second. A teammate proposes `--max-num-seqs 16` so that each step holds fewer requests. What do you expect, and what does the measurement say?
 
+:::note In simple words
+Limiting how many requests run at once does not create capacity; it only decides who waits in line.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -434,6 +452,9 @@ SGLang admits a request only when a forecast fits the pool. A new request must f
 
 You serve a chat model on one GPU. A load sweep shows output throughput that still rises at a cap of 64 concurrent requests, so the team wants to set the cap to 64. The product needs the first token in under one second and a steady stream of text after it. Which cap do you pick, and how do you defend it?
 
+:::note In simple words
+Choose the limit by how many requests meet their speed targets, not by raw throughput, which can keep rising while users suffer.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -492,6 +513,9 @@ At a cap of 8, the median BF16 request already takes more than 100 ms per token.
 
 You turn on an EAGLE3 draft for Qwen/Qwen3-8B on one L4 and must set `num_speculative_tokens`. The draft config suggests a value, but you want to set it yourself. How do you choose, and how does the right value move with the number of users?
 
+:::note In simple words
+How far ahead the draft should guess depends on how busy the server is. Measure it at your real load.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -562,6 +586,9 @@ The first EAGLE3 runs had no lock. At one user the run with no speculation ran a
 
 Long prompts make the stream pause for the other users of your SGLang server. A tuning page says to lower `--chunked-prefill-size`, so that decode steps run more often between the pieces of a long prompt. Would you follow it? What did the manual find when it tried, and what would you try instead?
 
+:::note In simple words
+Do not change the prefill chunk size on a hunch. Measure it, because smaller chunks did not help in the tests.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -642,6 +669,9 @@ vLLM has no separate chunk size. Its token budget plays the same role, and at lo
 
 A teammate benchmarked EAGLE-3 on Qwen/Qwen3-8B on one L4 with the random dataset and saw the time per token fall by half at 8 users. In production, with 32 concurrent chat users, the output throughput did not rise and the first token came later. The acceptance length in the log looks fine. What happened?
 
+:::note In simple words
+The draft model used memory the cache needed, so under real load there was less room and requests waited.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -719,6 +749,9 @@ Other teams found the same limits. A benchmark study found that synthetic prompt
 
 You add a second L4 to an SGLang server with `--dp-size 2` and expect about twice the throughput. The sweep shows less than one card gave: at 64 users the pair peaks at 64 tokens per second and falls to 42, and the P99 first token is 391 seconds against 33.4 on one card. Both copies loaded the weights without an error. What do you check, and what went wrong?
 
+:::note In simple words
+Two copies on two cards should beat one, unless one card was shared with other work and had less free memory. Check each card.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -778,6 +811,9 @@ Add capacity with copies only when every copy has about the same pool. Give a gr
 
 Your evaluation team wants bit-identical outputs from the live server and asks you to enable batch invariance for all traffic. What does it change, what does it cost, and what would you say?
 
+:::note In simple words
+Making results repeatable means using slower calculation paths, so you pay in speed.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::

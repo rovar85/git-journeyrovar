@@ -51,7 +51,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db")            # a local database; in production a shared server
-mlflow.set_experiment("ev-ticket-routing")
+mlflow.set_experiment("ma-ticket-routing")
 
 rng = np.random.default_rng(7)
 X = rng.normal(size=(300, 4))
@@ -71,11 +71,11 @@ runs = mlflow.search_runs(order_by=["metrics.accuracy DESC"])
 print(runs[["tags.mlflow.runName", "params.train_rows", "metrics.accuracy"]].to_string(index=False))
 
 best = runs.iloc[0]
-version = mlflow.register_model(uris[best["run_id"]], "ev-ticket-router")      # the registry gives it a version number
-MlflowClient().set_registered_model_alias("ev-ticket-router", "champion", version.version)
-print("\nregistered ev-ticket-router version", version.version, "from", best["tags.mlflow.runName"], "and set alias 'champion'")
+version = mlflow.register_model(uris[best["run_id"]], "ma-ticket-router")      # the registry gives it a version number
+MlflowClient().set_registered_model_alias("ma-ticket-router", "champion", version.version)
+print("\nregistered ma-ticket-router version", version.version, "from", best["tags.mlflow.runName"], "and set alias 'champion'")
 
-served = mlflow.pyfunc.load_model("models:/ev-ticket-router@champion")      # consumers load by alias, never by file path
+served = mlflow.pyfunc.load_model("models:/ma-ticket-router@champion")      # consumers load by alias, never by file path
 print("champion predictions for 5 tickets:", [int(p) for p in served.predict(Xte[:5])])
 EOF
 python3 track.py 2>/dev/null
@@ -84,7 +84,7 @@ python3 track.py 2>/dev/null
 Everything the lesson set up as problems now has an answer:
 
 - **Experiments and reproducibility**: each run stored its parameters, its metric and the model, so "which settings gave 0.738?" is a query, not a memory.
-- **Registry and promotion**: the **alias** `champion` points at a version. To promote a better model you move the alias; to roll back you move it back. Serving code only ever asks for `models:/ev-ticket-router@champion`, so it needs no redeploy.
+- **Registry and promotion**: the **alias** `champion` points at a version. To promote a better model you move the alias; to roll back you move it back. Serving code only ever asks for `models:/ma-ticket-router@champion`, so it needs no redeploy.
 - **Lineage**: a registered version links back to the run, and the run to code, data version and parameters (when you log them).
 
 This is the same principle as GitOps (lesson 7): **a named pointer to a version, changed deliberately, with history**.
@@ -100,7 +100,7 @@ import logging, warnings
 warnings.filterwarnings("ignore"); logging.getLogger("mlflow").setLevel(logging.ERROR)
 import mlflow
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
-mlflow.set_experiment("ev-search-assistant")
+mlflow.set_experiment("ma-search-assistant")
 
 @mlflow.trace
 def retrieve(question):
@@ -163,7 +163,7 @@ def train(rows: int) -> float:
 def deploy(accuracy: float) -> str:
     return "deployed" if accuracy >= 0.85 else "rejected"    # a quality gate
 
-@dsl.pipeline(name="ev-ticket-router")
+@dsl.pipeline(name="ma-ticket-router")
 def pipeline(rows: int = 1000):
     data = prepare(rows=rows)
     model = train(rows=data.output)

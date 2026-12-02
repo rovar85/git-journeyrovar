@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your manager wants a feature finished faster and suggests that you run two coding agents, or two engineers, in parallel on it. Tell me about a time you had to make that call. How did you decide, and what did you put in place before anyone started?
 
+:::note In simple words
+Split work across helpers only when the pieces are truly independent.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -77,6 +80,9 @@ The time this mattered most, the two halves looked independent but both needed t
 
 You hand a task to a coding agent, or to a new engineer, to add a read-only diagnosis step to an incident tool. Last time the brief was two sentences and the result guessed the system. The time before, the brief was a twelve-page design and the result transcribed a mistake in it. How do you write this one?
 
+:::note In simple words
+A good spec states the goal, the rules that must always hold, examples and limits, and leaves the rest to judgement.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -141,6 +147,9 @@ A unit test proves a local function contract. A wire test proves serialization a
 
 Your organization wants to let coding agents merge changes without a human in the loop for a class of tasks. You are asked to write the policy that says which decisions an agent may make on its own. How do you draw that line, and how does it move over time?
 
+:::note In simple words
+Let the agent decide small, reversible things; keep risky or hard-to-undo decisions with people.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -196,6 +205,9 @@ Proof must match the claim. A unit test does not prove a public interface path, 
 
 You inherit a team that collects traces, evaluation scores, support tickets and incident logs for an assistant. Nobody can name a change that any of it caused. Design the mechanism that turns those signals into improvements, and tell me how you keep it from becoming another backlog.
 
+:::note In simple words
+Data nobody acts on is waste. Give each signal an owner and a path to a real change.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

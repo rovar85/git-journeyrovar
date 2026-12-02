@@ -82,7 +82,7 @@ function lockQuestions(){
       if(h.dataset.qpw) return; h.dataset.qpw = "1";
       if(isFreeQ(track, h, i)){ var f = document.createElement("span"); f.className = "qfree"; f.textContent = "FREE"; h.appendChild(f); return; }
       var el = h.nextElementSibling, kept = 0;
-      while(el && kept < 4 && (el.tagName === "P" || (el.classList.contains("board") && el.classList.contains("note")))){ el = el.nextElementSibling; kept++; }
+      while(el && kept < 6 && (el.tagName === "P" || (el.classList.contains("board") && el.classList.contains("note")))){ el = el.nextElementSibling; kept++; }
       var lock = document.createElement("div"); lock.className = "qlock";
       lock.innerHTML = '<span>Answer locked</span><button type="button" class="btn small">Unlock all answers for ' + price() + '</button>';
       h.parentNode.insertBefore(lock, el);

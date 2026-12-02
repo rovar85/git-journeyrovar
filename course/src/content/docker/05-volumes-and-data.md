@@ -14,7 +14,7 @@ sub: Keep data alive beyond a container: volumes, bind mounts and backups.
 
 ## The problem
 
-A container's writable layer is deleted with the container. A database, uploaded files or an EV index stored there would be lost on every redeploy. Docker offers two main ways to keep data **outside** the container:
+A container's writable layer is deleted with the container. A database, uploaded files or an MA index stored there would be lost on every redeploy. Docker offers two main ways to keep data **outside** the container:
 
 | Type | Syntax | Where data lives | Best for |
 |---|---|---|---|
@@ -24,7 +24,7 @@ A container's writable layer is deleted with the container. A database, uploaded
 
 ```setup
 docker rm -f $(docker ps -aq) 2>/dev/null
-docker volume rm evdata evbackup 2>/dev/null
+docker volume rm madata mabackup 2>/dev/null
 rm -rf ~/lab/conf
 true
 ```
@@ -32,16 +32,16 @@ true
 ## Named volumes
 
 ```run
-docker volume create evdata
-docker run --rm -v evdata:/data busybox sh -c 'echo "index entry 1" > /data/index.db; ls /data'
-docker run --rm -v evdata:/data busybox cat /data/index.db
-docker volume ls --format '{{.Name}}' | grep evdata
+docker volume create madata
+docker run --rm -v madata:/data busybox sh -c 'echo "index entry 1" > /data/index.db; ls /data'
+docker run --rm -v madata:/data busybox cat /data/index.db
+docker volume ls --format '{{.Name}}' | grep madata
 ```
 
 The first container wrote a file and was removed; the second, a completely different container, found the file. The volume has its own lifetime. Volumes are only deleted by `docker volume rm` (or `prune`), never by removing a container.
 
 ```run
-docker volume inspect evdata --format 'driver={{.Driver}} mountpoint={{.Mountpoint}}'
+docker volume inspect madata --format 'driver={{.Driver}} mountpoint={{.Mountpoint}}'
 ```
 
 If the volume does not exist when you use `-v name:/path`, Docker creates it automatically. A new empty volume mounted over a directory that contained files in the image is first **populated with the image's files**, a handy feature for first-run defaults.
@@ -52,11 +52,11 @@ A bind mount maps a host folder into the container. Changes appear on both sides
 
 ```run
 mkdir -p ~/lab/conf
-echo "retries=3" > ~/lab/conf/evault.conf
-docker run --rm -v ~/lab/conf:/etc/ev:ro busybox sh -c 'cat /etc/ev/evault.conf; echo "x" > /etc/ev/new.conf' 2>&1
+echo "retries=3" > ~/lab/conf/arcsvc.conf
+docker run --rm -v ~/lab/conf:/etc/ma:ro busybox sh -c 'cat /etc/ma/arcsvc.conf; echo "x" > /etc/ma/new.conf' 2>&1
 echo "--- edit on host, container sees it:"
-echo "retries=7" > ~/lab/conf/evault.conf
-docker run --rm -v ~/lab/conf:/etc/ev:ro busybox cat /etc/ev/evault.conf
+echo "retries=7" > ~/lab/conf/arcsvc.conf
+docker run --rm -v ~/lab/conf:/etc/ma:ro busybox cat /etc/ma/arcsvc.conf
 ```
 
 `:ro` makes the mount **read-only** inside the container; the write attempt failed as intended. A good habit for config.
@@ -71,11 +71,11 @@ A volume is just files. Back it up by mounting it in a throwaway container toget
 
 ```run
 cd ~/lab
-docker run --rm -v evdata:/data -v ~/lab:/backup busybox tar -czf /backup/evdata-backup.tar.gz -C /data .
-ls -lh evdata-backup.tar.gz | awk '{print "backup file exists:", $9}'
-docker volume create evbackup > /dev/null
-docker run --rm -v evbackup:/data -v ~/lab:/backup busybox sh -c 'tar -xzf /backup/evdata-backup.tar.gz -C /data && cat /data/index.db'
-rm -f evdata-backup.tar.gz
+docker run --rm -v madata:/data -v ~/lab:/backup busybox tar -czf /backup/madata-backup.tar.gz -C /data .
+ls -lh madata-backup.tar.gz | awk '{print "backup file exists:", $9}'
+docker volume create mabackup > /dev/null
+docker run --rm -v mabackup:/data -v ~/lab:/backup busybox sh -c 'tar -xzf /backup/madata-backup.tar.gz -C /data && cat /data/index.db'
+rm -f madata-backup.tar.gz
 ```
 
 This restore into a different volume shows the pattern for migrating data between hosts (`scp` the tarball). Databases have their own consistent-backup tools (for SQL Server, `BACKUP DATABASE`; for PostgreSQL `pg_dump`); copying a live database's files can capture a half-written state.
@@ -84,9 +84,9 @@ This restore into a different volume shows the pattern for migrating data betwee
 
 ```run
 docker run --rm --tmpfs /scratch:size=1m busybox sh -c 'echo secret > /scratch/t; df -h /scratch | tail -1 | awk "{print \"tmpfs size:\", \$2}"'
-docker run -d --name writer -v evdata:/data busybox sh -c 'while true; do date +%s > /data/heartbeat; sleep 1; done' > /dev/null
+docker run -d --name writer -v madata:/data busybox sh -c 'while true; do date +%s > /data/heartbeat; sleep 1; done' > /dev/null
 sleep 2
-docker run --rm -v evdata:/data:ro busybox sh -c 'test -s /data/heartbeat && echo "reader sees the writer heartbeat"'
+docker run --rm -v madata:/data:ro busybox sh -c 'test -s /data/heartbeat && echo "reader sees the writer heartbeat"'
 docker rm -f writer > /dev/null
 ```
 
@@ -95,7 +95,7 @@ Several containers can share one volume (careful with simultaneous writes). In K
 ## Clean up
 
 ```run
-docker volume rm evdata evbackup
+docker volume rm madata mabackup
 docker volume ls -q | wc -l
 ```
 

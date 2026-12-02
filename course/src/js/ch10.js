@@ -3,12 +3,12 @@
 /* architecture */
 (function(){
   var P=[
-    ["User","Asks for something, such as \"Why is EV indexing down?\", and approves risky actions."],
+    ["User","Asks for something, such as \"Why is MA indexing down?\", and approves risky actions."],
     ["Host (AI application)","The user-facing AI application: a chat app, an editor, or your own agent. It contains the model and the agent loop, and decides which servers to connect to."],
     ["MCP client","Lives inside the host. Manages the connection to one server: asks what it offers (list tools, resources, prompts) and sends requests."],
     ["MCP server","A program that wraps a system and advertises its capabilities as tools, resources and prompts. Built once, usable by any compatible client. It often holds the business logic, such as retries and credentials."],
     ["Tools · resources · prompts","The three primitives a server exposes (see below)."],
-    ["External systems","Where the real data and actions live: Enterprise Vault, Windows services, SQL Server, GitHub, files, APIs."]
+    ["External systems","Where the real data and actions live: Acme MailArchive, Windows services, SQL Server, GitHub, files, APIs."]
   ];
   var cur=0,pk=$("#ar-pick");
   function draw(){$$("button",pk).forEach(function(b,i){b.setAttribute("aria-pressed",i===cur)});$("#ar-out").innerHTML="<b>"+P[cur][0]+"</b><br>"+P[cur][1]}
@@ -46,11 +46,11 @@
 /* request flow */
 (function(){
   var S=[
-    ["Start-up","The host starts and connects its MCP client to the EV server. The client asks: what do you offer?","client → server:  tools/list\nserver → client:  [ get_service_status, get_event_logs, test_sql_connectivity, ... ]  (with descriptions and input schemas)"],
-    ["User asks","The user asks \"Why is EV indexing down?\". The host puts the user's request and the tool descriptions into the model's context.","context = system prompt + tool list + user question"],
-    ["Model chooses","The model decides it needs service state and writes a tool request. It has not run anything.","model:  call get_service_status(server=\"EV01\", service=\"Indexing\")"],
+    ["Start-up","The host starts and connects its MCP client to the MA server. The client asks: what do you offer?","client → server:  tools/list\nserver → client:  [ get_service_status, get_event_logs, test_sql_connectivity, ... ]  (with descriptions and input schemas)"],
+    ["User asks","The user asks \"Why is MA indexing down?\". The host puts the user's request and the tool descriptions into the model's context.","context = system prompt + tool list + user question"],
+    ["Model chooses","The model decides it needs service state and writes a tool request. It has not run anything.","model:  call get_service_status(server=\"MA01\", service=\"Indexing\")"],
     ["Host checks policy","The host validates the request: is this tool allowed, are the arguments valid, does this action need approval? Read-only calls may pass automatically.","policy: get_service_status is read-only -> allowed, logged"],
-    ["Client calls the server","The client sends the call to the server.","client → server:  tools/call  get_service_status {server:\"EV01\", service:\"Indexing\"}"],
+    ["Client calls the server","The client sends the call to the server.","client → server:  tools/call  get_service_status {server:\"MA01\", service:\"Indexing\"}"],
     ["Server does the real work","The server talks to the actual system, extracts the few useful fields, and returns a structured result.","server → client:  {\"status\":\"Stopped\",\"start_type\":\"Automatic\",\"error\":null}"],
     ["Back to the model","The result is added to the context. The model decides the next step. The loop continues until it can answer.","context += tool result  ->  model decides next action"]
   ];

@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A product manager asks how much of the context window one image uses in a LLaVA-style model with a 336-pixel encoder. Give the number, say where it comes from, and say how it changes with high-resolution tiling or with a query-based bridge.
 
+:::note In simple words
+An image is cut into small squares, and each square becomes a token. One picture can cost hundreds of tokens of context.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -80,6 +83,9 @@ The ablations in the recipes lesson put the sweet spot for most tasks at 576 to 
 
 In the first training stage of most open vision-language models, both the vision encoder and the decoder are frozen, and only the small projector learns. A junior engineer asks why anyone would train the smallest part first instead of the parts that matter. Answer them.
 
+:::note In simple words
+The image part and the language part already work. First only train the small bridge that translates between them.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -157,6 +163,9 @@ def generate(model, image, prompt_ids, steps):
     return ids
 ```
 
+:::note In simple words
+The masks are swapped, so during training the model can peek at the next word. It learns to copy instead of describe.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -221,6 +230,9 @@ def forward(self, text, image_kv, text_mask):
 
 A warehouse team wants a general vision-language model to answer "which shelf is the item on" and "is the box on top of or under the pallet" from camera frames. They plan to ship as soon as a demo works on ten images. What do you tell them?
 
+:::note In simple words
+General vision-language models are weak at positions and counting ("left of", "above"). Test that skill specifically.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -280,6 +292,9 @@ Ship a measured system, not a demo. Ten images is a smoke test. The eval decides
 
 A product needs a model that reads screenshots and answers questions today, and might need to draw diagrams later. Two designs are on the table: an adapter model, where a vision encoder feeds projected tokens into a text-only decoder, and a model that turns images into discrete codes in the same vocabulary as text and trains one next-token loss over interleaved sequences. Compare them and pick for this product.
 
+:::note In simple words
+Images can join the model through an adapter or as tokens in a shared vocabulary. Adapters reuse more of the language training.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -342,6 +357,9 @@ Reading screenshots is understanding, and the adapter is the simpler and stronge
 
 A model must take a prompt with any number of images, some small and some large, interleaved with text, and then caption the last image from a few in-context examples. Explain the module that makes the number and the size of the images manageable, and how a text token knows which image to look at.
 
+:::note In simple words
+A resampler squeezes any image into a fixed number of tokens, so many images fit in the context.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -399,6 +417,9 @@ The query-based bridge from the earlier lesson also uses learned queries, but on
 
 Take-home. You get a frozen vision encoder that emits 197 tokens of width 768 per image and a frozen text embedding table of width 512. Build the smallest module that lets the two talk, train it on paired samples, and ship tests that prove it works. Describe the design, the loss, how you train it, and the tests.
 
+:::note In simple words
+Connect two frozen models with a small trainable bridge and test that matching image–caption pairs end up close together.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -476,6 +497,9 @@ The per-pair cosine aligns direction; a contrastive batch loss would also push e
 
 Token-by-token image generation used to mean predicting one code after another in raster order. A newer method predicts whole grids at increasing resolution instead. Explain what it predicts at each step, why that fixes the old method's main weakness, and how it compares with diffusion in the number of network passes.
 
+:::note In simple words
+Instead of drawing an image one piece at a time, the model draws a blurry whole image first, then sharper versions.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -529,6 +553,9 @@ Both break generation into easier conditional steps. Diffusion adds noise and le
 
 You are choosing the bridge between a frozen vision encoder and a language model that stays frozen, for a new product. One architect wants a query-based transformer that compresses each image to a fixed set of tokens. Another wants a plain MLP that passes every patch through. How do you decide?
 
+:::note In simple words
+Which connector you use matters less than how many image tokens you allow. Decide the token budget first.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -588,6 +615,9 @@ Its queries learn an intermediate representation that the language model must th
 
 A unified next-token model generates a 512 by 512 image as a sequence of discrete codes. Estimate how long one image takes at a typical decode speed, compare it with a diffusion model, and say what a four-second video clip at low resolution costs in codes. Then name the levers that change the answer.
 
+:::note In simple words
+Count how many codes one image needs and how fast they generate, to know the time and cost per image.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -652,6 +682,9 @@ Masked parallel decoding keeps discrete codes but predicts all masked positions 
 
 Your 7B vision-language model trails a competitor on a multimodal reasoning benchmark by several points. The team's plan is a new connector design. Argue for or against, using what the ablation literature says about where the score comes from.
 
+:::note In simple words
+The image encoder and resolution move reasoning scores far more than the connector design.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -706,6 +739,9 @@ At a fixed token count, an MLP, a query bridge and a resampler landed within abo
 
 You fine-tune a model built like Flamingo, with a gated cross-attention block after every few layers of a frozen language model, on a small captioning dataset. Captions improve, but text-only quality degrades: the model rambles on plain prompts and loses facts it knew. What is the likely cause, how do you confirm it, and how do you fix it?
 
+:::note In simple words
+The new image layers took over too quickly and the model forgot how to write. Let them open gradually.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::

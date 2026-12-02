@@ -22,7 +22,7 @@ A reliable prompt is assembled from named parts, each with a job:
 
 | Part | Purpose | Example |
 |---|---|---|
-| **Role / system instruction** | stable behaviour and rules | "You are a support assistant for Enterprise Vault. If unsure, say so." |
+| **Role / system instruction** | stable behaviour and rules | "You are a support assistant for Acme MailArchive. If unsure, say so." |
 | **Task** | exactly what to do now | "Classify the severity of this incident." |
 | **Context / data** | the facts to use (retrieved text, the log) | the last 20 log lines |
 | **Constraints** | what not to do, limits | "Use only the log. Do not guess causes." |
@@ -34,7 +34,7 @@ Put **data inside clear delimiters** (for example `<log> ... </log>`), because t
 ```run
 mkdir -p ~/lab/ai && cd ~/lab/ai
 cat > template.py <<'EOF'
-SYSTEM = "You are a careful Enterprise Vault support assistant. Use only the information provided. If it is not enough, say so."
+SYSTEM = "You are a careful Acme MailArchive support assistant. Use only the information provided. If it is not enough, say so."
 
 EXAMPLES = [
     ("SQL connection timeout (SQL01) repeated 5 times", {"severity": "high", "reason": "database unreachable"}),

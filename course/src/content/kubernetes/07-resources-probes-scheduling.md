@@ -172,14 +172,14 @@ kubectl label node lab-node disktype- > /dev/null
 `wants-gpu` stays Pending: no node has the `gpu=yes` label. Now taints:
 
 ```run
-kubectl taint node lab-node dedicated=ev:NoSchedule > /dev/null
+kubectl taint node lab-node dedicated=ma:NoSchedule > /dev/null
 cat > tol.yaml <<'EOF'
 apiVersion: v1
 kind: Pod
 metadata: {name: tolerant}
 spec:
   tolerations:
-  - {key: dedicated, operator: Equal, value: ev, effect: NoSchedule}
+  - {key: dedicated, operator: Equal, value: ma, effect: NoSchedule}
   containers:
   - {name: c, image: "busybox:1.37", command: ["sleep", "3600"]}
 EOF
@@ -187,7 +187,7 @@ kubectl apply -f tol.yaml > /dev/null
 kubectl run intolerant --image=busybox:1.37 -- sleep 3600 > /dev/null
 sleep 8
 kubectl get pods tolerant intolerant -o custom-columns=NAME:.metadata.name,PHASE:.status.phase --no-headers
-kubectl taint node lab-node dedicated=ev:NoSchedule- > /dev/null
+kubectl taint node lab-node dedicated=ma:NoSchedule- > /dev/null
 ```
 
 The tainted node accepts only the Pod that tolerates the taint. Taints reserve nodes (for GPU workloads or for a team) and Kubernetes itself uses them (`node.kubernetes.io/not-ready` when a node fails). Effects: `NoSchedule` (do not place new Pods), `PreferNoSchedule`, `NoExecute` (also evict running Pods).

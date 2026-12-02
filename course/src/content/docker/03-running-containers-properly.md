@@ -22,7 +22,7 @@ true
 ```
 
 ```run
-docker run -d --name web -p 8081:80 busybox sh -c 'mkdir -p /www; echo "hello from EV web" > /www/index.html; httpd -f -p 80 -h /www'
+docker run -d --name web -p 8081:80 busybox sh -c 'mkdir -p /www; echo "hello from MA web" > /www/index.html; httpd -f -p 80 -h /www'
 sleep 1
 curl -s http://localhost:8081/
 docker port web
@@ -42,9 +42,9 @@ To bind only to the local machine use `-p 127.0.0.1:8081:80`. `-P` publishes all
 Never bake settings or secrets into an image; pass them at run time.
 
 ```run
-docker run --rm -e EV_SERVER=EV01 -e RETRIES=5 busybox sh -c 'echo "server=$EV_SERVER retries=$RETRIES"'
-printf 'EV_SERVER=EV02\nRETRIES=9\n' > ~/lab/app.env
-docker run --rm --env-file ~/lab/app.env busybox sh -c 'echo "server=$EV_SERVER retries=$RETRIES"'
+docker run --rm -e MA_SERVER=MA01 -e RETRIES=5 busybox sh -c 'echo "server=$MA_SERVER retries=$RETRIES"'
+printf 'MA_SERVER=MA02\nRETRIES=9\n' > ~/lab/app.env
+docker run --rm --env-file ~/lab/app.env busybox sh -c 'echo "server=$MA_SERVER retries=$RETRIES"'
 ```
 
 `--env-file` loads many at once. Keep secrets files out of Git (`.gitignore`) and prefer your platform's secret store (Kubernetes Secrets, Docker secrets, a vault) for real passwords.

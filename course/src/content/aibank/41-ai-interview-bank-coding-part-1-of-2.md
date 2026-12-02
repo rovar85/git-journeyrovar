@@ -25,6 +25,9 @@ def attention(Q, K, V):
 
 The tests for shape pass and the tests for the attention weights fail. Find the bug and explain what the correct factor protects against.
 
+:::note In simple words
+Dividing by the square root of the key size keeps attention scores from growing too large. Dividing by the full size shrinks them too much.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -79,6 +82,9 @@ The practice task compares the weights, not only the output shape. A wrong scale
 
 Write the one line that applies a sampling temperature to a vector of logits, then tell me what happens to the distribution as the temperature goes toward zero, equals one, and goes above one.
 
+:::note In simple words
+Temperature controls randomness: low makes the model pick the top choice, high makes choices more even.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -143,6 +149,9 @@ def softmax(x):
 
 What is wrong, how do you fix it, and why does the fix not change the result?
 
+:::note In simple words
+Subtracting the largest value before exponentials stops overflow and gives the same probabilities.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -210,6 +219,9 @@ out = weights @ V
 
 Two things are wrong. Find both and explain what each one does to the output.
 
+:::note In simple words
+The mask blocks each word from seeing itself, so the first word sees nothing at all. Let each word see itself and earlier words.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -280,6 +292,9 @@ def apply_merge(symbols, pair, new_id):
     return tuple(out)
 ```
 
+:::note In simple words
+After joining a pair, the code must skip past both symbols, otherwise one symbol is used twice.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -342,6 +357,9 @@ def calc_loss_batch(model, tokens):
 
 What went wrong, and what does the correct version look like?
 
+:::note In simple words
+The model was asked to repeat its input instead of predicting the next token, so it scored perfectly and learned nothing.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -410,6 +428,9 @@ def dropout_forward(x, p, rng, training):
 
 Find every problem with the inference path and explain what the evaluation function expects.
 
+:::note In simple words
+Dropout should be switched off when evaluating. Here it still scales the values and changes the results.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -471,6 +492,9 @@ def split_heads(x, n_heads):
 
 The shape test passes and every attention test fails. Explain what the function actually did to the data and write the correct version.
 
+:::note In simple words
+A reshape can give the right shape with the numbers in the wrong places. You also need to swap the axes.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -531,6 +555,9 @@ A second wrong version gives head `h` the columns `h`, `h + H`, `h + 2H` and so 
 
 The reference small GPT configuration uses a learned position embedding of shape 1024 by 768. Replace it with a sinusoidal table computed at construction time, add it to a batch of token embeddings, and tell me by how much the parameter count changes and why the model still forwards.
 
+:::note In simple words
+A fixed sine and cosine table can replace a learned position table, and it works for any length.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -603,6 +630,9 @@ The learned table holds 1024 rows of 768 values each. Removing it from the param
 
 You get a corpus as a dictionary from words, each a tuple of byte ids, to the number of times the word occurs. Write the training loop that produces an ordered list of merges, and state the three rules that make the loop deterministic. Then tell me what the loop must not do to the caller's data.
 
+:::note In simple words
+BPE repeatedly finds the most common pair of symbols and joins them into one new symbol.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -679,6 +709,9 @@ def adam_step(params, grad, m, v, t, lr, beta1, beta2, eps, weight_decay):
 
 Is this AdamW? What changes, and why does it matter for a language model?
 
+:::note In simple words
+Adding decay to the gradient is not AdamW. AdamW shrinks the weights directly, separate from the gradient.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -739,6 +772,9 @@ Even with the correct form, the decay belongs on matrix-shaped weights only. Nor
 
 Given the logits of the last position, a temperature, a value of k and a seeded random generator, write the function that draws the next token. State the order of the operations, how ties are broken, and how the draw uses exactly one random number.
 
+:::note In simple words
+Sampling: scale by temperature, keep the top choices, turn them into probabilities, then pick one at random.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Working level: show how it works in practice and how you have used or would use it.
 :::

@@ -40,7 +40,7 @@ variable "environment" {
 
 variable "server_names" {
   type    = list(string)
-  default = ["ev01", "sql01"]
+  default = ["ma01", "sql01"]
 }
 
 variable "db_password" {
@@ -51,7 +51,7 @@ variable "db_password" {
 EOF
 cat > main.tf <<'EOF'
 locals {
-  prefix = "${var.environment}-evault"
+  prefix = "${var.environment}-arcsvc"
   tags   = {
     Env     = var.environment
     Owner   = "ops-team"
@@ -91,7 +91,7 @@ Several ways, from lowest to highest priority: the `default`, `TF_VAR_name` envi
 ```run
 cd ~/lab/tf2
 terraform apply -auto-approve -var 'environment=prod' | grep -E "summary"
-printf 'environment = "test"\nserver_names = ["ev01", "ev02", "sql01"]\n' > terraform.tfvars
+printf 'environment = "test"\nserver_names = ["ma01", "ma02", "sql01"]\n' > terraform.tfvars
 terraform apply -auto-approve | grep -E "summary"
 TF_VAR_environment=prod terraform apply -auto-approve | grep -E "summary"
 ```
@@ -120,13 +120,13 @@ terraform plan -var 'environment=staging' 2>&1 | grep -E "Error|environment must
 ```run
 cd ~/lab/tf2
 terraform console <<'EOF'
-upper("ev01")
+upper("ma01")
 length(var.server_names)
 [for s in var.server_names : upper(s)]
 { for s in var.server_names : s => "${s}.corp.local" }
 join(",", var.server_names)
 cidrsubnet("10.0.0.0/16", 8, 3)
-format("%s-%03d", "ev", 7)
+format("%s-%03d", "ma", 7)
 lookup({ a = 1, b = 2 }, "c", 99)
 merge({ a = 1 }, { b = 2 })
 contains(var.server_names, "sql01")
@@ -148,7 +148,7 @@ upstream ${s} { server ${s}.corp.local:8080; }
 %{ endfor ~}
 EOF
 terraform console <<'EOF'
-templatefile("nginx.conf.tftpl", { env = "test", servers = ["ev01", "ev02"] })
+templatefile("nginx.conf.tftpl", { env = "test", servers = ["ma01", "ma02"] })
 EOF
 ```
 
@@ -176,7 +176,7 @@ terraform destroy -auto-approve | grep -E "Destroy complete"
 ```run
 cd ~/lab/tf2
 terraform destroy -auto-approve > /dev/null 2>&1
-printf 'environment = "prod"\nserver_names = ["ev01", "ev02"]\n' > prod.tfvars
+printf 'environment = "prod"\nserver_names = ["ma01", "ma02"]\n' > prod.tfvars
 rm -f terraform.tfvars
 terraform apply -auto-approve -var-file=prod.tfvars | grep -E "summary"
 echo "--- first three /24 subnets of 192.168.0.0/16:"

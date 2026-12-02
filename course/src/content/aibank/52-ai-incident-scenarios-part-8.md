@@ -133,6 +133,9 @@ vLLM 0.6B     925     148                   1,163                  184
 4. What do the prefill lines prove, and what do they not prove?
 5. How do you run the sweep again so that the result is trustworthy?
 
+:::note In simple words
+Faster results under more load came from the cache, not the server. Clear the cache between tests.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -278,6 +281,9 @@ frac-low engine line: KV Cache is allocated. dtype: torch.bfloat16, #tokens: 308
 5. Estimate the trainer state of a 4B model with mixed precision and an Adam optimizer, and pick the largest model that fits this machine.
 6. What does a very small engine share cost, and which line in the engine log tells you before the run starts?
 
+:::note In simple words
+The trainer was killed because memory really was full. On shared memory, GPU use counts too.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -455,6 +461,9 @@ Run a sample of your own traffic with and without speculation. Keep your real ou
 5. What is the random dataset made of, and why did it hide both the loss and the gain?
 6. Give one setting per product, and the measurement on production traffic that confirms each.
 
+:::note In simple words
+Whether speculation helps depends on the kind of text. Test on each product's real prompts.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -616,6 +625,9 @@ Acceptance did not fall from 128 tokens to about 2,000 tokens on these datasets.
 5. Acceptance stayed between 2.32 and 2.69 tokens per step on long answers. Why would you still measure it on the longest answers that your users get?
 6. Design the rollout: which depth, which limits you set by hand, which metrics you read, and which runs come before production.
 
+:::note In simple words
+The best guessing depth depends on how many users are active. Measure at your real load.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -809,6 +821,9 @@ users   median TPOT default / batch-invariant   output tok/s default / batch-inv
 5. The counts table separates three causes. Which one does a cache reset fix, which one needs batch-invariant kernels, and which one is neither a bug nor fixable by a flag?
 6. Write the protocol for an evaluation that must repeat exactly, and say what you give up for it.
 
+:::note In simple words
+Even at temperature 0, batching and caches can change the output. Find which one did it.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -975,6 +990,9 @@ At 64 users the pair gave 114.7 tok/s routed by tokens, against 41.7 with round 
 4. Would two copies with equal pools have doubled the capacity? What would you read before you claim it?
 5. Name two fixes that keep both cards and one that does not, and say which of them the manual measured.
 
+:::note In simple words
+Another tenant was using the second GPU, which is why both layouts struggled.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::

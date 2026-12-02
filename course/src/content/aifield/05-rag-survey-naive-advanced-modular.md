@@ -18,7 +18,7 @@ arxiv.org is blocked in this lab, so this lesson **summarises the survey [Retrie
 
 ## 1. What RAG is for
 
-A model knows only what was in its training data and what you put in its **context**. For private, recent or changing information (your EV configuration, today's tickets), you **retrieve** the relevant text first and put it in the prompt. That reduces invented answers and lets you cite sources. The survey organises the field into three stages of sophistication:
+A model knows only what was in its training data and what you put in its **context**. For private, recent or changing information (your MA configuration, today's tickets), you **retrieve** the relevant text first and put it in the prompt. That reduces invented answers and lets you cite sources. The survey organises the field into three stages of sophistication:
 
 | Paradigm | Pipeline | Typical weakness |
 |---|---|---|
@@ -36,10 +36,10 @@ cat > rag.py <<'EOF'
 import math, re, collections
 
 DOCS = {
-    "runbook-search": "If EV search is slow, first check the SQL01 disk space and the index rebuild schedule. A full disk on SQL01 slows every query.",
+    "runbook-search": "If MA search is slow, first check the SQL01 disk space and the index rebuild schedule. A full disk on SQL01 slows every query.",
     "runbook-backup": "The nightly backup runs at 02:00 and needs 40 GB free on SQL01. Backups that fail leave the transaction log growing.",
     "hr-policy":      "Staff may work from home two days a week. Request leave through the HR portal at least a week ahead.",
-    "faq-certs":      "Certificates expire after a year. Renew them 30 days before expiry and restart the EV services afterwards.",
+    "faq-certs":      "Certificates expire after a year. Renew them 30 days before expiry and restart the MA services afterwards.",
     "faq-indexing":   "Indexing stops when the SQL connection times out. Restart the indexing service after the SQL connection is restored.",
 }
 STOP = set("the a an of to is if at on in and for or after before first then every any all it be are".split())
@@ -57,7 +57,7 @@ def tfidf_rank(query, docs):
     return sorted(scores.items(), key=lambda kv: -kv[1])
 
 if __name__ == "__main__":
-    for q in ["why is EV search slow", "database cannot be reached overnight"]:
+    for q in ["why is MA search slow", "database cannot be reached overnight"]:
         print(f"\nQUESTION: {q}")
         for name, s in tfidf_rank(q, DOCS)[:3]:
             print(f"  {s:5.2f}  {name}")
@@ -187,7 +187,7 @@ The hallucinated answer **still looks on-topic** (answer relevance only slips fr
 :::
 
 :::try Your turn
-Add a sixth document to `rag.py` about restarting the EV services, then ask "how do I bring EV back after a reboot?". Does the naive ranking find it? If not, add the missing words to `SYNONYMS` and show the improvement, then run the groundedness check on an answer you write yourself.
+Add a sixth document to `rag.py` about restarting the MA services, then ask "how do I bring MA back after a reboot?". Does the naive ranking find it? If not, add the missing words to `SYNONYMS` and show the improvement, then run the groundedness check on an answer you write yourself.
 :::
 
 :::quiz

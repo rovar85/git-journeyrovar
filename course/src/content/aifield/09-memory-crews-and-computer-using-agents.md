@@ -65,7 +65,7 @@ class TieredMemory:
         return "\n".join(lines)
 
 m = TieredMemory(context_limit=4)
-script = [("user", "Hi, I'm Priya and I run the EV search team."),
+script = [("user", "Hi, I'm Priya and I run the MA search team."),
           ("agent", "Nice to meet you, Priya."),
           ("user", "Our SQL01 server has 128 GB of memory."),
           ("agent", "Noted."),
@@ -74,7 +74,7 @@ script = [("user", "Hi, I'm Priya and I run the EV search team."),
 for who, text in script:
     m.say(who, text)
     if "I'm Priya" in text:
-        m.core_memory_replace("user", "Priya"); m.core_memory_replace("role", "runs the EV search team")  # the agent edits core memory
+        m.core_memory_replace("user", "Priya"); m.core_memory_replace("role", "runs the MA search team")  # the agent edits core memory
     if "128 GB" in text:
         m.archival_insert("SQL01 has 128 GB of memory")
     if "certificates renew" in text:

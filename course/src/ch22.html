@@ -15,10 +15,10 @@
   </div>
 
   <h3>The idea</h3>
-  <p>Now combine everything: variables (C1), dictionaries (C2), loops and decisions (C3), functions as tools (C4). The result is a small Enterprise Vault diagnostic that behaves like the agent in Chapter 7, with one difference: <b>its "brain" is a handful of rules, not an AI model</b>. That is deliberate. You build the loop, the tools and the checks first, and make sure they work. Then replacing the rules with a model changes <i>one function</i>.</p>
+  <p>Now combine everything: variables (C1), dictionaries (C2), loops and decisions (C3), functions as tools (C4). The result is a small Acme MailArchive diagnostic that behaves like the agent in Chapter 7, with one difference: <b>its "brain" is a handful of rules, not an AI model</b>. That is deliberate. You build the loop, the tools and the checks first, and make sure they work. Then replacing the rules with a model changes <i>one function</i>.</p>
   <p>The pieces:</p>
   <ul>
-    <li><b><code>LAB</code></b> is a dictionary that stands in for a real Enterprise Vault environment. It describes one failure: the service is stopped, the log shows a SQL timeout, SQL cannot be reached, DNS is fine.</li>
+    <li><b><code>LAB</code></b> is a dictionary that stands in for a real Acme MailArchive environment. It describes one failure: the service is stopped, the log shows a SQL timeout, SQL cannot be reached, DNS is fine.</li>
     <li><b>Tools</b> are four small functions that read from <code>LAB</code>. All read-only.</li>
     <li><b><code>TOOLS</code></b> is a dictionary mapping a tool's <i>name</i> to the function. This lets the loop call a tool by name, exactly as an agent does when a model says "call get_event_logs".</li>
     <li><b><code>decide_next(history)</code></b> looks at what has happened so far and picks the next tool, or returns <code>None</code> when it has seen enough.</li>

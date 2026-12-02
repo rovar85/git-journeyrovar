@@ -162,11 +162,11 @@ Near-duplicate detection is a good small example: compare **sets of word shingle
 cd ~/lab/ai
 cat > dedupe.py <<'EOF'
 docs = {
-    "a": "The Enterprise Vault indexing service reads archived mail and builds a searchable index of every item.",
-    "b": "The Enterprise Vault indexing service reads archived mail and builds a searchable index of every single item!",
+    "a": "The Acme MailArchive indexing service reads archived mail and builds a searchable index of every item.",
+    "b": "The Acme MailArchive indexing service reads archived mail and builds a searchable index of every single item!",
     "c": "Click here to subscribe! Click here to subscribe! Click here to subscribe! Buy now buy now buy now.",
     "d": "Storage expiry deletes items whose retention category has passed, after the grace period ends.",
-    "e": "The Enterprise Vault indexing service reads archived mail and builds a searchable index of every item.",
+    "e": "The Acme MailArchive indexing service reads archived mail and builds a searchable index of every item.",
 }
 def shingles(text, k=3):
     w = [x.strip(".,!?").lower() for x in text.split()]

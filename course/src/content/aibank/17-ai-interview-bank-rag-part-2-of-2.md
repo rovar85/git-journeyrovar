@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Take-home. You receive a corpus of a few hundred internal documents and a retrieval pipeline with two chunkers and two retrievers behind flags. Build the evaluation that tells the team which configuration to ship, and write up what the numbers mean. You have one evening.
 
+:::note In simple words
+Build a fixed set of real questions with known right answers, then compare every setup on the same set.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -69,6 +72,9 @@ The chunking comparison lesson shows the pattern: the structural header splitter
 
 Design a question answering service over a company's internal documents: wikis, policies, contracts and support articles, a few hundred thousand pages, with weekly updates. Users are employees with different access rights. Walk through the pipeline, the evaluation, and the first three things you would measure in production.
 
+:::note In simple words
+One side prepares documents (split, index, store permissions); the other answers questions (search, check, answer with sources).
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -139,6 +145,9 @@ Build two sides. The ingestion side parses each document, chunks it per document
 
 Your faithfulness score comes from a model that reads each claim next to the retrieved context and answers yes or no. The score has sat near the top for a month, yet reviewers keep finding invented facts in sampled answers. The generator and the judge are the same model. What is going on, and what do you change?
 
+:::note In simple words
+A judge model from the same family as the writer is too easy on it. Use a different model as the judge and check by hand.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -188,6 +197,9 @@ The eval splits the answer into sentence-shaped claims, asks the judge whether e
 
 Your document assistant answers every question, including the ones the corpus does not cover, and the invented answers are the ones users remember. Design the path that lets the system say it does not know, and say how you measure that the path works.
 
+:::note In simple words
+If the best search result is weak, say "I don't know" instead of guessing from poor sources.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -239,6 +251,9 @@ Move the threshold on the held-out set, never on production anecdotes, and re-tu
 
 You add a cross-encoder behind a hybrid retriever. The prompt receives K chunks. The team wants a rule for N, the number of candidates the reranker scores, and one engineer proposes a small N to protect the latency budget. How do you choose N, and what do you refuse?
 
+:::note In simple words
+Reranking more candidates finds a little more but costs time. Find the point where adding more stops helping.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -295,6 +310,9 @@ denominator = tf + self.k1 * (1 - self.b + self.b * doc_len / self.avg_dl)
 score += idf * numerator / denominator
 ```
 
+:::note In simple words
+BM25 gives each word a weight: rare words count more, and repeating a word helps less and less.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -344,6 +362,9 @@ The capstone implements field weighting as a multiplier on term counts at index 
 
 After a release, the nightly RAG eval shows recall at 5 unchanged and still high, MRR down from last week, and faithfulness unchanged. Nobody touched the retriever. Which stage do you suspect, how do you confirm it, and what would other patterns have told you?
 
+:::note In simple words
+The right passage is still found but ranked lower, so the reranker likely changed. Check what changed in that step.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -395,6 +416,9 @@ Persist the metric trace per query on every CI run. Then the question is not "wh
 
 You turned on the hypothetical-answer rewriter for a code search assistant. Questions about one subsystem got worse: the gold document, which sat at rank 2 before, now falls out of the top 10 on the lexical side. The hypothetical passages read well. What happened, and what do you change?
 
+:::note In simple words
+The rewritten query invented a function name and lost the real one. For code, keep the exact names from the user's query.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -441,6 +465,9 @@ Code search is the worst case for the trick. The model invents identifiers with 
 
 Design a code search service that answers questions such as "how is the upload retry budget enforced" across 10 repositories with about 2M lines of code, and that stays fresh on every push. What is different from document retrieval, and where does it break?
 
+:::note In simple words
+Split code at functions and classes, search by both meaning and exact names, and re-index on every change.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -511,6 +538,9 @@ Label 100 cross-repository questions with gold file and line answers. Measure MR
 
 Your RAG eval reports high recall, high MRR, high faithfulness and high answer relevance, and the weekly drift dashboard is flat. Support still forwards a stream of wrong answers from one business unit. As the staff engineer on the system, what do you conclude, and what do you change in the eval program itself?
 
+:::note In simple words
+Good overall scores can hide a group whose questions are missing from the test set. Add their real questions and measure per group.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -563,6 +593,9 @@ The capstone's drift dashboard tracks retrieval quality weekly and alerts on a 5
 
 A regulated-domain assistant serves analysts in two jurisdictions from one index. In a red-team probe, a question asked under one jurisdiction returned a contract clause that belongs to the other. The reranker and the generator behave as designed. Where is the leak, how do you close it, and how do you prove that it stays closed?
 
+:::note In simple words
+Filter by jurisdiction before searching. Otherwise a similar passage from the wrong region slips in.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

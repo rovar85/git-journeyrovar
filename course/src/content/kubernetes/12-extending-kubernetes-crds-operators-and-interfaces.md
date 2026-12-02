@@ -37,7 +37,7 @@ A CRD alone **stores data**; it does **nothing** until a controller acts on it. 
 
 ## 2. A CRD with validation
 
-Define an `EvArchive` resource for the Enterprise Vault world (a retention archive with a tier and a retention period). The OpenAPI schema makes the API server **reject invalid objects** before any controller sees them:
+Define an `MaArchive` resource for the Acme MailArchive world (a retention archive with a tier and a retention period). The OpenAPI schema makes the API server **reject invalid objects** before any controller sees them:
 
 ```run
 mkdir -p ~/lab/crd && cd ~/lab/crd
@@ -45,11 +45,11 @@ cat > crd.yaml <<'EOF'
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
-  name: evarchives.ev.example.com          # must be <plural>.<group>
+  name: maarchives.ma.example.com          # must be <plural>.<group>
 spec:
-  group: ev.example.com
+  group: ma.example.com
   scope: Namespaced
-  names: {kind: EvArchive, plural: evarchives, singular: evarchive, shortNames: [eva]}
+  names: {kind: MaArchive, plural: maarchives, singular: maarchive, shortNames: [maa]}
   versions:
   - name: v1
     served: true
@@ -76,8 +76,8 @@ spec:
               message: {type: string}
 EOF
 kubectl apply -f crd.yaml
-kubectl wait --for=condition=Established crd/evarchives.ev.example.com --timeout=30s
-kubectl api-resources --api-group=ev.example.com
+kubectl wait --for=condition=Established crd/maarchives.ma.example.com --timeout=30s
+kubectl api-resources --api-group=ma.example.com
 ```
 
 The cluster now knows a new kind. Create valid and invalid instances:
@@ -85,59 +85,59 @@ The cluster now knows a new kind. Create valid and invalid instances:
 ```run
 cd ~/lab/crd
 cat > good.yaml <<'EOF'
-apiVersion: ev.example.com/v1
-kind: EvArchive
+apiVersion: ma.example.com/v1
+kind: MaArchive
 metadata: {name: finance-2026}
 spec: {tier: hot, retentionDays: 365}
 EOF
 cat > bad.yaml <<'EOF'
-apiVersion: ev.example.com/v1
-kind: EvArchive
+apiVersion: ma.example.com/v1
+kind: MaArchive
 metadata: {name: broken}
 spec: {tier: lukewarm, retentionDays: 0}
 EOF
 kubectl apply -f good.yaml
 echo "--- an invalid object is refused by the API server itself:"
-kubectl apply -f bad.yaml 2>&1 | sed -E 's/^The EvArchive "broken" is invalid: //' | head -3
-kubectl get eva
-kubectl explain evarchive.spec.tier | head -6
+kubectl apply -f bad.yaml 2>&1 | sed -E 's/^The MaArchive "broken" is invalid: //' | head -3
+kubectl get maa
+kubectl explain maarchive.spec.tier | head -6
 ```
 
-All the built-in tools work on the new type: `get` (with the printer columns the CRD defined), `describe`, `explain`, `-o yaml`, RBAC (a Role can grant `evarchives` access), namespaces, labels, `watch`. Removing the CRD **deletes all its custom resources**, so treat CRD deletion as dangerous.
+All the built-in tools work on the new type: `get` (with the printer columns the CRD defined), `describe`, `explain`, `-o yaml`, RBAC (a Role can grant `maarchives` access), namespaces, labels, `watch`. Removing the CRD **deletes all its custom resources**, so treat CRD deletion as dangerous.
 
 ## 3. A miniature operator
 
-The CR currently does nothing. An operator closes the loop: for each `EvArchive` it makes sure a ConfigMap with the archive's policy exists (standing in for "provision the real thing"), sets the CR's **status**, and links the ConfigMap to the CR with an **owner reference** so Kubernetes **garbage-collects** it automatically when the CR is deleted.
+The CR currently does nothing. An operator closes the loop: for each `MaArchive` it makes sure a ConfigMap with the archive's policy exists (standing in for "provision the real thing"), sets the CR's **status**, and links the ConfigMap to the CR with an **owner reference** so Kubernetes **garbage-collects** it automatically when the CR is deleted.
 
 ```run
 cd ~/lab/crd
-cat > evoperator.py <<'EOF'
+cat > maoperator.py <<'EOF'
 import json, subprocess
 
 def kubectl(*args, input=None):
     return subprocess.run(["kubectl", *args], capture_output=True, text=True, input=input)
 
 def reconcile_once():
-    items = json.loads(kubectl("get", "evarchives", "-o", "json").stdout)["items"]
+    items = json.loads(kubectl("get", "maarchives", "-o", "json").stdout)["items"]
     for cr in items:
         name, uid = cr["metadata"]["name"], cr["metadata"]["uid"]
         spec = cr["spec"]
         desired = {                                   # the object the operator is responsible for
             "apiVersion": "v1", "kind": "ConfigMap",
             "metadata": {"name": f"policy-{name}",
-                         "ownerReferences": [{"apiVersion": "ev.example.com/v1", "kind": "EvArchive", "name": name, "uid": uid,
+                         "ownerReferences": [{"apiVersion": "ma.example.com/v1", "kind": "MaArchive", "name": name, "uid": uid,
                                               "controller": True, "blockOwnerDeletion": True}]},
             "data": {"tier": spec["tier"], "retention": f"{spec['retentionDays']}d"},
         }
         kubectl("apply", "-f", "-", input=json.dumps(desired))
         status = {"status": {"phase": "Ready", "message": f"policy {spec['tier']}/{spec['retentionDays']}d provisioned"}}
-        kubectl("patch", "evarchive", name, "--subresource=status", "--type=merge", "-p", json.dumps(status))
+        kubectl("patch", "maarchive", name, "--subresource=status", "--type=merge", "-p", json.dumps(status))
         print(f"reconciled {name}: ConfigMap policy-{name} ensured, status set to Ready")
 
 reconcile_once()
 EOF
-python3 evoperator.py
-kubectl get eva
+python3 maoperator.py
+kubectl get maa
 kubectl get cm policy-finance-2026 -o jsonpath='{.data}{"\n"}'
 ```
 
@@ -145,10 +145,10 @@ Now the loop in action. **Change the CR's spec**, reconcile again, then **delete
 
 ```run
 cd ~/lab/crd
-kubectl patch evarchive finance-2026 --type=merge -p '{"spec":{"tier":"cold","retentionDays":2555}}' > /dev/null
-python3 evoperator.py
+kubectl patch maarchive finance-2026 --type=merge -p '{"spec":{"tier":"cold","retentionDays":2555}}' > /dev/null
+python3 maoperator.py
 kubectl get cm policy-finance-2026 -o jsonpath='after the spec change the ConfigMap says: {.data}{"\n"}'
-kubectl delete evarchive finance-2026 > /dev/null
+kubectl delete maarchive finance-2026 > /dev/null
 sleep 5
 kubectl get cm policy-finance-2026 2>&1 | head -1
 ```
@@ -192,7 +192,7 @@ Why this matters to an administrator: **a Pod stuck in `ContainerCreating` is of
 :::
 
 :::try Your turn
-Add a `replicas` field (integer, 1 to 5) to the CRD schema, apply the updated CRD, and extend `evoperator.py` to write the value into the ConfigMap. Then try creating an `EvArchive` with `replicas: 9` and read the exact error message.
+Add a `replicas` field (integer, 1 to 5) to the CRD schema, apply the updated CRD, and extend `maoperator.py` to write the value into the ConfigMap. Then try creating an `MaArchive` with `replicas: 9` and read the exact error message.
 :::
 
 :::quiz

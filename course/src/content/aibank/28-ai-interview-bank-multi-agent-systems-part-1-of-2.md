@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A new multi-agent framework ships every few months, each with its own vocabulary. Give the method you use to understand a new one quickly, and name the part of every such system where the hard bugs live.
 
+:::note In simple words
+Most multi-agent frameworks are built from the same four ideas: agents, handoffs, shared state and a coordinator.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -75,6 +78,9 @@ Durable checkpointing, human approval of a handoff, per-agent token budgets and 
 
 Your single agent does well on small tasks. Pointed at a codebase of 200 files in three languages, with tests that need infrastructure and an external API to research first, it stops making progress. The team proposes a model with a bigger window. What is the ceiling it hit, and would a bigger window remove it?
 
+:::note In simple words
+One agent fails when the job is too big for one context window, one prompt or one loop. Then split it up.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -124,6 +130,9 @@ The lesson's rule of thumb: a task that takes fewer than 20 tool calls and fits 
 
 A research system with one lead agent and several worker agents beat a single agent on an internal evaluation by a wide margin. Explain the mechanism, and say which single variable explains most of the gain.
 
+:::note In simple words
+A lead agent splits the research, workers each look into one part with a clean context, and the lead combines their summaries.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -175,6 +184,9 @@ Scale the effort to the question: a simple query needs one agent and a few tool 
 
 Three agents share a memory on a research task. A retrieval agent reads a page and writes that a study found a 42 percent improvement. The page says 4.2 percent. A summarizer builds on the entry, an analyst recommends adoption on the strength of the number, and the final report cites it. No agent crashed and no test failed. What is this failure called, why is it structural, and what are the three changes that stop it?
 
+:::note In simple words
+One agent made something up, others treated it as fact, and it spread. Verify facts before sharing them.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -228,6 +240,9 @@ Log the share of writes that supersede an earlier entry. A rising share is early
 
 A team of four agents shares one message log, and every agent reads all of it. The team is about to grow to a few dozen agents, and the context each agent carries is already large. Compare keeping the single log with moving to topics that agents subscribe to, and say how you would handle several agents writing at once.
 
+:::note In simple words
+Letting every agent read everything is simple but fills up their context. Topic-based sharing scales better.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -290,6 +305,9 @@ The blackboard predates model agents by four decades. Specialist knowledge sourc
 
 A team added an ensemble to a question-answering task: five agents on the same model debate until they agree, then answer. Accuracy fell below the single agent. They want to add more agents. What went wrong, and what would you change first?
 
+:::note In simple words
+More agents voting does not automatically help. Debate works only with good structure and real disagreement.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -353,6 +371,9 @@ On a graph the coordination tax appears past about 4 agents: wall-clock and toke
 
 A team proposes a five-agent pipeline, with a planner, a retriever, a writer, a critic and a formatter, for a summarization feature that one agent handles today in a dozen tool calls. The argument is that specialists produce better output. How do you decide, and what will the pipeline cost that the slide does not show?
 
+:::note In simple words
+Use one agent unless the task truly needs more context, different prompts or parallel work.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -410,6 +431,9 @@ Run both on the same task set and measure quality, latency and tokens. The lesso
 
 A paper reports that its multi-agent coding system beats single agents by a wide margin on a well-known software engineering benchmark. Your team wants to adopt the architecture. What do you ask before you believe the number?
 
+:::note In simple words
+Check benchmark claims: which test, which comparison, how many runs, and whether the model could have seen the answers.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -464,6 +488,9 @@ Long-horizon coordination over days, resilience to a malicious agent, drift unde
 
 Four agents, a coder, a reviewer, a tester and a researcher, share one conversation. You must decide how the next speaker is chosen on each turn. The options on the table are a fixed rotation, a model that reads the recent messages and picks, and letting the current agent name its successor. Compare them and say what you would ship with each.
 
+:::note In simple words
+Who speaks next can follow a fixed order, be chosen by a model, or be decided by the current agent. Each trades cost for smarter routing.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -528,6 +555,9 @@ A fixed rotation fits a staged pipeline where the order is known. A model select
 
 A swarm runtime uses one thread per in-flight model call. At peak it holds about 10,000 calls at once. Estimate the memory the threads take before any work is done, say what those threads are doing most of the time, and say what you would change.
 
+:::note In simple words
+Thousands of threads waste memory while they wait. Use async code, which handles many waiting calls cheaply.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -581,6 +611,9 @@ The asynchronous layer handles the calls in flight. Durability is a separate con
 
 A support system uses handoff-driven orchestration: each agent is a prompt plus a set of tools, and one of the tools returns another agent. The trace shows the triage agent handing a user to billing, billing handing the user back to triage, and the two repeating until the round cap ends the run. The user never got an answer. Why does this happen, and what is the cheap fix?
 
+:::note In simple words
+Two agents keep handing off to each other because the rules are unclear. Fix the rules and add a hard limit.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -636,6 +669,9 @@ A handoff to an agent with different tool permissions must be authenticated, bec
 
 A payment service starts failing about 10 percent of its requests. Within minutes the inventory service, which never failed, is down, and the order agents that call both are stalled. The payment service itself recovered on its own. Explain the chain, name the failure family, and say what you add so that it cannot repeat.
 
+:::note In simple words
+Retries made a struggling service fail harder, which took others down. Limit retries and add backoff and circuit breakers.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::

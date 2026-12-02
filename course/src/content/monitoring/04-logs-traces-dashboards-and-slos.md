@@ -129,10 +129,10 @@ and
 (sum(rate(app_requests_total{status=~"5.."}[5m])) / sum(rate(app_requests_total[5m]))) > (14.4 * 0.001)
 ```
 
-## Monitoring Windows and EV
+## Monitoring Windows and MA
 
 - **windows_exporter** exposes CPU, memory, disk, network, services and IIS metrics; scrape it with Prometheus, or use Azure Monitor / SCOM / Zabbix.
-- Key EV checks: service states, indexing and archiving **queue lengths** (MSMQ), storage and index volume free space, SQL connectivity and blocking, event log errors from the EV source, certificate expiry, and synthetic **end-to-end** checks (search and retrieve a test item).
+- Key MA checks: service states, indexing and archiving **queue lengths** (MSMQ), storage and index volume free space, SQL connectivity and blocking, event log errors from the MA source, certificate expiry, and synthetic **end-to-end** checks (search and retrieve a test item).
 - **Blackbox probes** test from the outside: HTTP(S), TCP ports and DNS, which catches what internal metrics miss.
 
 ## The incident loop
@@ -173,7 +173,7 @@ A sensible pair of alerts: **page** when the budget burns at ~14x for 5 minutes 
 :::
 
 :::try Your turn
-For the EV search service pick an SLI, a 30-day SLO, compute its error budget in minutes, and propose one page alert and one ticket alert (with the thresholds).
+For the MA search service pick an SLI, a 30-day SLO, compute its error budget in minutes, and propose one page alert and one ticket alert (with the thresholds).
 :::
 
 :::quiz

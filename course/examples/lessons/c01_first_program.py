@@ -1,5 +1,5 @@
-# Lesson C1: your first program. Facts about one Enterprise Vault server.
-server = "EV01"
+# Lesson C1: your first program. Facts about one Acme MailArchive server.
+server = "MA01"
 service = "Indexing"
 status = "Stopped"
 minutes_down = 42

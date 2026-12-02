@@ -147,10 +147,10 @@ docker rm -f c1 c2 c3 > /dev/null; docker network rm lab6net > /dev/null
 ## A worked solution and common mistakes
 
 ```run
-cd ~/lab/evapp 2>/dev/null || { mkdir -p ~/lab/evapp/site && cd ~/lab/evapp; }
-echo "<h1>EV</h1>" > site/index.html
+cd ~/lab/maapp 2>/dev/null || { mkdir -p ~/lab/maapp/site && cd ~/lab/maapp; }
+echo "<h1>MA</h1>" > site/index.html
 cat > compose.yaml <<'EOF'
-name: evapp2
+name: maapp2
 services:
   web:
     image: busybox

@@ -18,7 +18,7 @@ sub: Companion to chapter 11. Structure a real project, unit-test the tools, add
 The most common mistake is one 400-line file where prompts, tool code, the loop and API calls are mixed. Separate them:
 
 ```text
-ev_agent/
+ma_agent/
 ├── tools.py       # plain functions: read_log, check_host (no model code)
 ├── schemas.py     # tool schemas and validation
 ├── model.py       # the ONLY place that talks to the model API (easy to replace with a fake)
@@ -33,7 +33,7 @@ The key idea: **the model is a dependency you can inject.** The agent takes any 
 ## 2. Build it
 
 ```run
-mkdir -p ~/lab/ai/ev_agent/tests && cd ~/lab/ai/ev_agent
+mkdir -p ~/lab/ai/ma_agent/tests && cd ~/lab/ai/ma_agent
 cat > tools.py <<'EOF'
 LOGS = {"indexing": ["09:12:18 ERROR SQL connection timeout (SQL01)", "09:12:35 ERROR Indexing task aborted"],
         "storage": ["09:00:00 INFO Storage service started"]}
@@ -123,7 +123,7 @@ echo "project files:"; ls
 A **fake model** returns scripted decisions, so we can test the loop, error handling and limits **without any API**. We use Python's built-in `unittest`.
 
 ```run
-cd ~/lab/ai/ev_agent
+cd ~/lab/ai/ma_agent
 cat > tests/test_agent.py <<'EOF'
 import sys, unittest
 sys.path.insert(0, "..")
@@ -189,7 +189,7 @@ Each test names a behaviour. When you change the loop, these run in a fraction o
 Every run should leave a **trace**: what the model decided, what each tool returned, how long and how many tokens. Without it you cannot debug a failure you did not see happen.
 
 ```run
-cd ~/lab/ai/ev_agent
+cd ~/lab/ai/ma_agent
 cat > demo_trace.py <<'EOF'
 from agent import run_agent
 class Scripted:

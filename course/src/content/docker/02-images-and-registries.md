@@ -47,14 +47,14 @@ A **tag** is a movable label. `latest` is whatever was pushed last, so a rebuild
 Tagging gives an image another name; it does not copy data:
 
 ```run
-docker tag busybox ev-tools:1.0
-docker tag busybox ev-tools:latest
-docker image ls ev-tools --format '{{.Repository}}:{{.Tag}}' | sort
-docker image inspect ev-tools:1.0 busybox --format '{{.Id}}' | uniq | wc -l
-docker rmi ev-tools:1.0 ev-tools:latest | sed 's/sha256:.*/.../'
+docker tag busybox ma-tools:1.0
+docker tag busybox ma-tools:latest
+docker image ls ma-tools --format '{{.Repository}}:{{.Tag}}' | sort
+docker image inspect ma-tools:1.0 busybox --format '{{.Id}}' | uniq | wc -l
+docker rmi ma-tools:1.0 ma-tools:latest | sed 's/sha256:.*/.../'
 ```
 
-The two `ev-tools` tags and `busybox` all point to one image ID (the `uniq` count is 1).
+The two `ma-tools` tags and `busybox` all point to one image ID (the `uniq` count is 1).
 
 ## Registries
 
@@ -62,9 +62,9 @@ A **registry** stores and serves images. **Docker Hub** is the public default. C
 
 ```term
 $ docker login registry.example.com
-$ docker tag ev-tools:1.0 registry.example.com/ops/ev-tools:1.0
-$ docker push registry.example.com/ops/ev-tools:1.0
-$ docker pull registry.example.com/ops/ev-tools:1.0
+$ docker tag ma-tools:1.0 registry.example.com/ops/ma-tools:1.0
+$ docker push registry.example.com/ops/ma-tools:1.0
+$ docker pull registry.example.com/ops/ma-tools:1.0
 ```
 
 A registry is just an HTTP server speaking a standard API (the OCI distribution spec). You can run your own with `docker run -d -p 5000:5000 registry:2` and push to `localhost:5000/name:tag`.

@@ -18,7 +18,7 @@
   <p>When you investigate a failing server you keep facts in your head: which server, which service, what state, how long it has been down. A program does the same with <b>variables</b>. A variable is a <b>labelled box</b>. You write the label on the left and the value on the right, joined by <code>=</code>. In Python <code>=</code> means "put this value into the box", not "is equal to".</p>
   <p>Values come in a few basic kinds:</p>
   <div class="tblwrap"><table class="tbl"><thead><tr><th>Kind</th><th>Example</th><th>Used for</th></tr></thead><tbody>
-    <tr><td>Text (a "string")</td><td><code>"EV01"</code></td><td>names, messages. Always inside quotes</td></tr>
+    <tr><td>Text (a "string")</td><td><code>"MA01"</code></td><td>names, messages. Always inside quotes</td></tr>
     <tr><td>Whole number</td><td><code>42</code></td><td>counts, minutes</td></tr>
     <tr><td>Decimal number</td><td><code>0.7</code></td><td>measurements, averages</td></tr>
     <tr><td>True or False</td><td><code>True</code></td><td>yes/no answers (a "boolean")</td></tr>
@@ -31,7 +31,7 @@
 
   <h3>Line by line</h3>
   <ul>
-    <li><code>server = "EV01"</code> creates a box labelled <code>server</code> holding the text EV01. The next three lines do the same for the service, its status and the minutes down.</li>
+    <li><code>server = "MA01"</code> creates a box labelled <code>server</code> holding the text MA01. The next three lines do the same for the service, its status and the minutes down.</li>
     <li><code>print("Checking", server)</code> prints the word Checking and then the value of <code>server</code>, separated by a space. Notice that <code>"Checking"</code> is in quotes (literal text) but <code>server</code> is not (a variable to look up).</li>
     <li><code>message = f"{service} on {server} is {status}"</code> builds one sentence from three variables and stores it in a new box.</li>
     <li><code>hours_down = minutes_down / 60</code> does arithmetic: <code>/</code> divides. <code>+</code> adds, <code>-</code> subtracts, <code>*</code> multiplies.</li>

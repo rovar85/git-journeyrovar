@@ -98,20 +98,20 @@ $ journalctl -u nginx -f            # follow, like tail -f
 $ journalctl -p err -b              # only errors since this boot
 ```
 
-Classic text logs also live under `/var/log` (for example `/var/log/syslog` or `/var/log/messages`, `/var/log/auth.log`). Your EV analogy: `systemctl` is like the Services console on a Windows EV server, and `journalctl` is like the Event Viewer.
+Classic text logs also live under `/var/log` (for example `/var/log/syslog` or `/var/log/messages`, `/var/log/auth.log`). Your MA analogy: `systemctl` is like the Services console on a Windows MA server, and `journalctl` is like the Event Viewer.
 
 ## Writing your own service
 
 A **unit file** describes a service. Here is a complete one for a small script. Compare with what you learned earlier: it names the user to run as, the command, and what to do on failure.
 
-```ini:/etc/systemd/system/evcheck.service
+```ini:/etc/systemd/system/macheck.service
 [Unit]
-Description=EV health check loop
+Description=MA health check loop
 After=network.target
 
 [Service]
-User=evadmin
-ExecStart=/opt/ev/check.sh
+User=maadmin
+ExecStart=/opt/ma/check.sh
 Restart=on-failure
 RestartSec=5
 
@@ -119,7 +119,7 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
-Then: `sudo systemctl daemon-reload && sudo systemctl enable --now evcheck`. `Restart=on-failure` is the self-healing part: if the script crashes, systemd restarts it five seconds later.
+Then: `sudo systemctl daemon-reload && sudo systemctl enable --now macheck`. `Restart=on-failure` is the self-healing part: if the script crashes, systemd restarts it five seconds later.
 
 <!-- deeper -->
 ## Worked answers and common mistakes
@@ -127,13 +127,13 @@ Then: `sudo systemctl daemon-reload && sudo systemctl enable --now evcheck`. `Re
 The two problems are separate: the service is **stopped now**, and it is **not enabled at boot**. On a real server:
 
 ```term
-$ sudo systemctl start ev-indexing        # fixes "stopped now"
-$ sudo systemctl enable ev-indexing       # fixes "will not come back after a reboot"
-$ sudo systemctl enable --now ev-indexing # both in one command
-$ systemctl status ev-indexing            # verify: "Active: active (running)" and "enabled"
+$ sudo systemctl start ma-indexing        # fixes "stopped now"
+$ sudo systemctl enable ma-indexing       # fixes "will not come back after a reboot"
+$ sudo systemctl enable --now ma-indexing # both in one command
+$ systemctl status ma-indexing            # verify: "Active: active (running)" and "enabled"
 ```
 
-(Example commands: the lab has no systemd. The service name `ev-indexing` is made up.) If it fails to start, read why: `journalctl -u ev-indexing -n 50 --no-pager`.
+(Example commands: the lab has no systemd. The service name `ma-indexing` is made up.) If it fails to start, read why: `journalctl -u ma-indexing -n 50 --no-pager`.
 
 :::warn Common mistakes
 - **Starting a service but never enabling it,** so it dies at the next reboot (or enabling but never starting it).
@@ -153,7 +153,7 @@ $ systemctl status ev-indexing            # verify: "Active: active (running)" a
 :::
 
 :::try Your turn
-The EV indexing service is stopped and will not come back after a reboot. Which two `systemctl` commands fix both problems? Which one command does both?
+The MA indexing service is stopped and will not come back after a reboot. Which two `systemctl` commands fix both problems? Which one command does both?
 :::
 
 :::quiz

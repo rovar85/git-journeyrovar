@@ -3,10 +3,10 @@
   var S=[
     ["Open PowerShell","Click the Start menu, type PowerShell, and open it. A window with a prompt appears. This is where you type commands. (You used it earlier in this project.)","(nothing to type yet)"],
     ["Check that Python is installed","Type the command below and press Enter. You should see something like \"Python 3.12.4\". If Windows says it cannot find python, try py --version. If neither works, install Python from python.org and tick \"Add Python to PATH\" in the installer.","python --version"],
-    ["Make a folder for your work","mkdir creates a folder and cd moves into it.","mkdir ev-agent\ncd ev-agent"],
-    ["Create your first file","This opens Notepad. If it asks whether to create a new file, say yes. Type the one line below, then save and close. If Notepad saves it as hello.py.txt, choose \"All files\" under Save as type and name it hello.py.","notepad hello.py\n\n(type this line in Notepad:)\nprint(\"Hello, Enterprise Vault\")"],
-    ["Run it","You should see your sentence printed back. That is a complete program.","python hello.py\n\nHello, Enterprise Vault"],
-    ["Break it on purpose, then read the error","Change print to prnt in Notepad, save, run again. Read the LAST line of the error first.","python hello.py\n\nTraceback (most recent call last):\n  File \"hello.py\", line 1, in <module>\n    prnt(\"Hello, Enterprise Vault\")\nNameError: name 'prnt' is not defined"]
+    ["Make a folder for your work","mkdir creates a folder and cd moves into it.","mkdir ma-agent\ncd ma-agent"],
+    ["Create your first file","This opens Notepad. If it asks whether to create a new file, say yes. Type the one line below, then save and close. If Notepad saves it as hello.py.txt, choose \"All files\" under Save as type and name it hello.py.","notepad hello.py\n\n(type this line in Notepad:)\nprint(\"Hello, Acme MailArchive\")"],
+    ["Run it","You should see your sentence printed back. That is a complete program.","python hello.py\n\nHello, Acme MailArchive"],
+    ["Break it on purpose, then read the error","Change print to prnt in Notepad, save, run again. Read the LAST line of the error first.","python hello.py\n\nTraceback (most recent call last):\n  File \"hello.py\", line 1, in <module>\n    prnt(\"Hello, Acme MailArchive\")\nNameError: name 'prnt' is not defined"]
   ];
   H.stepper($("#su-step"),S,function(s,i,body){
     body.innerHTML="<p style='margin:.3rem 0'><b>"+(i+1)+". "+esc(s[0])+"</b></p><p style='margin:.3rem 0'>"+esc(s[1])+"</p><div class='pre-out'>"+esc(s[2])+"</div>";
@@ -23,12 +23,12 @@ Q.c16=[
   {q:"What does print(\"That is\", round(hours_down, 2), \"hours\") show when minutes_down is 42?",o:["That is 0.7 hours","That is 42 hours","That is 2520 hours"],a:0,f:"42 divided by 60 is 0.7."},
   {q:"minutes_down is changed to 20. What is is_urgent?",o:["True","False","20"],a:1,f:"20 > 30 is false."},
   {q:"In Python, what does the single = mean?",o:["Is equal to","Put this value into the labelled box","Add"],a:1,f:"= stores a value in a variable. A comparison of equality uses ==."},
-  {q:"Which of these is text (a string)?",o:["\"EV01\"","42","True"],a:0,f:"Text is written inside quotes."}
+  {q:"Which of these is text (a string)?",o:["\"MA01\"","42","True"],a:0,f:"Text is written inside quotes."}
 ];
 Q.c17=[
-  {q:"After servers.append(\"EV03\"), what does len(servers) give?",o:["3","4","5"],a:1,f:"The list started with 3 items and one was added."},
-  {q:"What is servers[0]?",o:["\"EV01\", the first item","\"EV02\", the first item","An error"],a:0,f:"Counting starts at 0."},
-  {q:"After the loop, what is stopped?",o:["[\"EV02\"]","[\"EV01\", \"EV03\"]","[]"],a:1,f:"EV01 and EV03 have status Stopped."},
+  {q:"After servers.append(\"MA03\"), what does len(servers) give?",o:["3","4","5"],a:1,f:"The list started with 3 items and one was added."},
+  {q:"What is servers[0]?",o:["\"MA01\", the first item","\"MA02\", the first item","An error"],a:0,f:"Counting starts at 0."},
+  {q:"After the loop, what is stopped?",o:["[\"MA02\"]","[\"MA01\", \"MA03\"]","[]"],a:1,f:"MA01 and MA03 have status Stopped."},
   {q:"What happens if you ask a dictionary for a label it does not have?",o:["It returns 0","A KeyError","Nothing"],a:1,f:"KeyError: that label is not there. record.get(label) returns None instead."}
 ];
 Q.c18=[
@@ -38,7 +38,7 @@ Q.c18=[
   {q:"What does the indentation tell Python?",o:["Nothing, it is decoration","Which lines belong inside the if or loop above","How fast to run"],a:1,f:"Indented lines are grouped under the line that ends with a colon."}
 ];
 Q.c19=[
-  {q:"What does summarise(get_service_status(\"EV01\", \"Search\")) print?",o:["Search on EV01: Running","Search on EV01: Unknown","An error"],a:1,f:"known.get(service, \"Unknown\") returns Unknown for a missing key."},
+  {q:"What does summarise(get_service_status(\"MA01\", \"Search\")) print?",o:["Search on MA01: Running","Search on MA01: Unknown","An error"],a:1,f:"known.get(service, \"Unknown\") returns Unknown for a missing key."},
   {q:"What is the difference between return and print?",o:["None","return hands a value back to the program. print only shows it to a human","print is faster"],a:1,f:"A tool must return its result so the loop can send it back to the model."},
   {q:"Why does a good docstring matter for an agent tool?",o:["It makes the function run faster","It becomes part of the description a model reads when choosing tools","It is required by Python"],a:1,f:"Models see only the description, so it must be clear."},
   {q:"What does the def line do?",o:["Runs the function","Defines the function so it can be called later","Deletes it"],a:1,f:"Defining does not run. Python just remembers the recipe."}

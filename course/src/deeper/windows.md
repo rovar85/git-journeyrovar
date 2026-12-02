@@ -32,9 +32,9 @@ pwsh -File ans1.ps1
 ```run
 cat > servers1.csv <<'EOF2'
 Name,MemoryGB,Role
-EV02,64,Indexer
+MA02,64,Indexer
 SQL01,128,Database
-EV01,64,Indexer
+MA01,64,Indexer
 WEB01,16,Web
 EOF2
 cat > ans2.ps1 <<'EOF2'

@@ -6,8 +6,8 @@ Work from the bottom layer up and stop at the first failure:
 1. **Cable / Wi-Fi connected?** (`ip -br link` shows `UP`)
 2. **Machine has an IP address?** (`ip -br addr`; a 169.254.x.x address means DHCP failed)
 3. **Gateway reachable?** (`ip route`, then `ping GATEWAY`)
-4. **Name resolves?** (`getent hosts ev-search.corp.local`, `dig`)
-5. **Port 443 reachable?** (`nc -zv ev-search.corp.local 443`)
+4. **Name resolves?** (`getent hosts ma-search.corp.local`, `dig`)
+5. **Port 443 reachable?** (`nc -zv ma-search.corp.local 443`)
 6. **Web page loads?** (`curl -v https://...`; read the status code and any certificate error)
 
 Order matters because each layer depends on the one below: if there is no IP address, checking DNS is a waste of time.
@@ -128,7 +128,7 @@ echo "and on the path:  nft list ruleset / Windows Firewall rules / cloud securi
 :::warn Common mistakes
 - **Equating timeout with "service down".** Refused = reachable but nothing listening; timeout = something is dropping or blocking.
 - **Testing with ping only,** which may be allowed while the application port is blocked (or the reverse).
-- **Testing from the wrong place.** A rule might allow your laptop but block the EV server's subnet.
+- **Testing from the wrong place.** A rule might allow your laptop but block the MA server's subnet.
 - **Forgetting that UDP has no refusal,** so a UDP "open" test cannot be trusted the same way.
 - **Looking only at the host firewall.** Network firewalls, load balancers and cloud security groups are in the path as well.
 :::
@@ -207,7 +207,7 @@ notAfter=Jan  5 00:00:00 2026 GMT
 
 ```run
 cd ~/lab
-openssl req -x509 -newkey rsa:2048 -nodes -keyout t.key -out t.crt -days 1 -subj "/CN=ev01.corp.local" -addext "subjectAltName=DNS:ev01.corp.local" 2>/dev/null
+openssl req -x509 -newkey rsa:2048 -nodes -keyout t.key -out t.crt -days 1 -subj "/CN=ma01.corp.local" -addext "subjectAltName=DNS:ma01.corp.local" 2>/dev/null
 echo "valid for the next 24h?  $(openssl x509 -in t.crt -noout -checkend 86400 >/dev/null && echo yes || echo 'no: expires within 24h')"
 echo "valid for the next 2 days? $(openssl x509 -in t.crt -noout -checkend 172800 >/dev/null && echo yes || echo 'no: expires within 2 days')"
 openssl x509 -in t.crt -noout -ext subjectAltName | tail -1 | sed 's/^ *//'

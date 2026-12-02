@@ -156,6 +156,9 @@ No cap we tried brought the vLLM P99 ITL near the SGLang value. Lower caps moved
 5. The last listing tries six caps. State the result in one sentence, then say what does fix the gaps on this card.
 6. Suppose you must keep vLLM. Which flag, which replica count, and which metric do you set, and how do you prove the fix?
 
+:::note In simple words
+The server was pushed past its limit, and the request cap made it worse. Add capacity, not a cap.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -313,6 +316,9 @@ note: The second run scored each token over the kept set in the trainer too.
 5. Why did the Miles run with top-p 0.95 and top-k 64 end with a lower gap than the run without them?
 6. What does the deterministic mode change about this gap, and what does the temperature change about the value the first engine returns?
 
+:::note In simple words
+The trainer and the engine calculated probabilities differently, so the gap jumped. Make them match.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -477,6 +483,9 @@ note: Each item is one variable to hold fixed.
 5. The two clients send different prompts. Why is that a confound here and not a cause?
 6. Write the benchmark rule that would have prevented this dispute, in four lines.
 
+:::note In simple words
+Different benchmark tools measure slightly differently. Use the same tool when comparing results.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -712,6 +721,9 @@ note: The host and a container do not share a base URL.
 4. Which number in the third run is a finding about the agent, and what did the agent do to earn it?
 5. Rewrite the gate so that an eval that did not run cannot block a pull request as a regression.
 
+:::note In simple words
+The tests failed because they could not reach the model, not because the model was bad.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -889,6 +901,9 @@ The two settings measure two different servers. Fixed lengths measure bursts: a 
 5. One SGLang flag cut its mixed-length tail almost in half. What did it cost, and when would you turn it on?
 6. Decide the renewal: which result, which flag, and which test you put into the contract.
 
+:::note In simple words
+Tests where every prompt has the same length hide problems that real, varied traffic causes.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -1072,6 +1087,9 @@ note: Eight numbered items. The first two explain most of the failures in this r
 5. What was the one real defect, which rule does it break, and how was the fix verified?
 6. Write the release rule: what does the gate read, and what does it do with a failure that the test kit owns?
 
+:::note In simple words
+The low score came from how the test kit built URLs and counted skips, not from the server.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

@@ -79,7 +79,7 @@ Read the output. The most frequent pairs merge first ("i"+"n", then "in"+"d", ..
 |---|---|
 | **Cost and limits are counted in tokens, not words** | English averages roughly 0.75 words per token; code, numbers and non-English text use more tokens per word |
 | **Models are bad at letter-level tasks** | "how many r in strawberry" is hard because the model sees pieces, not letters |
-| **Odd strings behave oddly** | a long ID like `EV-2024-00917` becomes many tokens and is easy to mis-copy |
+| **Odd strings behave oddly** | a long ID like `MA-2024-00917` becomes many tokens and is easy to mis-copy |
 | **Different models, different tokenizers** | counts from one model do not apply to another |
 
 ## 2. Embeddings: tokens become points in space

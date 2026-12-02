@@ -16,7 +16,7 @@ sub: The file system tree, paths, and creating, copying, moving and deleting.
 
 Windows has `C:` and `D:`. Linux has a **single tree** that starts at the root, written `/`. Other disks are attached ("mounted") onto folders in that tree. Everything, including devices and running programs, appears as a file or folder somewhere in it. The standard layout is the same on almost every distribution, so learn it once:
 
-| Folder | What lives there | Enterprise Vault connection |
+| Folder | What lives there | Acme MailArchive connection |
 |---|---|---|
 | `/home` | each user's personal files (`/home/student`) | your scripts and notes |
 | `/etc` | system and application **configuration** files | where settings of Linux services live |
@@ -31,25 +31,25 @@ Windows has `C:` and `D:`. Linux has a **single tree** that starts at the root, 
 
 Your **home directory** is written `~`. This lesson works in a small pretend server folder:
 
-@setup evlab
+@setup malab
 
 ```run
 pwd
 ls
-ls ev
+ls ma
 ```
 
 ## Paths: where is it?
 
 A **path** is the address of a file or folder.
 
-- An **absolute path** starts with `/` and works from anywhere: `/home/student/lab/ev/logs/indexing.log`.
-- A **relative path** does not start with `/`. It is measured from where you are now: `ev/logs/indexing.log`.
+- An **absolute path** starts with `/` and works from anywhere: `/home/student/lab/ma/logs/indexing.log`.
+- A **relative path** does not start with `/`. It is measured from where you are now: `ma/logs/indexing.log`.
 
 Three special names help: `.` is "here", `..` is "the parent folder", and `~` is your home. `cd` ("change directory") moves you around:
 
 ```run
-cd ev/logs
+cd ma/logs
 pwd
 cd ..
 pwd
@@ -71,10 +71,10 @@ Quote or escape file names that contain spaces: `cd "My Documents"`. Better stil
 ## Looking around
 
 ```run
-ls -l --time-style=long-iso ev
+ls -l --time-style=long-iso ma
 ls -a
-ls -R docs ev/config
-ls -lh --time-style=long-iso ev/logs
+ls -R docs ma/config
+ls -lh --time-style=long-iso ma/logs
 ```
 
 - `-l` long format: permissions, owner, size, date, name.
@@ -85,8 +85,8 @@ ls -lh --time-style=long-iso ev/logs
 `file` tells you what kind of file something is, and `stat` shows everything the system knows about it:
 
 ```run
-file ev/config/evault.conf ev/scripts/check.sh
-stat -c '%n  size=%s bytes  owner=%U' ev/config/evault.conf
+file ma/config/arcsvc.conf ma/scripts/check.sh
+stat -c '%n  size=%s bytes  owner=%U' ma/config/arcsvc.conf
 ```
 
 ## Creating things
@@ -105,7 +105,7 @@ ls -R reports
 
 ```run
 cp docs/notes.txt docs/notes-backup.txt
-cp -r ev/config reports/config-copy
+cp -r ma/config reports/config-copy
 mv docs/notes-backup.txt reports/
 mv reports/notes-backup.txt reports/backup-notes.txt
 ls docs reports
@@ -142,11 +142,11 @@ The shell expands patterns *before* running the command:
 | `{a,b}` | either word (brace expansion) |
 
 ```run
-ls ev/logs/*.log
+ls ma/logs/*.log
 ls docs/n*
 ls docs/?otes.txt
-ls ev/{logs,config}
-echo ev/logs/*.log
+ls ma/{logs,config}
+echo ma/logs/*.log
 ```
 
 The last line shows what really happens: `echo` receives the already-expanded list of file names. The command never sees the `*`.
@@ -163,7 +163,7 @@ find . -name "*.conf" -o -name "*.sh"
 
 :::try Your turn
 1. Make a folder `practice`, create three empty files in it with one command (`touch practice/{a,b,c}.txt`), then list it.
-2. Copy `ev/logs` into `practice/` and rename the copy `logs-old`.
+2. Copy `ma/logs` into `practice/` and rename the copy `logs-old`.
 3. Use `find` to list every file whose name ends in `.log`. How many are there?
 4. Before deleting `practice`, list what is inside with `ls -R practice`. Then remove it.
 :::
@@ -178,11 +178,11 @@ mkdir practice
 touch practice/{a,b,c}.txt
 ls practice
 echo "--- 2: copy a folder and rename the copy"
-cp -r ev/logs practice/
+cp -r ma/logs practice/
 mv practice/logs practice/logs-old
 ls practice
-echo "--- 3: how many .log files exist under ev?"
-find ev -name "*.log" | wc -l
+echo "--- 3: how many .log files exist under ma?"
+find ma -name "*.log" | wc -l
 echo "--- 4: look before you delete"
 ls -R practice
 rm -r practice

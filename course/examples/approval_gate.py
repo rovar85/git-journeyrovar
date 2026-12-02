@@ -31,9 +31,9 @@ def run_tool(tool, args, human_approves=lambda tool, args: False):
     return {"ok": True, "note": f"(pretend we ran {tool})"}
 
 if __name__ == "__main__":
-    print(run_tool("get_service_status", {"server": "EV01"}))                  # read-only: allowed
-    print(run_tool("restart_service", {"server": "EV01"}))                     # no human approval: denied
-    print(run_tool("restart_service", {"server": "EV01"}, lambda t, a: True))  # a human said yes: allowed
+    print(run_tool("get_service_status", {"server": "MA01"}))                  # read-only: allowed
+    print(run_tool("restart_service", {"server": "MA01"}))                     # no human approval: denied
+    print(run_tool("restart_service", {"server": "MA01"}, lambda t, a: True))  # a human said yes: allowed
     print(run_tool("delete_data", {"all": True}, lambda t, a: True))           # forbidden, even with approval
     print(run_tool("send_email", {"to": "someone"}))                           # unknown tool: denied
     print()

@@ -14,7 +14,7 @@ sub: Turn commands into reusable scripts with variables, conditions, loops and f
 
 ## Your first script
 
-@setup evlab
+@setup malab
 
 A **script** is a text file of commands. The first line, the **shebang** `#!/bin/bash`, says which program should run it.
 
@@ -74,8 +74,8 @@ else
 fi
 EOF
 chmod +x check_file.sh
-./check_file.sh ev/logs/indexing.log
-./check_file.sh ev
+./check_file.sh ma/logs/indexing.log
+./check_file.sh ma
 ./check_file.sh nothing; echo "exit code: $?"
 ```
 
@@ -84,7 +84,7 @@ Common tests: `-f` file exists, `-d` folder, `-z` string empty, `-n` not empty, 
 ## Loops
 
 ```run
-for f in ev/logs/*.log; do
+for f in ma/logs/*.log; do
   errors=$(grep -c ERROR "$f")
   echo "$f: $errors errors"
 done
@@ -92,7 +92,7 @@ done
 n=3
 while [ $n -gt 0 ]; do echo "countdown $n"; n=$((n-1)); done
 
-for host in EV01 SQL01 FS01; do echo "would ping $host"; done
+for host in MA01 SQL01 FS01; do echo "would ping $host"; done
 ```
 
 ## Functions and case
@@ -102,8 +102,8 @@ cat > svc.sh <<'EOF'
 #!/bin/bash
 say() { echo "[$(basename "$0")] $*"; }
 case "$1" in
-  start) say "starting EV services" ;;
-  stop)  say "stopping EV services" ;;
+  start) say "starting MA services" ;;
+  stop)  say "stopping MA services" ;;
   *)     say "usage: start|stop"; exit 1 ;;
 esac
 EOF
@@ -137,7 +137,7 @@ EOF
 bash unsafe.sh; echo "exit code: $?"
 ```
 
-A practical script: a mini health report for the pretend EV server.
+A practical script: a mini health report for the pretend MA server.
 
 ```run
 cat > report.sh <<'EOF'
@@ -154,7 +154,7 @@ if [ "$errors" -gt 0 ]; then
 fi
 EOF
 chmod +x report.sh
-./report.sh ev/logs/indexing.log; echo "exit code: $?"
+./report.sh ma/logs/indexing.log; echo "exit code: $?"
 ```
 
 Exit code 1 is how a script tells another program (a scheduler, Jenkins, Ansible) that something failed. This simple idea underlies all automation.
@@ -177,8 +177,8 @@ fi
 echo "ok: $dir uses ${used} KB (limit ${limit} KB)"
 EOF
 chmod +x disk_check.sh
-./disk_check.sh ev 100000; echo "exit code: $?"
-./disk_check.sh ev 1; echo "exit code: $?"
+./disk_check.sh ma 100000; echo "exit code: $?"
+./disk_check.sh ma 1; echo "exit code: $?"
 ./disk_check.sh 2>&1 | head -1; echo "exit code: ${PIPESTATUS[0]}"
 ```
 
@@ -203,7 +203,7 @@ The three runs show the three outcomes: under the limit (exit 0), over the limit
 :::
 
 :::try Your turn
-Write `disk_check.sh` that takes a folder, and exits 1 with a message if `du -s` of that folder exceeds a limit you pass as the second argument. Test it with `ev` and a tiny limit.
+Write `disk_check.sh` that takes a folder, and exits 1 with a message if `du -s` of that folder exceeds a limit you pass as the second argument. Test it with `ma` and a tiny limit.
 :::
 
 :::quiz

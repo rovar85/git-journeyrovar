@@ -25,8 +25,8 @@ Playbooks live in Git and are read by many people. Database passwords, API token
 ```run
 mkdir -p ~/lab/ans4/group_vars && cd ~/lab/ans4
 cat > inventory.ini <<'EOF'
-[evservers]
-ev01 ansible_host=127.0.0.1 ansible_port=2222
+[maservers]
+ma01 ansible_host=127.0.0.1 ansible_port=2222
 [all:vars]
 ansible_user=student
 ansible_ssh_private_key_file=~/sshlab/client_key
@@ -64,21 +64,21 @@ Vault-encrypted `group_vars` files load automatically like any other variable fi
 cd ~/lab/ans4
 mv group_vars/secrets.yml group_vars/all.yml
 cat > use.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   gather_facts: false
   tasks:
     - name: Write a connection file containing the secret
       ansible.builtin.copy:
-        dest: /tmp/ev-conn.ini
+        dest: /tmp/ma-conn.ini
         content: |
           [db]
-          user=evsvc
+          user=masvc
           password={{ db_password }}
         mode: "0600"
       no_log: true
 
     - name: Prove the secret reached the host without printing it here
-      ansible.builtin.command: grep -c "^password=" /tmp/ev-conn.ini
+      ansible.builtin.command: grep -c "^password=" /tmp/ma-conn.ini
       register: found
       changed_when: false
 
@@ -87,7 +87,7 @@ cat > use.yml <<'EOF'
         msg: "password line present: {{ found.stdout == '1' }}"
 EOF
 ansible-playbook use.yml | grep -E "TASK|changed:|msg|ok=" | sed 's/ \*\*\*.*//'
-ssh ev01 'stat -c "%a %n" /tmp/ev-conn.ini; rm -f /tmp/ev-conn.ini'
+ssh ma01 'stat -c "%a %n" /tmp/ma-conn.ini; rm -f /tmp/ma-conn.ini'
 ```
 
 `no_log: true` stops Ansible printing a task's arguments and results (on failure it would otherwise show the secret in the log). The remote file is `0600`: secrets in files need strict permissions (Linux track). Never use `debug` to print a secret.
@@ -127,18 +127,18 @@ cd ~/lab/ans4
 ansible-vault encrypt_string 'S3cr3t-single-value' --name 'api_token' | head -3 | cut -c1-70
 ansible-vault encrypt_string 'S3cr3t-single-value' --name 'api_token' > group_vars/token.yml
 cat > use2.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   gather_facts: false
   tasks:
     - name: Write the token to a private file
       ansible.builtin.copy:
-        dest: /tmp/ev-token.txt
+        dest: /tmp/ma-token.txt
         content: "{{ api_token }}\n"
         mode: "0600"
       no_log: true
 EOF
 ansible-playbook use2.yml | grep -E "ok="
-ssh ev01 'stat -c "%a %n" /tmp/ev-token.txt; rm -f /tmp/ev-token.txt'
+ssh ma01 'stat -c "%a %n" /tmp/ma-token.txt; rm -f /tmp/ma-token.txt'
 ```
 
 The encrypted string (`!vault |` followed by ciphertext) is safe to commit; only the vault password decrypts it. The result file is `0600`.
@@ -159,7 +159,7 @@ The encrypted string (`!vault |` followed by ciphertext) is safe to commit; only
 :::
 
 :::try Your turn
-Use `ansible-vault encrypt_string` to encrypt a single value, paste the result into a variables file, and use it in a playbook that writes it to a `0600` file on `ev01`.
+Use `ansible-vault encrypt_string` to encrypt a single value, paste the result into a variables file, and use it in a playbook that writes it to a `0600` file on `ma01`.
 :::
 
 :::quiz

@@ -140,6 +140,9 @@ On a GB10 that other programs share, start SGLang in a container with a memory l
 4. Nine bursts of the driver line fell on one day. What does the manual claim about them, and what would it take to tie one burst to one start?
 5. Which alert do you keep and which do you remove, and what is the start procedure for this machine from now on?
 
+:::note In simple words
+A machine-wide memory guard paused the server; there was no leak.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -317,6 +320,9 @@ Past its peak, BF16 completed fewer requests as we offered more: 2.01 per second
 5. Define the capacity of this card for a target of one second and 100 ms, from the evidence.
 6. Write the rate test you would run instead, and the stopping rule that tells you a point is above capacity.
 
+:::note In simple words
+A test that ends on time does not prove the server kept up. Check how long requests waited.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -571,6 +577,9 @@ note: Masked bytes equal, relocations match, and the status is still fail. Read 
 5. A candidate with one wrong table entry has equal masked bytes and matching relocations. What check catches it?
 6. Write the acceptance rule for a rebuilt function, in order.
 
+:::note In simple words
+Looking similar is not proof of being equal. Test the rebuilt function's behaviour properly.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -724,6 +733,9 @@ note: Two definitions from the watchdog page.
 5. Lay out the three places eval can run, with the cost and the limit of each, and pick one for a long run on this machine.
 6. Write the gate that every eval configuration passes before it joins a long run, and the signal that proves it passed.
 
+:::note In simple words
+The evaluation failed before training even started, which points to the setup, not the model.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -829,12 +841,12 @@ note: One side has the record and the other side has nothing, and the limitation
   "changes": [
     {
       "entity": "evidence",
-      "key": "ev_142cc943d8259d42ce5d62ad5eb0417fcde4de4ee9a20afbfe1fdbc51ed3d259",
+      "key": "ma_142cc943d8259d42ce5d62ad5eb0417fcde4de4ee9a20afbfe1fdbc51ed3d259",
       "classification": "unknown",
       "conclusion_kind": "unresolved_branch",
       "left_evidence_ids": [],
       "right_evidence_ids": [
-        "ev_142cc943d8259d42ce5d62ad5eb0417fcde4de4ee9a20afbfe1fdbc51ed3d259"
+        "ma_142cc943d8259d42ce5d62ad5eb0417fcde4de4ee9a20afbfe1fdbc51ed3d259"
       ],
       "left_digest": null,
       "right_digest": "142cc943d8259d42ce5d62ad5eb0417fcde4de4ee9a20afbfe1fdbc51ed3d259",
@@ -917,6 +929,9 @@ note: Read the code, the path in the message, and the retryable flag.
 4. The old bundle was refused with `retryable: false`. Which record failed, why that one, and what does the team do with evidence it saved under the old release?
 5. Write the aggregation rule for the nightly job, and say which tool answers the question it was trying to ask.
 
+:::note In simple words
+The job only checked that the tool started, not whether the comparison passed. Read the actual result.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -1090,6 +1105,9 @@ The pause log holds 1,005 pauses, each with its resume, up to 2026-10-22.
 5. The chaos lesson asks for a safety plane with a kill switch and blast-radius limits. Where does this guard sit in that design, and what does it lack?
 6. You must state the cause in the postmortem. What can you write, and what must you not write?
 
+:::note In simple words
+The cause was not found, so the fix treats heat as a budget and pauses work before it overheats.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

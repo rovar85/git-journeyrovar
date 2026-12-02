@@ -17,8 +17,8 @@
   <h3>The idea</h3>
   <p>One variable holds one fact. Real investigations have many facts. Python gives you two containers that cover most needs:</p>
   <ul>
-    <li>A <b>list</b> is a numbered shelf: <code>["EV01", "EV02", "SQL01"]</code>. Order matters, and counting starts at <b>0</b>, so the first item is <code>servers[0]</code>. Useful when you have a collection: servers, log lines, test cases.</li>
-    <li>A <b>dictionary</b> is a form with labelled fields: <code>{"server": "EV01", "status": "Stopped"}</code>. You look things up by label, not by position: <code>record["status"]</code>. Useful when you describe one thing in detail.</li>
+    <li>A <b>list</b> is a numbered shelf: <code>["MA01", "MA02", "SQL01"]</code>. Order matters, and counting starts at <b>0</b>, so the first item is <code>servers[0]</code>. Useful when you have a collection: servers, log lines, test cases.</li>
+    <li>A <b>dictionary</b> is a form with labelled fields: <code>{"server": "MA01", "status": "Stopped"}</code>. You look things up by label, not by position: <code>record["status"]</code>. Useful when you describe one thing in detail.</li>
   </ul>
   <p>Put them together and you can describe a whole environment: a <b>list of dictionaries</b>, one per server. This is exactly the shape of the data that tools return and that language models read. When people say "JSON", they mean this notation (lists and dictionaries, written with quotes and braces). It is how programs pass structured information to each other.</p>
 
@@ -27,7 +27,7 @@
 
   <h3>Line by line</h3>
   <ul>
-    <li><code>servers.append("EV03")</code> adds an item at the end of the list. <code>len(servers)</code> counts the items. That is why it prints 4.</li>
+    <li><code>servers.append("MA03")</code> adds an item at the end of the list. <code>len(servers)</code> counts the items. That is why it prints 4.</li>
     <li><code>record = {...}</code> creates a dictionary. <code>None</code> is Python's word for "nothing here", used for <code>error</code> when there is no error.</li>
     <li><code>record["status"]</code> looks up the value labelled <code>status</code>. <code>record["checked_at"] = "09:14"</code> adds a new field.</li>
     <li><code>fleet</code> is a list of three dictionaries. <code>fleet</code> spans several lines because brackets let Python continue on the next line.</li>

@@ -22,7 +22,7 @@ A language model reads everything as text and **cannot reliably distinguish your
 
 ## 2. Threat model: ask four questions
 
-| Question | For an EV support agent |
+| Question | For an MA support agent |
 |---|---|
 | **What can it touch (assets)?** | mailbox archives, config, credentials, the ability to restart services |
 | **Who can put text in front of it (entry points)?** | users, archived email content, tickets, web pages, tool outputs, other agents |
@@ -103,7 +103,7 @@ In run 1, the model was fooled and, because the agent held **powerful tools**, t
 | **Least privilege per task** | give each task only the tools and data it needs; a ticket summariser has no email tool and no access to secrets | `allowed_tools = {"read_ticket"}` |
 | **Separate read and write** | reading untrusted content happens in an agent with no side-effect tools; a separate, trusted step acts | a "quarantined" summariser feeds a structured result to the actor |
 | **Human approval for risky actions** | irreversible or external actions need a person to confirm, shown exactly what will happen | approval gate (next section) |
-| **Allow-lists** | tools, arguments, domains and paths from fixed lists | email only to `@company.com`; read only under `/var/log/ev` |
+| **Allow-lists** | tools, arguments, domains and paths from fixed lists | email only to `@company.com`; read only under `/var/log/ma` |
 | **Output validation** | schema and business rules on every tool call | reject `to` addresses outside the company |
 | **Egress control** | block outbound network except approved hosts | firewall/proxy rules (Networking track) |
 | **Secrets out of reach** | credentials never in the context; tools use credentials internally, scoped per user | no password in notes the agent can read |

@@ -157,8 +157,8 @@ for p, (got, best) in sorted(by_pillar.items(), key=lambda kv: kv[1][0] / kv[1][
 total = 100 * sum(g for g, _ in by_pillar.values()) / sum(b for _, b in by_pillar.values())
 print(f"\noverall: {total:.0f}%\n")
 print("top gaps (risk = weight x missing score):")
-for risk, pillar, q, ev in sorted(gaps, reverse=True)[:5]:
-    print(f"  risk {risk:2}  [{pillar}] {q}\n           evidence: {ev}")
+for risk, pillar, q, ma in sorted(gaps, reverse=True)[:5]:
+    print(f"  risk {risk:2}  [{pillar}] {q}\n           evidence: {ma}")
 PY
 python3 score.py
 ```

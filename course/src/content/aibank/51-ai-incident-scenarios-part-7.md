@@ -115,6 +115,9 @@ load/pd-swap/c32-s1: Successful requests: 128 |Total generated tokens: 16384 |To
 5. Write the rule that your benchmark kit applies before it prints a throughput number.
 6. When is a prefill-decode split worth its new failure modes, and what measurement must exist before you keep one?
 
+:::note In simple words
+The test counted failures as successes, so there is no real result. Do not report one.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -295,6 +298,9 @@ The BF16 engine stays at about 0.0076 even against FP32, so the BF16 rounding of
 5. Predict from the dtype table what FP16 on the engine alone does to the gap.
 6. Write the manifest that every run records before it starts, and the rule for reporting a change.
 
+:::note In simple words
+The claimed 12% speed-up was within normal noise, so it was withdrawn.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -447,6 +453,9 @@ note: Symptom, cause, status and section, in that order.
 4. Design the alert: which signal pages a person, which signal is a diagnostic, and where does the driver line go?
 5. Which runbook turns this page into a five-minute check instead of an investigation?
 
+:::note In simple words
+The alert fired on normal startup lines. Alert on real failures, not on routine messages.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -638,6 +647,9 @@ note: Six instructions. Count the ones that transfer control to another function
 5. What evidence in the same record settles whether the function makes a call? Write the sentence that the report should carry instead.
 6. If no facet settled the question, what would you record, and what would close it?
 
+:::note In simple words
+An empty result from a tool does not prove "there are none". Check what the tool could actually see.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -783,6 +795,9 @@ Then read the startup log. The warning `Using KV cache scaling factor 1.0` means
 4. Every interval in the accuracy table overlaps. What does that prove, and what can 500 questions not rule out?
 5. The production checkpoint carries calibrated scales. Give the three checks, in order, that prove the running server uses them.
 
+:::note In simple words
+The cache used a default scale because the real ones were never loaded. Check the log and test accuracy.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -933,6 +948,9 @@ Nothing was filed upstream.
 4. Both failures stop in one call of the scheduler. Which two changes made the fault disappear, and what does each one cost?
 5. Order the fixes: a larger pool, a different policy, graphs off, launch blocking. Which do you ship, which do you test, and which never goes to production?
 
+:::note In simple words
+The cache was too small for returning users, so it kept throwing out what it needed. Size it for real use.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::

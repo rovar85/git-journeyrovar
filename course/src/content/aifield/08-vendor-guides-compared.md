@@ -53,7 +53,7 @@ mkdir -p ~/lab/aifield && cd ~/lab/aifield
 cat > orchestration.py <<'EOF'
 # --- three specialist "agents" (stand-ins for model-backed agents with narrow tools) -----------
 def billing_agent(msg):   return "billing: refund of 25.00 queued"
-def tech_agent(msg):      return "technical: restarted the indexing service on EV01"
+def tech_agent(msg):      return "technical: restarted the indexing service on MA01"
 def faq_agent(msg):       return "faq: opening hours are 09:00-17:00"
 
 def classify(msg):

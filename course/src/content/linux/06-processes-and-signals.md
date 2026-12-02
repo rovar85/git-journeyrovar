@@ -191,7 +191,7 @@ pkill -f "sleep 301"
 :::
 
 :::ask Your turn
-The EV indexing service hangs and `kill PID` does nothing. Walk through what you would try, in order, and say why `kill -9` is the last resort.
+The MA indexing service hangs and `kill PID` does nothing. Walk through what you would try, in order, and say why `kill -9` is the last resort.
 :::
 
 :::quiz

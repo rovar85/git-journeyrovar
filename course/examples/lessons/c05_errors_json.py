@@ -2,12 +2,12 @@
 import json
 
 def test_sql_connectivity(server):
-    if not server.startswith("EV"):
+    if not server.startswith("MA"):
         raise ValueError(f"unknown server: {server}")
-    reachable = server != "EV03"
+    reachable = server != "MA03"
     return {"server": server, "reachable": reachable, "error": None if reachable else "timeout after 15s"}
 
-for name in ["EV01", "EV03", "WEB9"]:
+for name in ["MA01", "MA03", "WEB9"]:
     try:
         result = test_sql_connectivity(name)
     except ValueError as problem:

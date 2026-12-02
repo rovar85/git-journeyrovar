@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A language model scores a sentence as the product of the probability of each word. For long sentences the score is exactly zero, and two long sentences can no longer be compared. What went wrong, and what do you compute instead?
 
+:::note In simple words
+Multiplying lots of tiny chances together makes a number so small the computer rounds it to zero. Adding their logarithms instead keeps a usable number.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -66,6 +69,9 @@ A longer sentence has a more negative sum even when every word is likely. To com
 
 A regression report shows a negative R-squared on the test set. A teammate says the metric code must be broken, because R-squared lives between 0 and 1. How do you answer?
 
+:::note In simple words
+The score asks "are you better than just guessing the average every time?" Below zero means the model is worse than that lazy guess.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -117,6 +123,9 @@ The model was fit on the training set. On the test set, a model that overfit the
 
 A colleague builds a dense layer that takes 784 inputs and gives 128 outputs. The first forward pass stops with a shape error. Which dimensions does the weight matrix need, and how do you read an error like this one?
 
+:::note In simple words
+A layer is a grid of numbers that must fit the input like a plug fits a socket. The error tells you which side of the plug is the wrong size.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -180,6 +189,9 @@ print(A * B)
 print(A @ B)
 ```
 
+:::note In simple words
+One operator multiplies matching boxes one by one; the other mixes rows with columns, which is what a neural layer really does.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -237,6 +249,9 @@ A dense layer computes an activation of W times x plus b. Each output mixes all 
 
 A from-scratch cross-entropy passes its unit tests on small logits. On real batches the loss comes back as inf. You print the batch and one logit vector is [100, 101, 102]. Walk me through the cause and the fix, and say why the fix is not an approximation.
 
+:::note In simple words
+The exponential of a big number is too large for the computer to store, so it becomes "infinity". Subtracting the biggest value first keeps every number small and gives the same answer.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -295,6 +310,9 @@ This is the log-sum-exp trick. A framework loss that takes logits fuses these tw
 
 A teammate standardizes the whole table with a scaler, then splits it into training, validation and test rows, and reports a test score. In production the score is well below that number. Name the fault in the pipeline and describe a setup where the test number predicts production.
 
+:::note In simple words
+The model secretly peeked at the test data while it was being prepared, so the test score was too good to be true. Split the data first, then prepare it.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -349,6 +367,9 @@ The test set is a hold-out guarantee. After you look at its score and change the
 
 A binary classifier reports 95 percent accuracy on a dataset where 95 percent of the rows are negative. The product owner is happy. You are not. Which numbers do you ask for, and how do you choose the decision threshold for this product?
 
+:::note In simple words
+If almost everything is "no", a model that always says "no" looks great while catching nothing. Look at how many of the rare "yes" cases it actually finds.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -403,6 +424,9 @@ AUC-ROC plots the true positive rate against the false positive rate at every th
 
 A language model has a vocabulary of V tokens. On a held-out text, its mean cross-entropy per token, measured in nats, equals the natural log of V. Estimate the perplexity and say what the number tells you about the model.
 
+:::note In simple words
+Perplexity is "how many words is the model choosing between, on average". If that equals the whole vocabulary, it is guessing blindly.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -454,6 +478,9 @@ The loss is ln V. The exponential of ln V is V. Uniform logits over V tokens giv
 
 A node in a classification tree holds 6 cats and 4 dogs. Give its Gini impurity and its entropy in bits, and explain how a tree uses either number to choose a split.
 
+:::note In simple words
+Both numbers measure how mixed a group is. A group of only one class scores zero; a 60/40 mix scores high, and the tree looks for splits that make groups purer.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -519,6 +546,9 @@ def __mul__(self, other):
 
 A contributor replaces both `+=` with `=`, with the comment that a gradient should be set, not added. The XOR training loop still runs and the loss still falls. What did the change break, and how do you prove it in one small test?
 
+:::note In simple words
+When one value is used in two places, both places send blame back to it. You must add the blame from each place, not keep only the last one.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -572,6 +602,9 @@ Because gradients add, the training loop must set every `grad` back to 0.0 befor
 
 Automatic differentiation can push derivatives forward from the inputs or pull them backward from the output. Training frameworks pick the backward direction. Why, and in which situation would the forward direction be the better choice?
 
+:::note In simple words
+A network has millions of knobs but one score. Working backwards from that one score finds how every knob should move in a single pass.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -624,6 +657,9 @@ Forward mode fits a function with one or two inputs and a large output, because 
 
 Your classifier trains on a cross-entropy loss. A reviewer asks why you do not train on the KL divergence between the labels and the predictions instead. Explain how the two quantities relate and what would change, if anything, in training.
 
+:::note In simple words
+Cross-entropy is "the unavoidable surprise" plus "the extra surprise from being wrong". The first part never changes, so shrinking one shrinks the other.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::

@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 You minimize the Rosenbrock function from the point (-1, 1). Plain gradient descent creeps along the curved valley and needs thousands of steps. The same run with momentum arrives much sooner. Explain what the valley does to plain descent and what momentum changes.
 
+:::note In simple words
+Plain descent bounces between the walls of a narrow valley like a ball. Momentum remembers the direction it has been going, so the side-to-side bounces cancel and it rolls forward.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -71,6 +74,9 @@ Adam goes one step further and also divides each weight's step by the running si
 
 A random forest's feature importance puts a user id column near the top of the list. The column is an integer with a different value in almost every row. The team wants to build a product rule around it. What do you tell them, and how do you check?
 
+:::note In simple words
+An ID column is unique on every row, so the trees can use it to memorise individual rows. It looks important but carries no real pattern.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -122,6 +128,9 @@ The permutation method shuffles one feature's values on data the model did not t
 
 You add a new layer to a from-scratch network and run a gradient check. The relative error between the analytical and the numerical gradient is about 1e-3 for one weight. A teammate says the backward pass has a bug. Before you agree, how do you decide whether the fault is in the backward pass or in the check itself?
 
+:::note In simple words
+Before trusting a failing check, make sure the check itself is done carefully: the right step size, high precision and the right formula.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -175,6 +184,9 @@ With a trustworthy check, a stable 1e-3 is a bug. Check one parameter group at a
 
 You fit a logistic regression with gradient descent on a small dataset where one line separates the two classes with no errors. The loss falls at every epoch, the weights grow at every epoch, and the run never settles. A colleague proposes a squared error loss instead, because it has a clear bottom. What is happening, and what do you do?
 
+:::note In simple words
+When the classes can be separated perfectly, the model can always become "more confident" by growing its weights, so it never stops. A small penalty on weight size fixes it.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -224,6 +236,9 @@ Add an L2 penalty, lambda times the sum of squared weights, to the loss. Its gra
 
 A feature pipeline computes the variance of a column with the formula mean of x squared minus the square of the mean, in float32. On a column with values near one million the result is far from the true value and sometimes negative. Explain the cause and propose a formula that holds.
 
+:::note In simple words
+Subtracting two huge, nearly equal numbers loses the small difference you care about, like weighing a feather by weighing a truck with and without it.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -278,6 +293,9 @@ The lesson lists the other places this pattern appears: subtracting nearly equal
 
 You have a tabular dataset and two candidate base learners: deep decision trees that fit the training rows almost perfectly, and decision stumps that barely beat a constant. You can afford one ensemble method for each. Which one gets bagging and which one gets boosting, and why?
 
+:::note In simple words
+Averaging many overfitted deep trees calms them down; adding up many too-simple stumps builds them up. Each method fixes the other's weakness.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -330,6 +348,9 @@ Boosting the deep trees has little bias left to remove and stacks high variance 
 
 Your training stack can run in float16 or in bfloat16. A teammate picks float16 because it keeps more digits. Which format do you pick for training, which for inference, and what extra mechanism does one of them need?
 
+:::note In simple words
+bfloat16 can hold very big and very small numbers like normal floats but less precisely, which suits training. float16 is more precise but overflows sooner.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -389,6 +410,9 @@ The lesson's bug list has three entries with this cause: validation accuracy 1 t
 
 Take-home. Build a stacking ensemble on a tabular classification dataset with three base models from different families and a logistic regression meta-learner. Deliver the training code, a comparison with each base model alone, and a written argument that the meta-learner was never trained on a prediction made for a row the base model had already seen. Describe how you structure the work and what you check before you submit.
 
+:::note In simple words
+The final model that combines the others must only learn from predictions made on data those models never saw, or it learns to trust their memorised answers.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -439,6 +463,9 @@ Write it as a table: for each training row, which fold it belonged to, and which
 
 Two variants of a classifier differ by one hyperparameter. On one held-out split, variant B beats variant A by a small margin, and the team wants to ship B. Design the evaluation that decides whether B is better, and say what you would report.
 
+:::note In simple words
+One test split gives one lucky or unlucky number. Repeat the comparison on several splits and check whether the improvement holds up every time.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -496,6 +523,9 @@ The folds share training rows, so the t-test is an approximation, not a clean in
 
 A team keeps growing a model. Test error falls, then spikes as the parameter count approaches the number of training rows, then falls again as they keep going. The classical U-shaped curve predicts the spike but not the second fall. Explain what the curve shows, and give the team a rule about model size.
 
+:::note In simple words
+Error spikes when the model is just big enough to fit every training example exactly, so it bends around the noise. Making it even bigger lets it find a smoother fit again.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

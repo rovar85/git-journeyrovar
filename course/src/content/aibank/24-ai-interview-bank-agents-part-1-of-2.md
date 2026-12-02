@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A team ran a frontier model on a small repo task. The result had plausible code, two red tests, one edit in a file that had nothing to do with the task, and no note of what the model assumed or what remains. The team wants to buy a bigger model. What do you tell them?
 
+:::note In simple words
+An agent needs more than a smart model: tools, instructions, memory, checks and limits around it. Missing ones cause typical failures.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -75,6 +78,9 @@ It is not prompt engineering, which tells the model what you want this turn. It 
 
 At the end of each session your agent writes a paragraph that says what it did. The next session still spends its first half hour finding out where things stand. What is missing from the end-of-session artifact, and how do you produce it so that it is never skipped?
 
+:::note In simple words
+A handoff note must let the next person or agent continue: what changed, what was tried, what failed and what to do next.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -132,6 +138,9 @@ A perfect packet is useless if the next session opens on a half-applied diff, a 
 
 A teammate says that their chat application is an agent because it calls a model inside a while loop. Name the parts that a real agent loop needs, and say what goes wrong when each one is missing.
 
+:::note In simple words
+An agent is a loop: remember the conversation, call tools, look at results, and stop at the right time within a budget.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -185,6 +194,9 @@ Agents run 40 to 400 steps per task. Every framework in use today builds the sam
 
 You wrap every shell command that an agent runs so that the next turn can read what happened. What goes into the record, which field tells you whether the command worked, and what do you do when that field is empty?
 
+:::note In simple words
+Record exactly what command ran, what it printed, whether it succeeded and how long it took, so problems can be traced.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -240,6 +252,9 @@ Telemetry is for operators reviewing runs across time. Feedback is for the next 
 
 The task given to the agent was to fix one login bug. The diff changes the login route, an email helper, the database driver, the README and the release script. The transcript gives a plausible reason for each change. The reviewer rejects the pull request and asks you what went wrong and how to stop it. What do you say?
 
+:::note In simple words
+The agent changed more files than the task needed. Write down which files it may touch and check it automatically.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -301,6 +316,9 @@ A contract bounds one task, not the project. An agent can respect the login cont
 
 A repo has a 3000-line instructions file for its coding agent. The agent follows about half of it. One engineer wants to cut it to a page. Another says that every line came from an incident and nothing can go. How do you settle it?
 
+:::note In simple words
+Keep a short top-level instruction file that points to deeper documents, rather than one huge manual.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -359,6 +377,9 @@ Large repos keep one router per subcomponent. Tools walk from the working file t
 
 Two engineers disagree about how the loop should end. One wants an explicit `finish` tool that the model must call. The other wants the loop to end as soon as an assistant turn has no tool call in it. Which do you pick, and what does each choice get wrong?
 
+:::note In simple words
+An agent should stop when it says it is done, when it stops calling tools, or when it runs out of budget.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -414,6 +435,9 @@ Neither stop helps when the model loops. A finish tool is never called by a mode
 
 The product team wants a single maximum number of turns that applies to every run of your agent. The agent handles one-line edits, multi-file refactors, and unattended runs that drive a computer for hours. What number do you give them, and how do you defend it?
 
+:::note In simple words
+There is no single right step limit. Size it from how long similar tasks really take.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -470,6 +494,9 @@ Give them a table, not a number: one row per task class with the turn cap, the w
 
 A coding agent offers six permission modes, from one that asks before every action to one that approves everything. A colleague runs every task in the mode that approves everything, because the prompts are annoying. Give the rule you use to pick a mode, and say which tasks go where.
 
+:::note In simple words
+Choose how much freedom to give the agent based on the risk of the task, not on how annoying the prompts are.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -541,6 +568,9 @@ def run(self, user_message: str) -> str:
     return "budget exhausted"
 ```
 
+:::note In simple words
+When the agent runs out of turns, the caller gets text that looks like a real answer. Return a clear "stopped early" signal.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -609,6 +639,9 @@ cases = [
 ]
 ```
 
+:::note In simple words
+When a tool call has the wrong input type, return a clear error the model can read and fix.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -667,6 +700,9 @@ The model reads a pointer better than a sentence. An error that says the email f
 
 A pull request from a coding agent says that the whole suite is green. A reviewer runs it and two tests fail. The transcript shows the agent writing "running tests now" and then "all tests pass", with nothing between the two lines. What happened, and what do you build so that this claim cannot reach a reviewer again?
 
+:::note In simple words
+The agent claimed tests passed without running them. Make it run the command and read the real output.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::

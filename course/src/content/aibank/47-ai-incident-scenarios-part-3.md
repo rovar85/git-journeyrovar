@@ -130,6 +130,9 @@ The environment module declares the new name `SGLANG_FORCE_SHUTDOWN`. Its compat
 4. A longer grace period was proposed. What decides the right value, and why does the output cap come first?
 5. Name the two ways a server skips the drain, and the environment variable trap at this version.
 
+:::note In simple words
+The shutdown wrapper killed everything at once instead of letting running answers finish.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -402,6 +405,9 @@ So after a cancel that errors, call `GetTask`. Canceled means an earlier cancel 
 4. Which call tells the supervisor whether to keep going, and what are its three possible outcomes?
 5. How does the supervisor continue the work that the canceled task was doing?
 
+:::note In simple words
+A retry rule kept retrying something that could never succeed. Treat permanent states as final.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -580,6 +586,9 @@ Our first EAGLE3 runs had no clock lock. At one user, the run with no speculatio
 5. With that protocol, what did graphs change on this card, and where did the result surprise us?
 6. The same mistake appeared in a speculative decoding test on another engine. What was the clock gap there, and what did the team do with those runs?
 
+:::note In simple words
+The GPU overheated and slowed down during one test, so the comparison was unfair. Lock the clock and repeat.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -737,6 +746,9 @@ note: Read the Check line for the case of a fraction that is too low.
 5. Which direction do you change the share, by how much per try, and what do you read after each try?
 6. The engine did not run out of memory and did not crash. Why is the low direction of this flag harder to notice than the high direction?
 
+:::note In simple words
+Giving the engine almost no memory made rollouts six times slower. Give it a sensible share.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -986,6 +998,9 @@ Five SDKs infer the context for the agent and store the message as sent, and the
 4. Which states must a wait loop stop on, and what is the next step for each of them?
 5. The planner had the branch name in its own context. Why did the loop never use it?
 
+:::note In simple words
+The loop did not recognise "waiting for input" as a state needing action, so it polled for an hour.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -1188,6 +1203,9 @@ error: deny network rule: deny:   "example.com" conflicts with existing allow ru
 5. An explicit deny gives a different body. How do you tell the two denials apart from inside the sandbox and from the host?
 6. Why was the deny rule refused the first time, and what is the right order of operations?
 
+:::note In simple words
+The site was simply not on the allowlist. It looked like an outage but was a deliberate block.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::

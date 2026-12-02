@@ -39,6 +39,9 @@ class KVCache:
 
 Explain the two symptoms from the code and fix them.
 
+:::note In simple words
+An off-by-one check refuses the very last free slot, so generation stops one token early.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -121,6 +124,9 @@ def multi_head_attention(x, w_q, w_k, w_v, w_o, n_heads):
 
 Find both defects and explain what each one does to the model.
 
+:::note In simple words
+The softmax runs over the wrong axis, so each query's weights no longer add up to one.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -188,6 +194,9 @@ kv_full = np.tile(kv, (1, n_heads // n_kv_heads, 1, 1))
 
 The shapes match and the outputs are wrong for every configuration with more than one group. Explain which query head ends up with which group, and write the correct expansion.
 
+:::note In simple words
+Each group of query heads must share the right key and value head. The wrong repeat pattern pairs them incorrectly.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -255,6 +264,9 @@ def top_p_filter(logits, p):
 
 Find the two bugs and explain how the filter must interact with the temperature in the full sampler.
 
+:::note In simple words
+Sort tokens by probability before adding them up, and include the token that pushes the total past p.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -324,6 +336,9 @@ def rms_norm(x, weight, eps):
 
 What is wrong, and what does the correct function compute?
 
+:::note In simple words
+RMSNorm divides by the root-mean-square without subtracting the mean, with the small epsilon inside the square root.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -388,6 +403,9 @@ The final normalization sits between the last block and the tied head, and both 
 
 Before a long training run you are asked to pick the peak learning rate for a warmup and cosine schedule. Write the sweep that trains a small seeded model at each candidate rate, decides which runs diverged, picks the best stable rate and reports the smallest rate that diverged. State what "diverged" means in code.
 
+:::note In simple words
+Try several learning rates on the same setup and mark which runs blow up. Pick the best stable one.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -458,6 +476,9 @@ The schedule reaches the peak at the end of warmup and decays toward the floor. 
 
 Write a training loop for a table of next-character logits: one row per context character, one column per next character. Train it with gradient descent on a text, under a fixed step budget and a seeded generator, until its held-out NLL is lower than a model that ignores the context. Tell me what the held-out check must look like for the comparison to mean anything.
 
+:::note In simple words
+Even the simplest model must beat random guessing. Check that its loss drops below the guessing level.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -531,6 +552,9 @@ optimizer = AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
 
 Write the function that builds the parameter groups correctly and explain which tensors must be excluded from decay and why.
 
+:::note In simple words
+Weight decay should shrink the big weight matrices, not normalisation scales or biases.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -590,6 +614,9 @@ A unit test can walk the named parameters and assert that each scale and bias la
 
 Design and implement a tokenizer for a small language model: train it on a corpus, encode fresh text, decode ids back, and reserve two special tokens for document boundaries and padding. State the guarantees the test suite must pin, and explain how the special tokens survive both training and inference without ever being merged.
 
+:::note In simple words
+Start from the 256 byte values so any text works, and keep special tokens from ever being split.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -655,6 +682,9 @@ The number of ids for a held-out sentence falls as the merge budget grows. Train
 
 You have a trained model with 64 query heads and 64 key and value heads, and you want to serve it with 8 key and value heads to shrink the cache. Write the function that pools the key projection of the checkpoint into groups, say by what factor the cache memory for keys and values falls, and explain why the pooled model needs more training before it is usable.
 
+:::note In simple words
+To convert to grouped heads, average the keys and values of the heads in each group.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

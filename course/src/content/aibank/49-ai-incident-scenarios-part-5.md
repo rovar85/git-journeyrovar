@@ -150,6 +150,9 @@ note: Four rows, each with the meaning and the page to go to.
 5. How many of the 32 groups gave no learning signal in the first rollout, and how do you read that count?
 6. Write the rule that decides, at any step, whether this run stops.
 
+:::note In simple words
+Check the numbers the guide tells you to watch; if they look healthy, let the run continue.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -271,6 +274,9 @@ note: Match the error text of each failed start with a row.
 4. Which startup line proves that a fix worked, and what do you compare it with?
 5. Put the three flags in the order you would change them, and name the log text that points to each.
 
+:::note In simple words
+The default maximum length needed too much memory. Setting a smaller one let the server start.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -427,6 +433,9 @@ We expected the same refusal on a 24 GB L4. We started `Qwen/Qwen3-8B` with the 
 4. Read the pool lines of the start that worked. What did the draft cost in memory, and which request limit did speculation set?
 5. The benchmark prompts had 512 tokens. Which incident in the manual shows what a draft with 2,048 positions does on long inputs, and how would you test that before production?
 
+:::note In simple words
+The draft model's settings declared a shorter context than the main model. Adjust the setting, not the model.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -592,6 +601,9 @@ Accept-Encoding: gzip
 4. Which row of the manual's claims ledger does this evidence confirm, and which claim about the proxy stays unchecked?
 5. What should the ticket become?
 
+:::note In simple words
+The key in the log was only a placeholder; the real key never left the secure store.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -810,6 +822,9 @@ The median SM clock was 1,440 MHz with the cache and 930 MHz without it at 4,096
 4. Both engines were measured. Does the effect belong to one engine, and how does its size depend on the shared length?
 5. The policy wanted predictable numbers. Which fix gives that without the cost?
 
+:::note In simple words
+The cache was not the problem; the test method was. Fix the test instead of disabling the cache.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -1009,6 +1024,9 @@ note: Find the step that decided each of the three commands.
 4. What does the direct tool run prove, and what does it not prove?
 5. Which ticket reports a bug, which reports the design at work, and what do you change for each?
 
+:::note In simple words
+A deny rule always wins, so the agent was refused. The two messages describe the same policy.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::

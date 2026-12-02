@@ -39,7 +39,7 @@ pipeline {
     }
 
     environment {
-        IMAGE   = "registry.example.com/ops/ev-tools"
+        IMAGE   = "registry.example.com/ops/ma-tools"
         VERSION = "${env.BUILD_NUMBER}"
     }
 
@@ -84,8 +84,8 @@ pipeline {
             when { expression { params.DEPLOY_TO != 'none' } }
             steps {
                 input message: "Deploy ${VERSION} to ${params.DEPLOY_TO}?", ok: 'Deploy'   // manual approval
-                sh 'kubectl --context ${DEPLOY_TO} set image deployment/ev-tools app=$IMAGE:$VERSION'
-                sh 'kubectl --context ${DEPLOY_TO} rollout status deployment/ev-tools --timeout=120s'
+                sh 'kubectl --context ${DEPLOY_TO} set image deployment/ma-tools app=$IMAGE:$VERSION'
+                sh 'kubectl --context ${DEPLOY_TO} rollout status deployment/ma-tools --timeout=120s'
             }
         }
     }

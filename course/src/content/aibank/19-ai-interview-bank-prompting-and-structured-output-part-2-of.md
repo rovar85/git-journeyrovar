@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Design the extraction service for purchase-order emails. The input is free text; the output is a typed record with a customer, line items and a total. Cover the schema, the enforcement mode, the retry and refusal handling, and how you prove it works before it touches the accounting system.
 
+:::note In simple words
+Define exactly what fields you need, enforce them with a schema, and check the values make business sense.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -79,6 +82,9 @@ Outside strict mode: generate, parse, validate, inject the typed errors and retr
 
 Design the execution layer for an agent that can query a database, run small code snippets and read files on behalf of a user. The model decides which tool to call. What rules does the executor enforce, and what does it never do?
 
+:::note In simple words
+Never run text the model wrote as a command. Offer named functions with checked inputs and limited permissions.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -130,6 +136,9 @@ It never executes anything. It emits a name and arguments. Everything after that
 
 An assistant's tail latency climbs because every turn also prunes, summarizes and reconciles its memory before it replies. A proposal moves that work to a second agent that runs while the user is idle. What does the split buy, what does it cost, and what new failure does it create?
 
+:::note In simple words
+Tidy the agent's memory in the background so replies never wait for it.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -181,6 +190,9 @@ Deduplication of records whose text overlaps by more than 90 percent belongs in 
 
 Your batch job sends the same 15,000-token rubric with each of twenty code reviews, spread over 40 minutes in uneven clusters, and some of the quiet stretches between clusters outlast the short cache. The provider bills a write at 1.25 times the input rate for a five-minute cache and at 2 times the input rate for a one-hour cache, and bills reads at one tenth of the input rate. Which cache do you pick, and show the break-even.
 
+:::note In simple words
+Caching the shared part of the prompt costs a bit more once and then saves a lot on every reuse.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -234,6 +246,9 @@ The automatic provider gives 50 percent off reads with no premium, up to an hour
 
 A coding assistant exposes 50 tools, each defined with a name, a description and a parameter schema. Estimate what the tool definitions cost on every call, and say how you would cut that cost without removing a single tool from the product.
 
+:::note In simple words
+Every tool description is sent on every call and costs tokens. Send only the tools the question needs.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -284,6 +299,9 @@ Pruning risks leaving out a tool that the classifier did not predict. The lesson
 
 An extraction pipeline with strict schema enforcement has reported zero validation errors for a month. A finance review finds that a share of the extracted invoice totals do not match the source documents, and that a status field often holds a value that is allowed by the enum and wrong for the document. The engineers say the schema guarantees correctness. What do you tell them, and what do you build?
 
+:::note In simple words
+A schema checks the shape, not whether the numbers are right. Add checks such as "do the lines add up to the total?".
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -340,6 +358,9 @@ The structured output lesson notes that grammar enforcement lets a small model b
 
 A team runs every question through the full escalation pipeline from the lesson: one deterministic chain, then five sampled chains with a vote, then a tree search when the vote is weak. Latency and cost are now the top complaint. As the staff engineer, how do you restructure the pipeline, and what do you measure to defend the new shape?
 
+:::note In simple words
+Start cheap and only spend more effort, like extra samples or deeper search, when the cheap answer is uncertain.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -409,6 +430,9 @@ def save_state(path, state):
         return
 ```
 
+:::note In simple words
+Write state to a temporary file and swap it in, so a crash never leaves a half-written file, and never hide errors.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -469,6 +493,9 @@ The active task id, the files touched this session, the assumptions made, open b
 
 You own the memory layer for three products on one platform: a consumer chat assistant, a compliance review agent and a research retrieval agent. The memory system runs a vector store, a key-value store and a graph store in parallel and fuses their results. How do you configure the fusion for each product, and which one scoping mistake would get you paged?
 
+:::note In simple words
+Rank memories by a mix of how relevant, important and recent they are, and tune that mix for each product.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

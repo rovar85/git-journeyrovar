@@ -1,9 +1,9 @@
 
 <!-- ============================ CHAPTER 14 ============================ -->
-<section class="chapter" id="ch14" data-title="14 · Capstone" data-road="Capstone: design your Enterprise Vault agent" data-sub="Put everything together: a design workbook, the master test, the skill ladder and a study plan.">
+<section class="chapter" id="ch14" data-title="14 · Capstone" data-road="Capstone: design your Acme MailArchive agent" data-sub="Put everything together: a design workbook, the master test, the skill ladder and a study plan.">
   <header class="chapter-head">
     <span class="hand">Chapter 14</span>
-    <h2>Capstone: design your Enterprise Vault agent</h2>
+    <h2>Capstone: design your Acme MailArchive agent</h2>
   </header>
   <div class="board note godeeper"><span class="tag">Go deeper</span><p>This chapter is the map. For the working detail (the maths step by step, small programs you can run, common mistakes and practice questions with answers) open <a href="#aideep-14"><b>Deep dive 14: design and defend your agent</b></a> in the <i>AI and agents: deep dive</i> track.</p></div>
 
@@ -16,7 +16,7 @@
     </ul>
   </div>
 
-  <div class="board warn"><span class="tag">The real goal</span><p>Do not build "AI that magically fixes Enterprise Vault". Build <b>a reliable troubleshooting system</b> that <b>gathers evidence, tests hypotheses, explains why it believes the diagnosis, and takes only authorised actions.</b> That sentence is from your own study notes, and it is the whole course in one line.</p></div>
+  <div class="board warn"><span class="tag">The real goal</span><p>Do not build "AI that magically fixes Acme MailArchive". Build <b>a reliable troubleshooting system</b> that <b>gathers evidence, tests hypotheses, explains why it believes the diagnosis, and takes only authorised actions.</b> That sentence is from your own study notes, and it is the whole course in one line.</p></div>
 
   <h3>The final architecture on one board</h3>
   <div class="codewrap"><pre class="code"><code>USER / QA
@@ -27,7 +27,7 @@
         + MEMORY / STATE
         -> MCP CLIENT
            -> MCP SERVER
-              + EV diagnostics
+              + MA diagnostics
               + Windows / AD diagnostics
               + SQL diagnostics
               + test execution
@@ -49,11 +49,11 @@
   <div class="board note"><span class="tag">Start here</span><p><b>Build read-only diagnosis first. Measure it against 50 or more known failure scenarios. Only then introduce controlled remediation.</b> Your QA framework is not a side project here. It can be the evaluation harness: known failure modes become controlled test cases, and every improvement is checked against the regression suite.</p></div>
 
   <h3>Workbook: generate your design</h3>
-  <p>Make the choices below and the page assembles a one-page design brief that you can copy into a document. Every choice comes from a chapter, so if you cannot decide, go back and re-read that chapter. (The tool list is taken from your study notes' Enterprise Vault MCP server.)</p>
+  <p>Make the choices below and the page assembles a one-page design brief that you can copy into a document. Every choice comes from a chapter, so if you cannot decide, go back and re-read that chapter. (The tool list is taken from your study notes' Acme MailArchive MCP server.)</p>
   <div class="lab" id="wb">
     <div class="lab-title">Design workbook</div>
     <label class="fl" for="wb-goal">Goal in one sentence</label>
-    <textarea id="wb-goal">Diagnose why Enterprise Vault indexing has stopped or is failing, report the most likely root cause with evidence and confidence, and suggest next steps. Make no changes to any system.</textarea>
+    <textarea id="wb-goal">Diagnose why Acme MailArchive indexing has stopped or is failing, report the most likely root cause with evidence and confidence, and suggest next steps. Make no changes to any system.</textarea>
     <label class="fl">Tools to expose (read-only first)</label>
     <div class="checks" id="wb-tools"></div>
     <label class="fl">Safety policy</label>
@@ -65,7 +65,7 @@
     <div class="pre-out" id="wb-out" style="margin-top:12px">Press "Generate design brief".</div>
   </div>
 
-  <div class="board note"><span class="tag">Next: the coding track</span><p>The coding track (lessons C0 to C11) takes you from your first variable to a runnable Enterprise Vault diagnostic agent, with the same four failure scenarios, a policy gate, a trace and an evaluation. It is the practical half of this capstone. Lesson C11 is the code version of the design brief you just generated.</p></div>
+  <div class="board note"><span class="tag">Next: the coding track</span><p>The coding track (lessons C0 to C11) takes you from your first variable to a runnable Acme MailArchive diagnostic agent, with the same four failure scenarios, a policy gate, a trace and an evaluation. It is the practical half of this capstone. Lesson C11 is the code version of the design brief you just generated.</p></div>
 
   <h3>The five diagrams to be able to redraw from memory</h3>
   <p>Close the page and draw each one on paper. Then compare.</p>
@@ -122,7 +122,7 @@
     <tr><td>Days 36–50</td><td>Agents + tools + RAG</td><td>a 3-tool agent (extend <code>mini_agent.py</code>)</td></tr>
     <tr><td>Days 51–65</td><td>MCP</td><td>an MCP server exposing those tools</td></tr>
     <tr><td>Days 66–80</td><td>Evaluation</td><td>50+ regression scenarios</td></tr>
-    <tr><td>Days 81–90</td><td>EV capstone</td><td>a read-only troubleshooting agent</td></tr>
+    <tr><td>Days 81–90</td><td>MA capstone</td><td>a read-only troubleshooting agent</td></tr>
   </tbody></table></div>
   <div class="board note"><span class="tag">Teacher says</span><p>Measure progress by what you can <b>explain, draw, code, test and debug</b>, not by how many hours of video you consumed.</p></div>
 

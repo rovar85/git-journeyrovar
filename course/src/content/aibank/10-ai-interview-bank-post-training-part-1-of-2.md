@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your team has a budget to collect SFT data for a new assistant. One plan buys one million scraped question-answer pairs from the web. The other plan pays skilled writers for a much smaller set. Which plan do you pick, and how do you argue it?
 
+:::note In simple words
+A small set of good examples beats a mountain of messy ones, because fine-tuning teaches style and behaviour, not new facts.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -67,6 +70,9 @@ Once the format is learned, more clean examples broaden task coverage. The 70,00
 
 An attention projection in your model is a square matrix with 4,096 rows and 4,096 columns. You add a LoRA adapter of rank 16 to it. How many values does the adapter train, and what share of the frozen matrix is that? Then say what changes when you double the rank.
 
+:::note In simple words
+LoRA trains two thin matrices beside a big frozen one. They hold well under one percent of the parameters but still steer the model.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -133,6 +139,9 @@ The count above is one matrix. Adapters on the query and value projections of ev
 
 You have a small pretrained transformer and 800 labelled text messages, half of them spam. You need a binary classifier by tomorrow. Do you train only a new classification head, or do you update every weight? Defend the choice.
 
+:::note In simple words
+With little data, first train only a small new output layer on top. Unfreeze more of the model only if that is not good enough.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -184,6 +193,9 @@ On 80,000 examples and a larger body, the body has enough signal to move without
 
 You fine-tune a base model so that it follows instructions. A teammate's training loop computes cross-entropy on every token of each sequence, the instruction tokens included. Is that a problem? What do you change, and why?
 
+:::note In simple words
+The model should learn to answer, not to write questions. So only the answer part counts towards the loss.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -255,6 +267,9 @@ def dpo_loss(prompt, chosen, rejected, beta=0.1):
     return -torch.nn.functional.logsigmoid(z)
 ```
 
+:::note In simple words
+If the reference model is the same object as the model being trained, the comparison is always zero and nothing learns. Use a separate frozen copy.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -306,6 +321,9 @@ The loss is minus the log sigmoid of beta times the chosen log ratio minus the r
 
 A GRPO run trains a small model on grade-school math with a binary reward. The reward per step jumps around, and the trend over many steps looks flat. The team wants to raise the learning rate. What do you read first, and what do you suspect?
 
+:::note In simple words
+GRPO learns by comparing answers within a group. If every answer in a group is all right or all wrong, there is nothing to compare, so nothing is learned.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -359,6 +377,9 @@ A larger step on a thin signal raises the gradient norm and the variance of the 
 
 You have one GPU with 24 GB of memory and want to fine-tune a 7B model on your own instruction data. Walk me through the memory for a full update, for LoRA and for QLoRA, and say what makes the last one fit.
 
+:::note In simple words
+Full fine-tuning a 7B model needs far more memory than 24 GB. Freezing the model, compressing it and training small adapters makes it fit.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -416,6 +437,9 @@ On the lesson's cost table, QLoRA at rank 16 on a 24 GB consumer card took about
 
 Your rater budget is gone. A colleague proposes to replace the human labelers with a model that reads a short list of principles and ranks the pairs, and to run the same RLHF pipeline on those labels. Is this just a cheaper RLHF? What changes?
 
+:::note In simple words
+Instead of people judging every answer, the model checks its own answers against a written list of rules. It saves labelling, but the model can still get the rules wrong in new ways.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -469,6 +493,9 @@ A parallel defense trains light classifiers that read the same principles and ga
 
 A colleague copies the pretraining configuration into an SFT run: the same peak learning rate, the same warmup, three epochs over 27,000 examples. The loss on the SFT set drops fast and everyone is happy. What do you expect to see when you test the model, and what do you change?
 
+:::note In simple words
+Fine-tuning with the big learning rate from pretraining shakes the model too hard, so it forgets much of what it knew. Use a far smaller rate.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -527,6 +554,9 @@ A fast drop in SFT loss at a high rate is overfitting to the set, not learning. 
 
 You left a one-GPU RL training run alone for an hour. When you come back, the GPU is idle, the process is still alive, and the log file has grown to more than a hundred megabytes. Nothing reports a failure. What happened, how do you confirm it, and what do you put in place so that it cannot happen again?
 
+:::note In simple words
+The part that generates answers crashed, and the trainer kept retrying and logging instead of stopping. Make it fail loudly when its helper is dead.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -582,6 +612,9 @@ A run that hangs after a reward module import error writes almost no error lines
 
 You start a GRPO run with a new model checkpoint. At step 0, the metric that compares the trainer's log-probabilities with the rollout engine's reads several times higher than on your earlier runs with the same model family. A colleague suggests turning on the engine's deterministic mode to close it. What do you do?
 
+:::note In simple words
+At the very start both sides should compute the same thing. A big gap means they are not running the same model, so stop and find the mismatch.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -642,6 +675,9 @@ It stays flat. In the manual's three baseline seeds, every step over 48 steps st
 
 A team of four engineers with eight GPUs has about 20,000 preference pairs for a customer support assistant and wants it aligned in three weeks. One engineer wants the full RLHF stack with a reward model and PPO. Another wants DPO. Which do you pick, and under what conditions would you reverse the choice?
 
+:::note In simple words
+DPO learns straight from "this answer is better than that one" pairs, without a separate reward model. It is simpler and cheaper, and usually good enough for a small team.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::

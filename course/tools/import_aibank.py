@@ -2,7 +2,7 @@
 Questions that an existing lesson already answers (data/aibank_skip.json) are listed, not copied.
 Run:  python3 tools/import_aibank.py   (needs the repo cloned at /home/user/ai-engineering-from-scratch)"""
 import os, re, json, glob
-from answer_guides import apply_answer_guides      # adds "How to answer it" and labels the example answer
+from answer_guides import apply_answer_guides, apply_simple_words      # adds "How to answer it" and labels the example answer
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("AIBANK_SRC", "/home/user/ai-engineering-from-scratch/interviews")
 OUT = os.path.join(HERE, "..", "src", "content", "aibank")
@@ -94,8 +94,8 @@ def smd(sc):
         sysline = "; ".join(f"{k}: {v}" for k, v in kv.items())
     s = [f"## {sc['title']}", "", f"*Level {meta.get('level', '')} · {meta.get('kind', '')} · about {meta.get('minutes', '')} minutes" + (f" · {sysline}" if sysline else "") + "*", ""]
     s += [clean(secs.get("Situation", "")), ""]
-    ev = secs.get("Evidence", "")
-    for label, rel in re.findall(r"- \[([^\]]+)\]\((evidence/[^)]+)\)", ev):
+    ma = secs.get("Evidence", "")
+    for label, rel in re.findall(r"- \[([^\]]+)\]\((evidence/[^)]+)\)", ma):
         s += [evidence_block(os.path.join(d, rel), label)]
     if secs.get("Questions"): s += ["**Questions**", "", clean(secs["Questions"]), ""]
     s += [":::answer Show the answer", ":::say Short answer", clean(secs.get("Resolution", "").split("\n\n")[0]), ":::", ""]
@@ -148,13 +148,13 @@ def main():
     for t, short, cid, chunk in plan:
         fn = f"{n:02d}-{re.sub('[^a-z0-9]+', '-', (t.lower()))[:60].strip('-')}.md"
         head = f"---\ntrack: aibank\ntitle: \"{t}\"\nshort: {short}\nsub: {len(chunk)} AI engineering interview questions, folded answers, follow-ups and the wrong answers to avoid.\n---\n\n:::note Source and licence\n{NOTE.format(u=SOURCE_URL)}\n:::\n\nTry each question first, then open the answer. The flashcards in the Study view use the short answers.\n\n"
-        open(os.path.join(OUT, fn), "w", encoding="utf-8").write(apply_answer_guides(head + "\n".join(qmd(q) for q in chunk)))
+        open(os.path.join(OUT, fn), "w", encoding="utf-8").write(apply_simple_words(apply_answer_guides(head + "\n".join(qmd(q) for q in chunk))))
         meta_out.append({"n": n, "card": cid, "title": t, "count": len(chunk)}); n += 1
     for si, chunk in enumerate(sparts, 1):
         t = f"AI incident scenarios, read the evidence (part {si} of {len(sparts)})"
         fn = f"{n:02d}-ai-incident-scenarios-part-{si}.md"
         head = f"---\ntrack: aibank\ntitle: \"{t}\"\nshort: Incidents {si}\nsub: {len(chunk)} measured incidents from AI serving and agent systems: read the logs and numbers, find the root cause, then compare with the walkthrough.\n---\n\n:::note Source and licence\n{NOTE.format(u=SOURCE_URL)}\n:::\n\nEach scenario gives a situation and the evidence (logs, tables, command output, shortened to an excerpt here). Decide the cause **before** you open the answer. The systems named are the ones the original authors measured; the reasoning transfers to others.\n\n"
-        open(os.path.join(OUT, fn), "w", encoding="utf-8").write(apply_answer_guides(head + "\n".join(smd(s) for s in chunk)))
+        open(os.path.join(OUT, fn), "w", encoding="utf-8").write(apply_simple_words(apply_answer_guides(head + "\n".join(smd(s) for s in chunk))))
         meta_out.append({"n": n, "card": "scenarios", "title": t, "count": len(chunk)}); n += 1
     # lesson 1
     rows = ["| Topic | Questions in this track | Already in this course |", "| --- | --: | --: |"]

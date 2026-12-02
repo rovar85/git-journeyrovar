@@ -16,12 +16,12 @@ sub: Run jobs on a schedule, log in to other machines securely, and control the 
 An **environment variable** is a named value that programs inherit from the shell that started them.
 
 ```run
-export EV_SERVER=EV01
-echo "server is $EV_SERVER"
-env | grep '^EV_'
-bash -c 'echo "child sees: $EV_SERVER"'
-unset EV_SERVER
-bash -c 'echo "after unset: [$EV_SERVER]"'
+export MA_SERVER=MA01
+echo "server is $MA_SERVER"
+env | grep '^MA_'
+bash -c 'echo "child sees: $MA_SERVER"'
+unset MA_SERVER
+bash -c 'echo "after unset: [$MA_SERVER]"'
 ```
 
 Without `export`, a variable is private to the current shell. The most important variable is **PATH**, the list of folders searched when you type a command name:
@@ -64,7 +64,7 @@ Common patterns: `*/5 * * * *` every five minutes, `0 2 * * *` daily at 2am, `30
 ```term
 $ crontab -e                    # edit your schedule
 $ crontab -l                    # list it
-0 2 * * * /opt/ev/backup.sh >> /var/log/ev-backup.log 2>&1
+0 2 * * * /opt/ma/backup.sh >> /var/log/ma-backup.log 2>&1
 ```
 
 :::warn Cron's environment is tiny
@@ -76,11 +76,11 @@ Cron runs with a minimal PATH and no profile. Use **full paths** to commands and
 **SSH** (Secure Shell) gives you a terminal on a remote machine over an encrypted connection (port 22). It replaces Telnet and, for Linux servers, RDP.
 
 ```term
-$ ssh evadmin@ev01.example.com
-$ ssh -p 2222 evadmin@ev01.example.com
-$ ssh evadmin@ev01 'df -h /'          # run one command and return
-$ scp backup.tar.gz evadmin@ev01:/tmp/   # copy a file
-$ rsync -av ev/ evadmin@ev01:/srv/ev/    # copy only what changed
+$ ssh maadmin@ma01.example.com
+$ ssh -p 2222 maadmin@ma01.example.com
+$ ssh maadmin@ma01 'df -h /'          # run one command and return
+$ scp backup.tar.gz maadmin@ma01:/tmp/   # copy a file
+$ rsync -av ma/ maadmin@ma01:/srv/ma/    # copy only what changed
 ```
 
 ### Keys instead of passwords
@@ -98,13 +98,13 @@ stat -c '%a %n' demo_key
 The private key is `600` (SSH refuses a key others can read). The public key is added to `~/.ssh/authorized_keys` on the server (`ssh-copy-id` does it for you). To avoid typing the options every time, use `~/.ssh/config`:
 
 ```ini:~/.ssh/config
-Host ev01
-    HostName ev01.example.com
-    User evadmin
-    IdentityFile ~/.ssh/ev_key
+Host ma01
+    HostName ma01.example.com
+    User maadmin
+    IdentityFile ~/.ssh/ma_key
 ```
 
-Now `ssh ev01` is enough. Never share or commit a private key; if it leaks, remove the public key from servers and generate a new pair.
+Now `ssh ma01` is enough. Never share or commit a private key; if it leaks, remove the public key from servers and generate a new pair.
 
 <!-- deeper -->
 ## Worked answers and common mistakes
@@ -112,7 +112,7 @@ Now `ssh ev01` is enough. Never share or commit a private key; if it leaks, remo
 The crontab line for 02:30 every Sunday (fields: minute, hour, day-of-month, month, day-of-week; Sunday is 0 or 7):
 
 ```term
-30 2 * * 0  /opt/ev/backup.sh >> /var/log/ev-backup.log 2>&1
+30 2 * * 0  /opt/ma/backup.sh >> /var/log/ma-backup.log 2>&1
 ```
 
 Check how it will be read with the cron explainer from this lesson, or test the idea locally:
@@ -143,7 +143,7 @@ echo "30 2 * * 0" | awk '{printf "minute=%s hour=%s day-of-month=%s month=%s day
 :::
 
 :::try Your turn
-Write the crontab line that runs `/opt/ev/backup.sh` at 02:30 every Sunday and appends output to a log file.
+Write the crontab line that runs `/opt/ma/backup.sh` at 02:30 every Sunday and appends output to a log file.
 :::
 
 :::quiz

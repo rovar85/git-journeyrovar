@@ -107,8 +107,8 @@
   <h3>Code organisation</h3>
   <p>The Python backend uses <b>clean architecture</b> with three layers: a <b>domain</b> layer (the core concepts such as the philosopher object, the prompts and exceptions), an <b>application</b> layer (use cases, such as the conversation service and evaluation), and an <b>infrastructure</b> layer (the connections to the outside: the API, the database, the tracing tool). Keeping the layers apart makes each part easier to change and test.</p>
 
-  <h3>Mapping this to your Enterprise Vault agent</h3>
-  <div class="tblwrap"><table class="tbl"><thead><tr><th>PhiloAgents piece</th><th>Your Enterprise Vault agent</th></tr></thead><tbody>
+  <h3>Mapping this to your Acme MailArchive agent</h3>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>PhiloAgents piece</th><th>Your Acme MailArchive agent</th></tr></thead><tbody>
     <tr><td>Game UI (Phaser)</td><td>a chat window or command-line front end</td></tr>
     <tr><td>FastAPI + WebSocket</td><td>a service that streams progress to the user</td></tr>
     <tr><td>LangGraph agent</td><td>the diagnosis loop: gather evidence, form and test hypotheses</td></tr>

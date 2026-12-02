@@ -24,7 +24,7 @@ provider "aws" {
 resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_hostnames = true
-  tags = { Name = "ev-${var.environment}" }
+  tags = { Name = "ma-${var.environment}" }
 }
 
 resource "aws_subnet" "private" {
@@ -34,8 +34,8 @@ resource "aws_subnet" "private" {
   availability_zone = "${var.region}${each.key}"
 }
 
-resource "aws_security_group" "ev" {
-  name   = "ev-servers"
+resource "aws_security_group" "ma" {
+  name   = "ma-servers"
   vpc_id = aws_vpc.main.id
 
   ingress {
@@ -62,12 +62,12 @@ data "aws_ami" "ubuntu" {                       # data source: look up, do not c
   }
 }
 
-resource "aws_instance" "ev" {
+resource "aws_instance" "ma" {
   for_each               = var.servers
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = each.value.size
   subnet_id              = aws_subnet.private["a"].id
-  vpc_security_group_ids = [aws_security_group.ev.id]
+  vpc_security_group_ids = [aws_security_group.ma.id]
   user_data              = templatefile("${path.module}/bootstrap.sh.tftpl", { name = each.key })
   tags                   = { Name = each.key }
 }
@@ -166,14 +166,14 @@ In 2023 HashiCorp changed Terraform's license. The community forked it as **Open
 <!-- deeper -->
 ## A worked answer and common mistakes
 
-One reasonable layering for an Enterprise Vault environment, with the **outputs each layer publishes** for the next:
+One reasonable layering for an Acme MailArchive environment, with the **outputs each layer publishes** for the next:
 
 | Layer (own state) | Contains | Publishes (outputs) |
 |---|---|---|
 | 1. **network** | VPC/VNet, subnets, route tables, security groups, DNS zone | `vpc_id`, `subnet_ids`, `sg_ids`, `dns_zone_id` |
 | 2. **identity and secrets** | roles, managed identities, key vault / secrets manager | `role_arns`, `secret_ids` |
 | 3. **data** | SQL servers/managed databases, backup storage account/bucket | `sql_endpoint`, `backup_bucket`, `db_sg_id` |
-| 4. **compute** | EV servers (VMs) and load balancer | `ev_private_ips`, `lb_dns_name` |
+| 4. **compute** | MA servers (VMs) and load balancer | `ma_private_ips`, `lb_dns_name` |
 | 5. **dns and edge** | records pointing at the load balancer, certificates | `public_hostnames` |
 
 Each layer reads the previous layers' outputs with `terraform_remote_state` (or data sources), exactly as the lesson demonstrated. Layers change at different speeds (the network rarely, compute often) and have different owners, so separate states reduce blast radius and speed up plans.
@@ -195,7 +195,7 @@ Each layer reads the previous layers' outputs with `terraform_remote_state` (or 
 :::
 
 :::try Your turn
-Sketch (on paper) the Terraform layers for the Enterprise Vault environment: network, database server, EV servers, DNS, backup storage. Which layer should publish which outputs?
+Sketch (on paper) the Terraform layers for the Acme MailArchive environment: network, database server, MA servers, DNS, backup storage. Which layer should publish which outputs?
 :::
 
 :::quiz

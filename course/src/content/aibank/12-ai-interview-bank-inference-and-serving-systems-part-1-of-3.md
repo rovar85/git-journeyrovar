@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A teammate posts in the team channel that the server does 255 tokens per second. Is that a result? What would you ask for, and what single number tells you where to stop adding users?
 
+:::note In simple words
+A speed number means nothing without how many users ran at once and how long each person waited.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -90,6 +93,9 @@ The lesson shows where the time per token comes from on an L4: one decode step r
 
 A team runs long agent sessions on SGLang with hierarchical caching on. Their dashboards show `#cached-token: 0` on requests that resend a long history. They have tuned the cache tiers and the write policy, and the hit rate barely moves. The prompt template looks stable to them. Where do you look first, and what do you expect to find?
 
+:::note In simple words
+The cache reuses work only when the start of the prompt is identical. Something hidden near the top, like a request ID, changes every time.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -156,6 +162,9 @@ Two server settings look like prompt problems. A request for prompt log probabil
 
 You have a model that does not fit on one GPU, or you need more throughput than one GPU gives. Walk me through how you choose between tensor, pipeline and data parallelism, and what each one costs in communication.
 
+:::note In simple words
+If the model fits on one GPU, run copies. If it does not fit, split it across GPUs, choosing the split by how fast the GPUs talk to each other.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -231,6 +240,9 @@ For prompts of hundreds of thousands of tokens, vLLM can split one sequence acro
 
 You serve `Qwen/Qwen3-8B` on one GPU with a maximum model length of 8,192 tokens. At startup the server prints a maximum concurrency of 2.94, and a manager asks if the GPU can serve only three users at a time. Your users send about 512 prompt tokens and get about 128 tokens back. How do you answer?
 
+:::note In simple words
+The startup number assumes every user fills the maximum length. Real users use much less, so count what they actually use.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -291,6 +303,9 @@ The 2.94 divides the pool by the full 8,192 tokens. A user with 512 prompt token
 
 Your first sweep on an L4 says that CUDA graphs do nothing: at one user the median per-token time is 103.4 ms with graphs and 103.4 ms without, and the three seeds at that cap spread from 10.0 to 14.9 tokens per second, half the median. What do you check before you report that graphs do nothing?
 
+:::note In simple words
+A hot GPU slows itself down. Check its clock speed and temperature before trusting any speed result.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -349,6 +364,9 @@ Here are three lines from two serving engines under load. Read each field and te
 INFO 10-17 22:35:43 [loggers.py:320] Engine 000: Avg prompt throughput: 460.3 tokens/s, Avg generation throughput: 323.6 tokens/s, Running: 40 reqs, Waiting: 11 reqs, GPU KV cache usage: 99.5%, Prefix cache hit rate: 8.7%
 ```
 
+:::note In simple words
+Server logs show how many requests ran, how much came from the cache and how full memory is. Read them like a dashboard.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -414,6 +432,9 @@ None of them show the GPU clock, the client that sent the load, or whether the c
 
 Your RL trainer shares its GPUs with the vLLM server that generates the rollouts. Between rollout steps the trainer needs the GPU memory back, and after each step the server needs the new weights. What does vLLM give you for this loop, and what can go wrong at the pinned version?
 
+:::note In simple words
+In training loops the generation server can pause, release memory and load new weights, so the trainer and the server share the GPU.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -476,6 +497,9 @@ The trainer compares the logprobs that the server returned with the ones it comp
 
 You run the same evaluation twice at temperature 0 on a serving engine and the scores differ. You send one failing prompt alone and get one answer, then send it inside a busy batch and get another. Nothing in the request changed. Explain what did change, and what a seed can and cannot fix.
 
+:::note In simple words
+Batching changes the order the computer adds numbers in, and that tiny change can flip a word even at temperature zero.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -547,6 +571,9 @@ Run the same eval twice and compare the outputs token by token, not only the sco
 
 Your first concurrency sweep on an L4 shows a first-token median of 0.3 s up to 16 users and 1.8 s at 32, so you set the production limit at 20 users per replica. A second sweep with a reset before each run puts the first token at 1.6 s already at 16 users. Which sweep do you trust, and why do the two disagree?
 
+:::note In simple words
+The cache made early tests look faster than reality. Reset the cache between tests to see the true limit.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -623,6 +650,9 @@ The vLLM sweep tool resets the server caches between its runs for you.
 
 Two engineers benchmark the same server on the same day and report numbers that differ by a few percent. Both used standard benchmark clients. Before you look at the server, what about the clients could explain the gap, and what rules would you set for the team?
 
+:::note In simple words
+Different benchmark tools measure slightly differently. Use the same tool when comparing results.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -702,6 +732,9 @@ One report measured 13 tokens per second for a large model on eight GPUs against
 
 Your server queues requests because the KV cache is full. Someone suggests `--kv-cache-dtype fp8`. What does it buy, what can it cost, and how do you check both before production?
 
+:::note In simple words
+Storing the cache at half size fits twice as many tokens in memory, with a small accuracy cost you should measure.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -779,6 +812,9 @@ The FP8 checkpoint of Qwen3-30B-A3B lists weight scales and no KV scales, so wei
 
 You have twenty fine-tunes of one base model, each a LoRA adapter, and you want to serve them from one vLLM server. What do you set, what decides the cost, and what else in the server changes when LoRA is on?
 
+:::note In simple words
+One server can host many small adapters, but each one uses memory and switching between them costs time. Set limits.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::

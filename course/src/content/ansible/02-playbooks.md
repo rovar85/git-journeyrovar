@@ -17,13 +17,13 @@ sub: Write a repeatable YAML playbook, run it twice, and preview changes safely.
 A **playbook** is a YAML list of **plays**. Each play says which **hosts** and then lists **tasks** in order. Every task calls one module.
 
 ```yaml:site.yml
-- name: Prepare EV servers          # a play
-  hosts: evservers                  # which group from the inventory
+- name: Prepare MA servers          # a play
+  hosts: maservers                  # which group from the inventory
   gather_facts: false               # skip the fact-collecting step (faster)
   tasks:
     - name: Create the config folder  # a task: name + module + arguments
       ansible.builtin.file:
-        path: /tmp/ev01-conf
+        path: /tmp/ma01-conf
         state: directory
 ```
 
@@ -34,8 +34,8 @@ Rules to remember: indent with **two spaces** (never tabs), list items start wit
 ```run
 mkdir -p ~/lab/ans && cd ~/lab/ans
 cat > inventory.ini <<'EOF'
-[evservers]
-ev01 ansible_host=127.0.0.1 ansible_port=2222
+[maservers]
+ma01 ansible_host=127.0.0.1 ansible_port=2222
 [sqlservers]
 sql01 ansible_host=127.0.0.1 ansible_port=2223
 [all:vars]
@@ -54,29 +54,29 @@ retry_files_enabled = False
 usetty = False
 pipelining = True
 EOF
-rm -rf /tmp/ev01-conf
+rm -rf /tmp/ma01-conf
 cat > site.yml <<'EOF'
-- name: Prepare EV servers
-  hosts: evservers
+- name: Prepare MA servers
+  hosts: maservers
   gather_facts: false
   tasks:
     - name: Create the config folder
       ansible.builtin.file:
-        path: /tmp/ev01-conf
+        path: /tmp/ma01-conf
         state: directory
         mode: "0750"
 
-    - name: Write the EV config file
+    - name: Write the MA config file
       ansible.builtin.copy:
-        dest: /tmp/ev01-conf/evault.conf
+        dest: /tmp/ma01-conf/arcsvc.conf
         content: |
-          server=EV01
+          server=MA01
           retries=3
         mode: "0640"
 
     - name: Make sure retries is set to 5
       ansible.builtin.lineinfile:
-        path: /tmp/ev01-conf/evault.conf
+        path: /tmp/ma01-conf/arcsvc.conf
         regexp: '^retries='
         line: retries=5
 EOF
@@ -90,7 +90,7 @@ Read the output: each `TASK` lists hosts with a result. The colours (here not sh
 ```run
 cd ~/lab/ans
 ansible-playbook site.yml | tail -3
-ssh ev01 'cat /tmp/ev01-conf/evault.conf'
+ssh ma01 'cat /tmp/ma01-conf/arcsvc.conf'
 ```
 
 `changed=2` in the second run? The `copy` task rewrites the file to `retries=3` each time and the `lineinfile` task changes it back to 5. That is a **real bug** in the playbook (two tasks fighting), and watching `changed` on a repeat run is how you spot it. Fix: write the final content once.
@@ -110,8 +110,8 @@ After one correcting run, the second run has `changed=0`. **A well-written playb
 ```run
 cd ~/lab/ans
 sed -i 's/retries=5/retries=9/' site.yml
-ansible-playbook site.yml --check --diff | grep -E '^(TASK|changed|ok|\+|-|PLAY RECAP|ev01)' | grep -v '^[-+]{3}'
-ssh ev01 'grep retries /tmp/ev01-conf/evault.conf'
+ansible-playbook site.yml --check --diff | grep -E '^(TASK|changed|ok|\+|-|PLAY RECAP|ma01)' | grep -v '^[-+]{3}'
+ssh ma01 'grep retries /tmp/ma01-conf/arcsvc.conf'
 ```
 
 `--check` (a dry run) reports what **would** change without doing it, and `--diff` shows the file differences. The file still says `retries=5`. Use this before every production run. Apply for real:
@@ -119,7 +119,7 @@ ssh ev01 'grep retries /tmp/ev01-conf/evault.conf'
 ```run
 cd ~/lab/ans
 ansible-playbook site.yml | tail -2
-ssh ev01 'grep retries /tmp/ev01-conf/evault.conf'
+ssh ma01 'grep retries /tmp/ma01-conf/arcsvc.conf'
 ```
 
 ## Privileges: become
@@ -129,7 +129,7 @@ Tasks that need root (install packages, edit `/etc`) use **privilege escalation*
 ```run
 cd ~/lab/ans
 cat > who.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   gather_facts: false
   tasks:
     - name: Who am I?
@@ -155,7 +155,7 @@ ansible-playbook who.yml | grep -E 'msg|normal'
 ```run
 cd ~/lab/ans
 cat > fail.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   gather_facts: false
   tasks:
     - name: This works
@@ -167,7 +167,7 @@ cat > fail.yml <<'EOF'
       ansible.builtin.debug:
         msg: "third"
 EOF
-ansible-playbook fail.yml 2>&1 | grep -E "TASK|fatal|PLAY RECAP|ev01 " | sed 's/ => .*//' | cut -c1-100
+ansible-playbook fail.yml 2>&1 | grep -E "TASK|fatal|PLAY RECAP|ma01 " | sed 's/ => .*//' | cut -c1-100
 ```
 
 By default a failure **stops the play for that host**. You can change that with `ignore_errors: true` (continue) or handle it with `block:` / `rescue:`. Exit code is non-zero, so CI systems notice.
@@ -178,16 +178,16 @@ By default a failure **stops the play for that host**. You can change that with 
 ```run
 cd ~/lab/ans
 cat > motd.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   gather_facts: false
   tasks:
     - name: Ensure the folder exists
       ansible.builtin.file:
-        path: /tmp/ev01-conf
+        path: /tmp/ma01-conf
         state: directory
     - name: Ensure the notice file has the right text
       ansible.builtin.copy:
-        dest: /tmp/ev01-conf/motd.txt
+        dest: /tmp/ma01-conf/motd.txt
         content: "Authorised use only\n"
 EOF
 echo "--- first run:";  ansible-playbook motd.yml | grep -E "ok="
@@ -217,7 +217,7 @@ The second run shows `changed=0`: idempotency. `--check --diff` showed the chang
 :::
 
 :::try Your turn
-Write a playbook that ensures `/tmp/ev01-conf/motd.txt` contains "Authorised use only", run it, confirm a second run reports `changed=0`, then edit the text and use `--check --diff` before applying.
+Write a playbook that ensures `/tmp/ma01-conf/motd.txt` contains "Authorised use only", run it, confirm a second run reports `changed=0`, then edit the text and use `--check --diff` before applying.
 :::
 
 :::quiz

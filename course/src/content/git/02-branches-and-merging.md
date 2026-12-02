@@ -20,14 +20,14 @@ A **branch** is just a movable name that points at a commit. Creating one is ins
 git config --global user.name "Rohan Student"
 git config --global user.email "student@example.com"
 git config --global init.defaultBranch main
-rm -rf ~/lab/ev-branches
+rm -rf ~/lab/ma-branches
 true
 ```
 
 ```run
-mkdir -p ~/lab/ev-branches && cd ~/lab/ev-branches
+mkdir -p ~/lab/ma-branches && cd ~/lab/ma-branches
 git init -q
-printf 'server=EV01\nretries=3\n' > evault.conf
+printf 'server=MA01\nretries=3\n' > arcsvc.conf
 git add . && git commit -q -m "Initial config"
 git branch --show-current
 git switch -c feature/more-retries
@@ -37,13 +37,13 @@ git branch
 The `*` marks the branch you are on. `git switch -c name` creates and switches (older: `git checkout -b name`).
 
 ```run
-cd ~/lab/ev-branches
-sed -i 's/retries=3/retries=5/' evault.conf
+cd ~/lab/ma-branches
+sed -i 's/retries=3/retries=5/' arcsvc.conf
 git commit -q -am "Raise retries to 5"
 git switch -q main
-echo "on main:" ; cat evault.conf
+echo "on main:" ; cat arcsvc.conf
 git switch -q feature/more-retries
-echo "on feature:" ; cat evault.conf
+echo "on feature:" ; cat arcsvc.conf
 ```
 
 Files in the folder change as you switch branches. Each branch has its own history.
@@ -51,7 +51,7 @@ Files in the folder change as you switch branches. Each branch has its own histo
 ## Merging
 
 ```run
-cd ~/lab/ev-branches
+cd ~/lab/ma-branches
 git switch -q main
 git merge feature/more-retries
 git log --graph --format='%s' --all
@@ -60,7 +60,7 @@ git log --graph --format='%s' --all
 `Fast-forward` means `main` had no new commits of its own, so Git just moved the label forward. Branch is done; delete it:
 
 ```run
-cd ~/lab/ev-branches
+cd ~/lab/ma-branches
 git branch -d feature/more-retries
 git branch
 ```
@@ -70,12 +70,12 @@ git branch
 If `main` moved while you worked, Git creates a **merge commit** with two parents. If both branches changed the **same lines**, Git cannot choose and reports a **conflict**. Let us create one on purpose:
 
 ```run
-cd ~/lab/ev-branches
+cd ~/lab/ma-branches
 git switch -q -c feature/timeout
-echo "timeout=30" >> evault.conf
+echo "timeout=30" >> arcsvc.conf
 git commit -q -am "Add timeout 30"
 git switch -q main
-echo "timeout=60" >> evault.conf
+echo "timeout=60" >> arcsvc.conf
 git commit -q -am "Add timeout 60 on main"
 git merge feature/timeout
 echo "exit status: $?"
@@ -83,19 +83,19 @@ git status --short
 ```
 
 ```run
-cd ~/lab/ev-branches
-cat evault.conf
+cd ~/lab/ma-branches
+cat arcsvc.conf
 ```
 
 Git writes both versions into the file between **conflict markers**: `<<<<<<< HEAD` (your current branch's version), `=======`, and `>>>>>>> branch` (the incoming version). Your job: edit the file to what it should be, remove the markers, `git add`, then `git commit`.
 
 ```run
-cd ~/lab/ev-branches
-printf 'server=EV01\nretries=5\ntimeout=45\n' > evault.conf
-git add evault.conf
+cd ~/lab/ma-branches
+printf 'server=MA01\nretries=5\ntimeout=45\n' > arcsvc.conf
+git add arcsvc.conf
 git commit -q -m "Merge feature/timeout: settle on 45s"
 git log --graph --format='%s'
-cat evault.conf
+cat arcsvc.conf
 ```
 
 The graph shows both lines of work joining at the merge commit. Conflicts are normal, not a failure. Tips: merge small and often, communicate about who edits which file, and read both sides before choosing. `git merge --abort` cancels a conflicted merge and takes you back.

@@ -1,4 +1,4 @@
-"""Enterprise Vault diagnostic agent: a runnable starter (standard library only).
+"""Acme MailArchive diagnostic agent: a runnable starter (standard library only).
 
 Parts, matching the course:
   Lab        a pretend environment with four failure scenarios (Chapter 9: a test set)

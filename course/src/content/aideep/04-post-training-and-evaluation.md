@@ -28,8 +28,8 @@ def render(messages, add_generation_prompt=True):
     return out
 
 conversation = [
-    {"role": "system", "content": "You are a careful Enterprise Vault support assistant. If unsure, say so."},
-    {"role": "user", "content": "Why is indexing stopped on EV01?"},
+    {"role": "system", "content": "You are a careful Acme MailArchive support assistant. If unsure, say so."},
+    {"role": "user", "content": "Why is indexing stopped on MA01?"},
 ]
 print(render(conversation))
 print("---- training example (the loss is computed only on the assistant part) ----")

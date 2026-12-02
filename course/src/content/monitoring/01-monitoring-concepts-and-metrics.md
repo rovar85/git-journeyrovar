@@ -40,7 +40,7 @@ Two simple methods built on them:
 - **RED** (for services): **R**ate, **E**rrors, **D**uration.
 - **USE** (for resources like CPU, disks, network): **U**tilisation, **S**aturation, **E**rrors.
 
-For an EV environment: indexing queue length and age (saturation), items archived per minute (traffic), failed archive tasks (errors), search latency, SQL connection errors, free disk on index and store volumes, certificate expiry, and service up/down.
+For an MA environment: indexing queue length and age (saturation), items archived per minute (traffic), failed archive tasks (errors), search latency, SQL connection errors, free disk on index and store volumes, certificate expiry, and service up/down.
 
 ## Metric types
 
@@ -106,7 +106,7 @@ sleep 1
 curl -s http://127.0.0.1:9101/metrics | sed -E 's/^(lab_[a-z_0-9]+) [0-9.]+$/\1 <value>/'
 ```
 
-The format is line based: `# HELP` (description), `# TYPE` (counter, gauge, histogram), then `name{labels} value`. That is all Prometheus needs. Real exporters exist for almost everything: `node_exporter` (Linux hosts), `windows_exporter` (Windows: perfect for EV servers), `blackbox_exporter` (probe URLs and ports), `mysqld`/`postgres`/`mssql` exporters, `kube-state-metrics`, cAdvisor (containers). Your applications can use client libraries (`prometheus_client` for Python, and for Go, Java, .NET).
+The format is line based: `# HELP` (description), `# TYPE` (counter, gauge, histogram), then `name{labels} value`. That is all Prometheus needs. Real exporters exist for almost everything: `node_exporter` (Linux hosts), `windows_exporter` (Windows: perfect for MA servers), `blackbox_exporter` (probe URLs and ports), `mysqld`/`postgres`/`mssql` exporters, `kube-state-metrics`, cAdvisor (containers). Your applications can use client libraries (`prometheus_client` for Python, and for Go, Java, .NET).
 
 ```run
 curl -s http://127.0.0.1:9101/metrics | awk '/^lab_memory_total_bytes /{t=$2} /^lab_memory_available_bytes /{a=$2} END{p=(t-a)/t*100; print (p>=0 && p<=100) ? "memory utilisation derived from two gauges is within 0-100%" : "unexpected value"}'

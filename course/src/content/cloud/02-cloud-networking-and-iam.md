@@ -65,7 +65,7 @@ A security-group rule set as Terraform, plus a quick Python check that no rule o
 
 ```hcl:sg.tf (Example, not run here)
 resource "aws_security_group" "db" {
-  name   = "ev-db"
+  name   = "ma-db"
   vpc_id = aws_vpc.main.id
   ingress {
     description     = "SQL from app tier only"
@@ -124,7 +124,7 @@ policy = json.loads("""
   "Version": "2012-10-17",
   "Statement": [
     {"Effect": "Allow", "Action": ["s3:GetObject", "s3:ListBucket"],
-     "Resource": ["arn:aws:s3:::ev-archive", "arn:aws:s3:::ev-archive/*"]},
+     "Resource": ["arn:aws:s3:::ma-archive", "arn:aws:s3:::ma-archive/*"]},
     {"Effect": "Allow", "Action": "s3:*", "Resource": "*"},
     {"Effect": "Allow", "Action": "iam:*", "Resource": "*"}
   ]
@@ -198,7 +198,7 @@ A /16 holds 256 /24 networks. Twelve are used, so 244 remain. In practice cloud 
 :::
 
 :::try Your turn
-Plan a /16 VPC for EV production with web, app, SQL and backup tiers over three zones. How many /24 subnets do you need, and how many /24 remain for growth?
+Plan a /16 VPC for MA production with web, app, SQL and backup tiers over three zones. How many /24 subnets do you need, and how many /24 remain for growth?
 :::
 
 :::quiz

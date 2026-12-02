@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A decoder generates 100 tokens one at a time from an empty prompt. Count the token states each loop computes for the prefix: a naive loop, and a loop that caches the key and value vectors of earlier tokens. Then count the query-key comparisons that remain with the store, and name what the store deliberately leaves out.
 
+:::note In simple words
+Without saving earlier work, the model recomputes every earlier word again for each new word. Saving keys and values means each new word costs only one step.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -85,6 +88,9 @@ Generation is still serial: step t needs the token from step t minus one. The le
 
 Take a sentence and shuffle its words. Feed both versions through a self-attention layer that has no positional signal. How do the two outputs relate, and what are the three families of fixes you would name?
 
+:::note In simple words
+Attention only compares words with each other, so it cannot tell their order. Position information has to be added separately.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -146,6 +152,9 @@ The first family changes the input to the first layer. The other two act inside 
 
 An attention module between an encoder and a decoder runs without any exception, but the model's accuracy slowly falls behind the reference implementation. When you print the context tensor, its second dimension is the encoder length instead of the decoder length. Walk me through the diagnosis.
 
+:::note In simple words
+When attention runs but gives the wrong shape, numbers were silently stretched to fit. Write down the shapes you expect at every step and check them.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -210,6 +219,9 @@ The third line catches a softmax taken over the wrong axis, which is the other s
 
 Three products land on your desk: a search ranking model over documents, a coding assistant that writes code, and a speech-to-text system. Which transformer shape do you pick for each, and what does the pretraining loss have to do with the choice?
 
+:::note In simple words
+Use an encoder to understand text, a decoder to write text, and both when turning one sequence into another, like speech into text.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -283,6 +295,9 @@ def split_b(X, n_heads):
 
 Both return a tensor of shape `(n_heads, n, d_head)` and both run without error. Which one is right, what does the other one do to the data, and what test would have caught it?
 
+:::note In simple words
+Two reshapes can produce the same final shape while mixing up which numbers belong to which head. Only one keeps each word's features together.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -342,6 +357,9 @@ With a batch dimension the intermediate tensors are `(B, H, T, d_head)`. The hea
 
 You are choosing the attention variant for a new 70B-class decoder: full multi-head, multi-query, grouped-query, or MLA with its compressed latent. What does each one do to the memory that decoding holds per token, and what do you give up with each?
 
+:::note In simple words
+These designs differ in how many key and value heads they keep. Fewer shared heads mean less memory per word with a small quality cost.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -409,6 +427,9 @@ For a 70B decoder with long contexts to serve, grouped-query with a small group 
 
 A new decoder-only language model on a vocabulary of 64 tokens reaches a training loss near zero after only some hundreds of steps, and the sampled text is nonsense. Name the two most likely causes and the check that tells them apart.
 
+:::note In simple words
+A loss that drops too fast with nonsense samples usually means the model can see the answer it is meant to predict. Check the mask and the target shift.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -465,6 +486,9 @@ During training the answer leaks through the input, so the loss is low. At sampl
 
 A transformer block has two skip paths, one around attention and one around the feed-forward network. What do they do for training, which of the two sublayers moves information between tokens, and why does a dropout layer placed on the skip path itself break something?
 
+:::note In simple words
+The skip path is a shortcut that lets learning signal travel straight through many layers, and lets each block make a small edit instead of a full rewrite.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -521,6 +545,9 @@ Attention dropout after the softmax, residual dropout on the attention output, a
 
 The 2017 paper placed the layer normalization after the residual add. Almost every model since about 2019 places it before the sublayer. What changed, how would you demonstrate the difference in one afternoon, and what does RMSNorm change on top of that?
 
+:::note In simple words
+Putting normalisation before each sublayer leaves the shortcut clean, so deep models train steadily without a delicate warmup.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -583,6 +610,9 @@ After the attention softmax, on the attention output before the residual add, an
 
 A paper draft shows attention heatmaps as proof that the model "reasons over the right tokens". You are the reviewer. What do you say about the heatmaps, and what would convince you that a given head does something specific?
 
+:::note In simple words
+An attention heatmap shows where the model looked, not why it decided. You need experiments that change the input to prove a reason.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -633,6 +663,9 @@ Ask the authors to keep the heatmaps as illustration and to add the intervention
 
 Count the parameters of a decoder stack with a model width of 4096, 32 layers and a SwiGLU feed-forward network at an expansion of 2.6. Then add an untied embedding and output head for a vocabulary of 128K. Where does the total land, and why is the published model of that size a little different?
 
+:::note In simple words
+Most parameters sit in each block's attention and feed-forward parts. Count one block, multiply by the number of blocks, and add the embeddings.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -700,6 +733,9 @@ Memory for the weights at a given data type, the bound on the cache budget that 
 
 A colleague refuses to enable Flash Attention on a quality-sensitive model because "approximate attention changes the outputs". Is it an approximation? Explain what the kernel changes and what it keeps, with the memory argument that motivated it.
 
+:::note In simple words
+It is exact, not an approximation. It just does the same maths in small pieces that fit in fast on-chip memory.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::

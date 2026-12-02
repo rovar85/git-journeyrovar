@@ -15,7 +15,7 @@ sub: Keep data beyond a Pod's life: emptyDir, PersistentVolumes, PersistentVolum
 
 ## The problem again
 
-A container's filesystem disappears with the container, and Pods are replaced often. Databases and indexes (think EV indexes and SQL data) need storage that **outlives Pods**. Kubernetes separates two concerns:
+A container's filesystem disappears with the container, and Pods are replaced often. Databases and indexes (think MA indexes and SQL data) need storage that **outlives Pods**. Kubernetes separates two concerns:
 
 | Object | Who manages it | Meaning |
 |---|---|---|
@@ -65,7 +65,7 @@ kubectl exec scratch -- sh -c 'ls /tmp/work; echo "(same command wrote the file 
 In real clusters a StorageClass creates disks on demand. This lab has no cloud, so we play the administrator: create a PV backed by a folder on the node (`hostPath`, only suitable for single-node labs), then claim it.
 
 ```run
-sudo mkdir -p /tmp/lab-pv/ev-data && sudo chmod 777 /tmp/lab-pv/ev-data
+sudo mkdir -p /tmp/lab-pv/ma-data && sudo chmod 777 /tmp/lab-pv/ma-data
 cat > storage.yaml <<'EOF'
 apiVersion: v1
 kind: PersistentVolume
@@ -76,12 +76,12 @@ spec:
   accessModes: [ReadWriteOnce]
   persistentVolumeReclaimPolicy: Retain
   storageClassName: manual
-  hostPath: {path: /tmp/lab-pv/ev-data}
+  hostPath: {path: /tmp/lab-pv/ma-data}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: ev-data
+  name: ma-data
 spec:
   accessModes: [ReadWriteOnce]
   storageClassName: manual
@@ -89,8 +89,8 @@ spec:
     requests: {storage: 500Mi}
 EOF
 kubectl apply -f storage.yaml
-for i in $(seq 1 20); do [ "$(kubectl get pvc ev-data -o jsonpath='{.status.phase}')" = "Bound" ] && break; sleep 1; done
-kubectl get pvc ev-data -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,VOLUME:.spec.volumeName,CAPACITY:.status.capacity.storage
+for i in $(seq 1 20); do [ "$(kubectl get pvc ma-data -o jsonpath='{.status.phase}')" = "Bound" ] && break; sleep 1; done
+kubectl get pvc ma-data -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,VOLUME:.spec.volumeName,CAPACITY:.status.capacity.storage
 kubectl get pv lab6-pv -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,CLAIM:.spec.claimRef.name,RECLAIM:.spec.persistentVolumeReclaimPolicy
 ```
 
@@ -112,7 +112,7 @@ spec:
     volumeMounts: [{name: data, mountPath: /data}]
   volumes:
   - name: data
-    persistentVolumeClaim: {claimName: ev-data}
+    persistentVolumeClaim: {claimName: ma-data}
 EOF
 kubectl apply -f db.yaml > /dev/null
 kubectl wait --for=condition=Ready pod/db --timeout=60s > /dev/null
@@ -121,7 +121,7 @@ kubectl delete pod db --wait=true > /dev/null
 kubectl apply -f db.yaml > /dev/null
 kubectl wait --for=condition=Ready pod/db --timeout=60s > /dev/null
 echo "lines in index after a NEW Pod used the same claim:"; kubectl logs db
-echo "the data really lives on the node at:"; ls /tmp/lab-pv/ev-data
+echo "the data really lives on the node at:"; ls /tmp/lab-pv/ma-data
 ```
 
 The second Pod found the first Pod's data: the file lives on the PV, independent of any Pod. That is persistence.
@@ -132,7 +132,7 @@ When the claim is deleted, the PV's `persistentVolumeReclaimPolicy` decides what
 
 ```run
 kubectl delete pod db --wait=true > /dev/null
-kubectl delete pvc ev-data --wait=true
+kubectl delete pvc ma-data --wait=true
 kubectl get pv lab6-pv -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,RECLAIM:.spec.persistentVolumeReclaimPolicy
 ```
 
@@ -165,7 +165,7 @@ Storage drivers follow the **CSI** (Container Storage Interface) standard, so cl
 Databases and clustered applications use a **StatefulSet** instead of a Deployment: Pods get stable names (`db-0`, `db-1`), start in order, and each gets its **own** PVC from `volumeClaimTemplates`. If `db-1` is rescheduled, it reattaches to **its** disk. Lesson 10 shows the objects.
 
 :::warn Back up the data, not just the cluster
-Kubernetes does not back up your data. Volume snapshots help, but you still need application-aware backups (SQL backups, EV backup tools) and tested restores. Tools such as **Velero** back up cluster objects and volumes.
+Kubernetes does not back up your data. Volume snapshots help, but you still need application-aware backups (SQL backups, MA backup tools) and tested restores. Tools such as **Velero** back up cluster objects and volumes.
 :::
 
 <!-- deeper -->

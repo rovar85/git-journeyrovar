@@ -88,7 +88,7 @@ cat > bench.py <<'EOF'
 import json, sys, time, urllib.request, concurrent.futures as cf
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8123/v1/chat/completions"
-PROMPT = "summarise the indexing incident for the EV search team " * 8        # about 80 words
+PROMPT = "summarise the indexing incident for the MA search team " * 8        # about 80 words
 
 def one_request(_):
     body = json.dumps({"model": "mock", "stream": True, "max_tokens": 40, "messages": [{"role": "user", "content": PROMPT}]}).encode()
@@ -133,7 +133,7 @@ To use it on a real engine, change nothing but the URL (and add an `Authorizatio
 
 ## 3. A reference architecture
 
-Combining the lessons, a production design for serving an in-house model (for example, summarising archived mail for the Enterprise Vault search team):
+Combining the lessons, a production design for serving an in-house model (for example, summarising archived mail for the Acme MailArchive search team):
 
 ```
 Users / agents

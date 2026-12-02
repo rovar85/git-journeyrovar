@@ -79,8 +79,8 @@ REQUIRED_TAGS = {"owner", "cost_center", "env"}
 PLAN = {
     "log-archive":  {"group": "Security",       "tags": {"owner": "secops", "cost_center": "CC10", "env": "prod"}, "region": "eu-west", "budget": 500,  "admins": []},
     "net-hub":      {"group": "Infrastructure", "tags": {"owner": "platform", "cost_center": "CC11", "env": "prod"}, "region": "eu-west", "budget": 3000, "admins": []},
-    "ev-prod":      {"group": "Workloads/Production", "tags": {"owner": "ev-team", "cost_center": "CC20", "env": "prod"}, "region": "eu-west", "budget": 9000, "admins": []},
-    "ev-test":      {"group": "Workloads/Production", "tags": {"owner": "ev-team", "env": "test"}, "region": "us-east", "budget": None, "admins": ["alice"]},
+    "ma-prod":      {"group": "Workloads/Production", "tags": {"owner": "ma-team", "cost_center": "CC20", "env": "prod"}, "region": "eu-west", "budget": 9000, "admins": []},
+    "ma-test":      {"group": "Workloads/Production", "tags": {"owner": "ma-team", "env": "test"}, "region": "us-east", "budget": None, "admins": ["alice"]},
     "play-bob":     {"group": "Sandbox",        "tags": {"owner": "bob", "cost_center": "CC99", "env": "sandbox"}, "region": "eu-north", "budget": 100, "admins": ["bob"]},
 }
 
@@ -147,13 +147,13 @@ output "vended" { value = sort(keys(terraform_data.account)) }
 EOF
 cat > good.tfvars <<'EOF'
 accounts = {
-  ev-prod = { group = "Workloads/Production", env = "prod", owner = "ev-team", cost_center = "CC20", region = "eu-west" }
+  ma-prod = { group = "Workloads/Production", env = "prod", owner = "ma-team", cost_center = "CC20", region = "eu-west" }
   play-bob = { group = "Sandbox", env = "sandbox", owner = "bob", cost_center = "CC99", region = "eu-north" }
 }
 EOF
 cat > bad.tfvars <<'EOF'
 accounts = {
-  ev-test = { group = "Workloads/Production", env = "test", owner = "ev-team", cost_center = "CC20", region = "us-east" }
+  ma-test = { group = "Workloads/Production", env = "test", owner = "ma-team", cost_center = "CC20", region = "us-east" }
 }
 EOF
 terraform init > /dev/null 2>&1

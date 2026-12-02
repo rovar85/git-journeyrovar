@@ -18,7 +18,7 @@ Variables avoid copy-pasting. Use them in `{{ double braces }}` (quote the whole
 
 ```yaml:example
 vars:
-  app_name: evault
+  app_name: arcsvc
   max_retries: 5
 tasks:
   - debug:
@@ -32,8 +32,8 @@ Where variables come from, from weakest to strongest: role defaults, inventory a
 ```run
 mkdir -p ~/lab/ans2/group_vars ~/lab/ans2/host_vars && cd ~/lab/ans2
 cat > inventory.ini <<'EOF'
-[evservers]
-ev01 ansible_host=127.0.0.1 ansible_port=2222
+[maservers]
+ma01 ansible_host=127.0.0.1 ansible_port=2222
 [sqlservers]
 sql01 ansible_host=127.0.0.1 ansible_port=2223
 [all:vars]
@@ -42,8 +42,8 @@ ansible_ssh_private_key_file=~/sshlab/client_key
 ansible_ssh_common_args=-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
 EOF
 printf '[defaults]\ninventory = inventory.ini\ninterpreter_python = auto_silent\nretry_files_enabled = False\n[ssh_connection]\nusetty = False\npipelining = True\n' > ansible.cfg
-printf 'app_name: evault\nmax_retries: 3\nbase_dir: /tmp/lab-hosts/{{ inventory_hostname }}\n' > group_vars/all.yml
-printf 'max_retries: 7\nrole_note: indexing server\n' > host_vars/ev01.yml
+printf 'app_name: arcsvc\nmax_retries: 3\nbase_dir: /tmp/lab-hosts/{{ inventory_hostname }}\n' > group_vars/all.yml
+printf 'max_retries: 7\nrole_note: indexing server\n' > host_vars/ma01.yml
 printf 'role_note: database server\n' > host_vars/sql01.yml
 cat > vars.yml <<'EOF'
 - hosts: all
@@ -57,7 +57,7 @@ ansible-playbook vars.yml | grep msg
 ansible-playbook vars.yml -e max_retries=1 | grep msg | cut -d, -f2
 ```
 
-`ev01` got `max_retries=7` from its `host_vars` file (more specific than group), `sql01` the group value 3. The `-e max_retries=1` on the command line overrode both. `inventory_hostname` is a built-in "magic" variable.
+`ma01` got `max_retries=7` from its `host_vars` file (more specific than group), `sql01` the group value 3. The `-e max_retries=1` on the command line overrode both. `inventory_hostname` is a built-in "magic" variable.
 
 ## Facts and conditionals
 
@@ -66,7 +66,7 @@ ansible-playbook vars.yml -e max_retries=1 | grep msg | cut -d, -f2
 ```run
 cd ~/lab/ans2
 cat > facts.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   tasks:
     - name: Show some facts
       ansible.builtin.debug:
@@ -90,7 +90,7 @@ The second task ran; the third was **skipped**. Playbooks that must support both
 ```run
 cd ~/lab/ans2
 cat > loop.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   gather_facts: false
   vars:
     folders: [logs, config, archive]
@@ -103,7 +103,7 @@ cat > loop.yml <<'EOF'
 EOF
 rm -rf /tmp/lab-hosts
 ansible-playbook loop.yml | grep -E "ok|changed" | head -5
-ls /tmp/lab-hosts/ev01
+ls /tmp/lab-hosts/ma01
 ```
 
 `loop:` repeats a task for each item, referenced as `{{ item }}`. Loops over lists of dictionaries are common for users and packages.
@@ -115,7 +115,7 @@ A **template** is a file with placeholders, written in **Jinja2** (`{{ variable 
 ```run
 cd ~/lab/ans2
 mkdir -p templates
-cat > templates/evault.conf.j2 <<'EOF'
+cat > templates/arcsvc.conf.j2 <<'EOF'
 # Managed by Ansible. Do not edit by hand.
 server={{ inventory_hostname }}
 role={{ role_note }}
@@ -134,8 +134,8 @@ cat > tmpl.yml <<'EOF'
         state: directory
     - name: Render config
       ansible.builtin.template:
-        src: evault.conf.j2
-        dest: "{{ base_dir }}/evault.conf"
+        src: arcsvc.conf.j2
+        dest: "{{ base_dir }}/arcsvc.conf"
         mode: "0640"
       notify: Report change
   handlers:
@@ -144,8 +144,8 @@ cat > tmpl.yml <<'EOF'
         msg: "config changed on {{ inventory_hostname }}"
 EOF
 ansible-playbook tmpl.yml | grep -E "RUNNING HANDLER|msg|PLAY RECAP|ok="
-echo "--- rendered for ev01:"; cat /tmp/lab-hosts/ev01/evault.conf
-echo "--- rendered for sql01:"; cat /tmp/lab-hosts/sql01/evault.conf
+echo "--- rendered for ma01:"; cat /tmp/lab-hosts/ma01/arcsvc.conf
+echo "--- rendered for sql01:"; cat /tmp/lab-hosts/sql01/arcsvc.conf
 ```
 
 Same template, different output. The "managed by Ansible" comment warns humans not to edit files that will be overwritten.
@@ -158,12 +158,12 @@ A **handler** is a task that runs only when another task **notifies** it, and on
 cd ~/lab/ans2
 echo "--- second run: no change, so the handler does not run"
 ansible-playbook tmpl.yml | grep -E "RUNNING HANDLER|PLAY RECAP|ok="
-sed -i 's/max_retries: 7/max_retries: 8/' host_vars/ev01.yml
-echo "--- after changing a variable: the handler runs for ev01 only"
+sed -i 's/max_retries: 7/max_retries: 8/' host_vars/ma01.yml
+echo "--- after changing a variable: the handler runs for ma01 only"
 ansible-playbook tmpl.yml | grep -E "RUNNING HANDLER|msg"
 ```
 
-In a real playbook the handler would be `ansible.builtin.service: name=evault state=restarted`. You have just seen how Ansible restarts services **only when needed**, with no downtime on repeat runs.
+In a real playbook the handler would be `ansible.builtin.service: name=arcsvc state=restarted`. You have just seen how Ansible restarts services **only when needed**, with no downtime on repeat runs.
 
 <!-- deeper -->
 ## A worked solution and common mistakes
@@ -184,17 +184,17 @@ cat > limits.yml <<'EOF'
     - ansible.builtin.template: {src: limits.conf.j2, dest: "{{ base_dir }}/limits.conf"}
 EOF
 ansible-playbook limits.yml | grep -E "ok="
-echo "--- rendered:"; cat /tmp/lab-hosts/ev01/limits.conf /tmp/lab-hosts/sql01/limits.conf | grep -v '^#'
+echo "--- rendered:"; cat /tmp/lab-hosts/ma01/limits.conf /tmp/lab-hosts/sql01/limits.conf | grep -v '^#'
 echo "--- change only sql01's value; who reports a change?"
 sed -i 's/max_connections: 500/max_connections: 600/' host_vars/sql01.yml
 ansible-playbook limits.yml | grep -E "ok="
 ```
 
-Only `sql01` reports `changed=1`; `ev01` did not change because its rendered file is identical.
+Only `sql01` reports `changed=1`; `ma01` did not change because its rendered file is identical.
 
 :::warn Common mistakes
 - **Variable precedence surprises.** The same name in `group_vars`, `host_vars` and `-e` follows a fixed order; use `ansible-inventory --host NAME` to see the final values.
-- **Naming variables like Ansible keywords** (`retries`, `name`) which triggers warnings or odd behaviour. Prefix them (`ev_retries`).
+- **Naming variables like Ansible keywords** (`retries`, `name`) which triggers warnings or odd behaviour. Prefix them (`ma_retries`).
 - **YAML booleans and numbers as strings** (`yes`, `no`, `08`). Quote when in doubt.
 - **Jinja2 `{{ }}` at the start of a YAML value without quotes** (YAML thinks it is a dictionary). Always quote: `"{{ var }}"`.
 - **Handlers that never run** because the notifying task did not change anything (that is by design).

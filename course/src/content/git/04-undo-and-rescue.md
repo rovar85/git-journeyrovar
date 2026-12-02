@@ -26,10 +26,10 @@ sub: Restore, amend, revert, reset, stash and the reflog: how to fix mistakes sa
 git config --global user.name "Rohan Student"
 git config --global user.email "student@example.com"
 git config --global init.defaultBranch main
-rm -rf ~/lab/ev-undo
-mkdir -p ~/lab/ev-undo && cd ~/lab/ev-undo
+rm -rf ~/lab/ma-undo
+mkdir -p ~/lab/ma-undo && cd ~/lab/ma-undo
 git init -q
-echo "retries=3" > evault.conf
+echo "retries=3" > arcsvc.conf
 git add . && git commit -q -m "Initial config"
 true
 ```
@@ -37,11 +37,11 @@ true
 ## Restore an edit
 
 ```run
-cd ~/lab/ev-undo
-echo "retries=999" > evault.conf
+cd ~/lab/ma-undo
+echo "retries=999" > arcsvc.conf
 git diff --stat | tail -1
-git restore evault.conf
-cat evault.conf
+git restore arcsvc.conf
+cat arcsvc.conf
 ```
 
 :::warn restore is permanent
@@ -51,13 +51,13 @@ cat evault.conf
 ## Unstage and amend
 
 ```run
-cd ~/lab/ev-undo
+cd ~/lab/ma-undo
 echo "secret=abc" > notes.txt
 git add notes.txt
 git restore --staged notes.txt
 git status --short
 rm notes.txt
-echo "timeout=30" >> evault.conf
+echo "timeout=30" >> arcsvc.conf
 git commit -q -am "Add timeot"
 git commit -q --amend -m "Add timeout"
 git log --format='%s'
@@ -70,12 +70,12 @@ git log --format='%s'
 `revert` creates a **new** commit that applies the opposite of an old one. History is kept, so it is safe even after others pulled.
 
 ```run
-cd ~/lab/ev-undo
-echo "debug=true" >> evault.conf
+cd ~/lab/ma-undo
+echo "debug=true" >> arcsvc.conf
 git commit -q -am "Enable debug"
 git revert --no-edit HEAD > /dev/null
 git log --format='%s'
-cat evault.conf
+cat arcsvc.conf
 ```
 
 ## Reset: moving the branch back (local only)
@@ -83,12 +83,12 @@ cat evault.conf
 `reset` moves the branch label to an earlier commit. `--soft` keeps changes staged, `--mixed` (default) keeps them unstaged, `--hard` throws them away.
 
 ```run
-cd ~/lab/ev-undo
-echo "oops=1" >> evault.conf
+cd ~/lab/ma-undo
+echo "oops=1" >> arcsvc.conf
 git commit -q -am "Bad idea"
 git reset --hard HEAD~1
 git log --format='%s' | head -3
-cat evault.conf
+cat arcsvc.conf
 ```
 
 :::warn Never reset commits you have pushed
@@ -100,14 +100,14 @@ Others will have them; rewriting shared history causes pain. Use `revert` there.
 You are mid-edit and must switch tasks. `stash` shelves your changes.
 
 ```run
-cd ~/lab/ev-undo
-echo "retries=10" > evault.conf
+cd ~/lab/ma-undo
+echo "retries=10" > arcsvc.conf
 git stash -q
 git status --short | wc -l
 git stash list | sed 's/:.*WIP/: WIP/'
 git stash pop -q
-cat evault.conf
-git restore evault.conf
+cat arcsvc.conf
+git restore arcsvc.conf
 ```
 
 ## reflog: the safety net
@@ -115,8 +115,8 @@ git restore evault.conf
 Even after `reset --hard`, Git remembers where `HEAD` has been for about 90 days. `git reflog` lists those moves, so a "lost" commit can be brought back.
 
 ```run
-cd ~/lab/ev-undo
-echo "important=yes" >> evault.conf
+cd ~/lab/ma-undo
+echo "important=yes" >> arcsvc.conf
 git commit -q -am "Important work"
 git reset -q --hard HEAD~1
 git reflog --format='%gs' | head -3

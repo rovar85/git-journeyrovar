@@ -63,15 +63,15 @@ TODAY = datetime.date(2026, 10, 1)
 ALLOWED_REGIONS = {"eu-west", "eu-north"}
 
 INVENTORY = [   # what a configuration scan returns, simplified
-    {"account": "ev-prod", "id": "sg-web",     "type": "firewall",  "ingress": [("0.0.0.0/0", 443), ("10.0.0.0/8", 22)], "region": "eu-west", "owner": "ev-team"},
-    {"account": "ev-prod", "id": "sg-admin",   "type": "firewall",  "ingress": [("0.0.0.0/0", 22)], "region": "eu-west", "owner": "ev-team"},
-    {"account": "ev-prod", "id": "archive-01", "type": "storage",   "public": False, "encrypted": True,  "versioning": True,  "region": "eu-west", "owner": "ev-team"},
-    {"account": "ev-test", "id": "scratch-77", "type": "storage",   "public": True,  "encrypted": False, "versioning": False, "region": "us-east", "owner": "ev-team"},
-    {"account": "ev-prod", "id": "sql-main",   "type": "database",  "public": False, "encrypted": True,  "backup_days": 7,  "region": "eu-west", "owner": "dba"},
-    {"account": "ev-test", "id": "sql-test",   "type": "database",  "public": False, "encrypted": False, "backup_days": 0,  "region": "eu-west", "owner": "dba"},
+    {"account": "ma-prod", "id": "sg-web",     "type": "firewall",  "ingress": [("0.0.0.0/0", 443), ("10.0.0.0/8", 22)], "region": "eu-west", "owner": "ma-team"},
+    {"account": "ma-prod", "id": "sg-admin",   "type": "firewall",  "ingress": [("0.0.0.0/0", 22)], "region": "eu-west", "owner": "ma-team"},
+    {"account": "ma-prod", "id": "archive-01", "type": "storage",   "public": False, "encrypted": True,  "versioning": True,  "region": "eu-west", "owner": "ma-team"},
+    {"account": "ma-test", "id": "scratch-77", "type": "storage",   "public": True,  "encrypted": False, "versioning": False, "region": "us-east", "owner": "ma-team"},
+    {"account": "ma-prod", "id": "sql-main",   "type": "database",  "public": False, "encrypted": True,  "backup_days": 7,  "region": "eu-west", "owner": "dba"},
+    {"account": "ma-test", "id": "sql-test",   "type": "database",  "public": False, "encrypted": False, "backup_days": 0,  "region": "eu-west", "owner": "dba"},
     {"account": "hub",     "id": "trail",      "type": "audit-log", "enabled": False, "region": "eu-west", "owner": "secops"},
 ]
-EXCEPTIONS = {("SEC-04", "ev-test/sql-test"): datetime.date(2026, 12, 31)}   # (rule, resource) waived until a date; recorded and approved
+EXCEPTIONS = {("SEC-04", "ma-test/sql-test"): datetime.date(2026, 12, 31)}   # (rule, resource) waived until a date; recorded and approved
 
 def rules(r):
     out = []

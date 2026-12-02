@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A product team wants an assistant that answers questions about the internal policy wiki. One engineer proposes to tune the model on the wiki pages. Another proposes to search the pages at question time and paste the matches into the prompt. Which do you pick, and in which case would you still tune the model?
 
+:::note In simple words
+For facts that change, look them up at question time (retrieval). Fine-tuning is better for style or behaviour, not for knowledge.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -72,6 +75,9 @@ Retrieval runs in two phases. The index phase chunks each page, embeds each chun
 
 A user reports that the document assistant gave a wrong answer. The pipeline has a chunker, a retriever, a reranker and a generator. You get one metric to look at before anything else. Which one, and why that one?
 
+:::note In simple words
+First check whether the right passage was found at all. If retrieval missed it, nothing later can fix the answer.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -125,6 +131,9 @@ Tier the qrels: a smoke set of 20 queries that runs in CI, a regression set of 2
 
 A proposal replaces the vector retriever with a cross-encoder that scores every chunk in a 10 million chunk index, so that nothing is ever missed. Estimate the work for one question, and say what you propose instead.
 
+:::note In simple words
+A reranker reads each document with the question, which is too slow for millions. Use fast search first, then rerank a short list.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -176,6 +185,9 @@ Retrieve a larger candidate set with the cheap stage, for example the top 50 fro
 
 Two answer-grade metrics sit in your RAG eval report: faithfulness and answer relevance. A teammate says they measure the same thing and wants to drop one. Explain what each one grades, and give one answer that scores high on one and low on the other.
 
+:::note In simple words
+One checks "is everything in the answer backed by the sources?"; the other checks "does it answer the question?". You need both.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -235,6 +247,9 @@ The lesson ships a deterministic judge based on token overlap above a threshold,
 
 A question asks what changed in the security policy last month. Your vector search returns a two-year-old security document because it is semantically close. Design the retrieval step so that this cannot happen, and say what else the same mechanism buys you in a regulated deployment.
 
+:::note In simple words
+Narrow the search first with labels like date, version or department, then search by meaning among what is left.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -305,6 +320,9 @@ def retrieve_parent(child_query, mapping, encoder, top_k=3):
     return parents
 ```
 
+:::note In simple words
+Search small pieces for precise matches, but hand the model the bigger section they came from so it has context.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -367,6 +385,9 @@ def reciprocal_rank_fusion(ranked_lists, k=60):
     return fused
 ```
 
+:::note In simple words
+Rank fusion merges several result lists by position, giving points for ranking high in any of them.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -420,6 +441,9 @@ Fusion runs on the document id. Two chunks of the same document are two keys. Th
 
 A team is about to index a new document corpus and asks you to review the chunker. They picked semantic splitting, 1000 tokens per chunk and 20 percent overlap, because a blog post recommended it. What do you tell them?
 
+:::note In simple words
+Pick chunk size by the kind of questions people ask: short facts need small chunks, broad questions need bigger ones.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -478,6 +502,9 @@ Build a 50-query eval set, stratified by query type, and read recall at 5 for ea
 
 Your chunker keeps a 100-token overlap between neighbor chunks. After the last corpus refresh the index size and the embedding bill both went up, and a teammate says the overlap must stay because it protects sentences that a boundary would cut in half. How do you settle it?
 
+:::note In simple words
+Settle the argument by testing both settings on the same questions and keeping the one that finds more right passages.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -526,6 +553,9 @@ The chunker skill in the lesson sets overlap to zero by default and refuses an o
 
 A new cross-encoder reranker lifts MRR on the offline fixture to a near-perfect value. In production the same reranker makes the top result worse than the retriever alone. List the causes you check, in order, and say how each one shows up.
 
+:::note In simple words
+Perfect offline results often mean the test questions leaked into training. Then check that production uses it the same way.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -575,6 +605,9 @@ Log the rank-1 cross-encoder score per query. A top score below a corpus thresho
 
 Support agents search the knowledge base with the exact error code from a ticket, such as E-4021. The vector search returns articles about error handling in general and misses the one article that contains that code. What is happening, and what do you add?
 
+:::note In simple words
+Meaning-based search treats exact codes like noise. Add keyword search alongside it so exact matches are found.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -623,6 +656,9 @@ Run both retrievers in parallel and fuse by rank: each document gets the sum of 
 
 Your pipeline offers three query rewriters: write a hypothetical answer and search with it, write several paraphrases and merge, or decompose it into sub-questions and merge. A user asks "what does our team do when uploads fail and the budget is gone?" Which rewriter fits, and when would each of the other two be the right pick?
 
+:::note In simple words
+A question about two topics needs two searches, because no single passage covers both.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::

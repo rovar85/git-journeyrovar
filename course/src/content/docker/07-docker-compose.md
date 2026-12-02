@@ -19,20 +19,20 @@ Real applications are several containers: web, API, database, cache. Typing a lo
 YAML basics: indentation (spaces, never tabs) shows nesting, `key: value` pairs, `- item` for lists. You will see YAML again in Ansible and Kubernetes, so this is a good place to get comfortable.
 
 ```setup
-docker compose -p evapp down -v 2>/dev/null
+docker compose -p maapp down -v 2>/dev/null
 docker rm -f $(docker ps -aq) 2>/dev/null
-rm -rf ~/lab/evapp
-mkdir -p ~/lab/evapp/site
+rm -rf ~/lab/maapp
+mkdir -p ~/lab/maapp/site
 true
 ```
 
 ## A two-service application
 
 ```run
-cd ~/lab/evapp
-echo "<h1>EV status via Compose</h1>" > site/index.html
+cd ~/lab/maapp
+echo "<h1>MA status via Compose</h1>" > site/index.html
 cat > compose.yaml <<'EOF'
-name: evapp
+name: maapp
 services:
   web:
     image: busybox
@@ -42,7 +42,7 @@ services:
     volumes:
       - ./site:/www:ro
     environment:
-      - EV_ENV=lab
+      - MA_ENV=lab
     depends_on:
       checker:
         condition: service_started
@@ -63,7 +63,7 @@ docker compose config --quiet && echo "compose file is valid"
 ## Up, ps, logs, down
 
 ```run
-cd ~/lab/evapp
+cd ~/lab/maapp
 docker compose up -d 2>&1 | grep -E "Started|Running|Created" | sed 's/ [0-9.]*s$//' | sort
 sleep 4
 docker compose ps --format '{{.Service}}: {{.State}}' | sort
@@ -81,7 +81,7 @@ docker compose logs checker 2>&1 | grep -q web-ok && echo "checker log contains:
 | `docker compose up -d --build` | rebuild images that have a `build:` section |
 | `docker compose pull` | refresh images |
 
-Compose names things after the project (`evapp-web-1`). Edit the file and run `up -d` again: Compose changes only what differs (a mini version of the declarative idea that Terraform and Kubernetes also use).
+Compose names things after the project (`maapp-web-1`). Edit the file and run `up -d` again: Compose changes only what differs (a mini version of the declarative idea that Terraform and Kubernetes also use).
 
 ## Building your own image in Compose
 
@@ -93,7 +93,7 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    image: ev-api:dev
+    image: ma-api:dev
     environment:
       DB_HOST: db
       DB_PASSWORD_FILE: /run/secrets/db_password
@@ -134,7 +134,7 @@ services:
 - `profiles: [debug]` makes a service start only when asked (`--profile debug`).
 
 ```run
-cd ~/lab/evapp
+cd ~/lab/maapp
 docker compose down 2>&1 | grep -E "Removed|Stopped" | sed 's/ [0-9.]*s$//' | sort | uniq | wc -l
 docker ps -a | wc -l
 ```
@@ -143,10 +143,10 @@ docker ps -a | wc -l
 ## A worked solution and common mistakes
 
 ```run
-cd ~/lab/evapp 2>/dev/null || { mkdir -p ~/lab/evapp/site && cd ~/lab/evapp; }
-echo "<h1>EV</h1>" > site/index.html
+cd ~/lab/maapp 2>/dev/null || { mkdir -p ~/lab/maapp/site && cd ~/lab/maapp; }
+echo "<h1>MA</h1>" > site/index.html
 cat > compose.yaml <<'EOF'
-name: evapp2
+name: maapp2
 services:
   web:
     image: busybox

@@ -13,7 +13,7 @@ sub: A repeatable decision method with a weighted scoring tool, a cost break-eve
 :::
 
 :::note Provenance
-The decision tool and the cost model are **real code with illustrative prices** (mine, not any provider's current price list). The Enterprise Vault example is a **design discussion**, not a statement of what the vendor supports: always check the product's own support matrix before moving a component to a managed service.
+The decision tool and the cost model are **real code with illustrative prices** (mine, not any provider's current price list). The Acme MailArchive example is a **design discussion**, not a statement of what the vendor supports: always check the product's own support matrix before moving a component to a managed service.
 :::
 
 ## 1. What is being asked
@@ -127,11 +127,11 @@ The calculation is deliberately simple, and an honest answer lists what it **lea
 
 ## 5. A real example: one system, three models
 
-Using the **Enterprise Vault** archiving platform as the running example (an enterprise archive with indexing, search, and storage services on Windows servers with a SQL Server back end). **I am describing a design approach; check the vendor's support matrix before moving any component.**
+Using the **Acme MailArchive** archiving platform as the running example (an enterprise archive with indexing, search, and storage services on Windows servers with a SQL Server back end). **I am describing a design approach; check the vendor's support matrix before moving any component.**
 
 | Component | Choice | Reasoning |
 |---|---|---|
-| **EV application servers** (long-running Windows services, installer-based, tightly coupled to OS and SQL) | **IaaS** (VMs) | step 1: needs OS control and a supported configuration; steady load, so reserved capacity is cost-effective |
+| **MA application servers** (long-running Windows services, installer-based, tightly coupled to OS and SQL) | **IaaS** (VMs) | step 1: needs OS control and a supported configuration; steady load, so reserved capacity is cost-effective |
 | **SQL Server databases** | **IaaS VMs or a managed SQL service, depending on what the vendor supports** | managed databases remove patching, backup and failover work (a large saving) **if supported**; if not, VMs with disciplined backups |
 | **Archive storage** (the bulk of the data) | **object or file storage (a managed storage service)** | cheap, durable, tiered, replicated (Q1, Q5) |
 | **Search or reporting web front end** (new, built by you, stateless) | **PaaS** (managed containers or web app service) | no OS constraint, autoscaling, patching handled |

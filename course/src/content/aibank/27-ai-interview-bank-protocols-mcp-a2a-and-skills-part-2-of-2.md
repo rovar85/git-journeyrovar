@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A tool that deletes notes, `notes_delete`, finds three notes that match the title the user gave. Design the confirmation flow under the current MCP revision: how the server asks the user to pick one and confirm, how the answer comes back, and what stops a client from answering a different question or replaying one confirmation with changed arguments.
 
+:::note In simple words
+When a delete needs confirmation, the server asks the user and continues once they answer.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -102,6 +105,9 @@ A valid state can be replayed within its expiry. Store and consume a nonce exact
 
 Your client watches a long test run over `SendStreamingMessage`. After four frames the connection drops, while the agent keeps working and appends more lines to the log artifact. Design the recovery: how the client learns what it missed, how it rebuilds the log, and how it knows when to stop reconnecting.
 
+:::note In simple words
+A dropped stream cannot be replayed. Reconnect, read the current state, and continue from there.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -165,6 +171,9 @@ A `SubscribeToTask` on a completed task fails with `UnsupportedOperationError`, 
 
 Over Streamable HTTP, a client calls `charge_account`. A reverse proxy buffers the response stream, the client reaches its timeout and disconnects, and the server commits the charge a moment later. The client sends the call again with a fresh JSON-RPC id, and the customer is charged twice. The team proposes to deduplicate on the JSON-RPC id. Design the fix.
 
+:::note In simple words
+After a timeout the request was retried and charged twice. Add a unique key so the server knows it is the same operation.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -241,6 +250,9 @@ Cancellation and completion race. If cancellation wins, the server suppresses th
 
 A document MCP server runs as two replicas behind a load balancer. Its `draft_create` tool keeps the new draft in a dictionary inside the process and returns `{"ok": true}`. The next call, `draft_append`, fails about half the time with "no draft", and the failures stop when the operator turns on sticky routing. Explain the failure, say why the operator's fix is wrong, and redesign the two tools.
 
+:::note In simple words
+The draft lived in one server's memory, and the next call went to another server. Store it centrally and return its ID.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -305,6 +317,9 @@ Place two stateless replicas behind one balancer and send at least `100` concurr
 
 A gateway in front of an MCP server authorizes each `tools/call` by reading the `Mcp-Name` header and checking it against the caller's role. The origin server behind it executes `params.name` from the JSON body. An attacker sends `Mcp-Name: notes.read` with a body whose `params.name` is `notes.delete`. The gateway also rejects an unsupported `MCP-Protocol-Version` before it looks at anything else. Walk through what happens, and give the validation order you would ship.
 
+:::note In simple words
+Two parts of the system read the request differently, so a "read" became a delete. Decide from one checked field.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -366,6 +381,9 @@ Authorization still comes from the authenticated principal and resource policy, 
 
 Your agent host launches several MCP servers over stdio. One is current. One is an old archive server that understands only `initialize`. One is current but slow to start. A teammate proposes a simple rule: send `server/discover`, and on any error or timeout send `initialize`. Design the startup so that the slow server is never downgraded and the archive server still works.
 
+:::note In simple words
+If you cannot tell how old a server is, assume the safe option and fail clearly.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -437,6 +455,9 @@ Its first probe times out, which is an ambiguous signal. It is not allowlisted, 
 
 Take-home. Build the admission module of an MCP gateway. It takes the `tools/list` results of several servers and produces an admitted set, a rejected set and an audit trail. It must page through every list completely, pin each descriptor, qualify names before it merges, reject a descriptor that mirrors a sensitive parameter into a header or places `x-mcp-header` anywhere but a direct top-level property, validate structured results against output schemas on the invoke path, and emit header audit events that carry names and never values. Describe your design, the tests you ship, and the evidence a reviewer should expect.
 
+:::note In simple words
+A gateway checks every tool in fixed steps (discover, check, pin, approve, run) and keeps those steps separate.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -510,6 +531,9 @@ The capstone grades admission evidence: verified publisher namespace and live `s
 
 You run the official A2A conformance kit against your server twice. The first run scores 32.3 percent. After a two-line change to the kit's own JSON-RPC client, the second run scores 66.7 percent: 62 PASS, 31 FAIL, 11 SKIPPED and 25 NOT TESTED of 129 requirements. Your manager asks how conformant the server is. Estimate the real figure and defend every adjustment you make.
 
+:::note In simple words
+A low test score may come from the test kit's own mistakes. Check what was actually tested.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -572,6 +596,9 @@ Say this: one MUST defect, found and fixed; two SHOULD gaps on card caching; a p
 
 You deploy a remote MCP server that accepts tokens from two authorization servers, one for staff and one for partners. Design the client enrollment, the per-request token validation and the key handling so that three things hold: a token minted for a sibling MCP server is refused, a signing key rotation causes no outage, and a client steered to a hostile token endpoint never hands over its authorization code.
 
+:::note In simple words
+Publish which login providers you trust, and accept tokens from either during a migration.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

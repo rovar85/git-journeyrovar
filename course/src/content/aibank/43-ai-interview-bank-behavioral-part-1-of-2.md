@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your session ends without warning in the middle of a multi-step change, and a colleague picks it up the next morning. What must they be able to find, and where?
 
+:::note In simple words
+Leave notes that show what is done, how it was proven, what changed and what comes next, so anyone can resume.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -65,6 +68,9 @@ I stop at item boundaries when I can. When I cannot, the plan still shows the la
 
 A product manager asks you to build an incident assistant for the on-call team. You have one week. Before you plan any work, what do you ask, and what do you write down first?
 
+:::note In simple words
+When someone asks for a specific solution, first find the actual problem they want solved.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -117,6 +123,9 @@ Constraints are part of the goal. No production writes during diagnosis, a respo
 
 Your team agrees to ship a minimum viable version of a new assistant. Three proposals are on the table: a polished interface on synthetic data, a working data pipeline with no interface, and a read-only replay over ten real incidents. Which one do you argue for, and how do you justify the choice?
 
+:::note In simple words
+Make the first small piece of work prove the thing that would change the decision.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -168,6 +177,9 @@ Before anyone builds, I write what happens if the slice fails: abandon the outco
 
 You join a team with a quarter-long roadmap for an assistant that recommends a next action to on-call engineers. The roadmap lists features in priority order. Tell me how you decide what to work on in week one, and why it may not be the first roadmap item.
 
+:::note In simple words
+Turn a feature list into assumptions you can test, and test the riskiest one first.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -225,6 +237,9 @@ A useful test has a claim that could be false, a realistic sample, an observable
 
 Tell me about a time you defined how a project would be judged before you had any results. What did you write down, and what did you refuse to leave open until later?
 
+:::note In simple words
+Decide how you will measure success before you see any results, so you cannot fool yourself.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -286,6 +301,9 @@ The lesson's example: pass when the correct-service rate is at least 0.9 and the
 
 For the third time this month you have told a coding agent not to edit the project README during a feature change. Each time it apologized and fixed the run. Tell me what you do now, and why the fix is not a better prompt.
 
+:::note In simple words
+If you keep correcting the same thing, fix the system that lets it happen, not just this run.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -349,6 +367,9 @@ The prompt was already clear three times. The failure is that the boundary depen
 
 Two senior analysts on the same team show you how they triage a flagged transaction. Their steps differ in order, in the tools they open, and in who they ask before they act. Your deadline allows one workflow in the first version. What do you do with the disagreement?
 
+:::note In simple words
+When two users describe different workflows, find out why before forcing them into one.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -407,6 +428,9 @@ Often one analyst's "extra" step is the exception path the other analyst has sto
 
 A customer lead spends an hour describing how their support team handles a refund request. You now have to decide what the first version of an assistant does. Tell me how you treat that hour of description, and what you do next.
 
+:::note In simple words
+What people say they do is weaker evidence than what they actually do. Check against real records.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -464,6 +488,9 @@ A step with direct evidence can become a requirement. A step with only reported 
 
 A teammate, or a coding agent, hands you this plan for a change to a public API: update the endpoint, add tests, update the documentation. They want approval to start. What do you ask for before you say yes, and what would make you reject the plan outright?
 
+:::note In simple words
+A good plan lists, for each step, what exactly changes and how you will prove it worked.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -521,6 +548,9 @@ The first five checks are mechanical: duplicate identifiers, items without evide
 
 You discover that a weekend prototype you shared internally is now used every day by another team, with production data, and someone just reported an outage to you. Walk me through what went wrong before this moment and what you do in the first week.
 
+:::note In simple words
+A prototype that quietly gained real users needs an owner, support and safeguards like a real product.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -577,6 +607,9 @@ A service level objective, on-call and incident ownership, security and privacy 
 
 Tell me about a project where the evidence turned against your plan. What did you do inside your own authority, and how did you present the situation to the person who had to decide?
 
+:::note In simple words
+After a setback, separate what you saw, what you were told and what you guess, then recommend a decision.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -632,6 +665,9 @@ I recommend continue, change or stop against criteria declared in advance. If th
 
 A team's agent instruction file has grown for a year. Rules contradict each other, the context is heavy, and nobody remembers why half of them exist. You are asked to clean it up. How do you decide what stays, what goes, and what you will not touch yet?
 
+:::note In simple words
+Every rule should have a reason to exist. Remove the ones that no longer prevent a real problem.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::

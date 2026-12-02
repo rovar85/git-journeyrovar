@@ -14,11 +14,11 @@ sub: See file contents, send output to files, and chain commands together.
 
 ## Seeing what is inside a file
 
-@setup evlab
+@setup malab
 
 ```run
 cat docs/readme.txt
-cat ev/config/evault.conf
+cat ma/config/arcsvc.conf
 ```
 
 `cat` prints a whole file. For a big file that scrolls past too fast, use something smarter:
@@ -32,10 +32,10 @@ cat ev/config/evault.conf
 | `nl file` | print with line numbers |
 
 ```run
-head -n 3 ev/logs/indexing.log
-tail -n 3 ev/logs/indexing.log
-wc -l ev/logs/indexing.log ev/logs/storage.log
-nl -ba ev/config/evault.conf | head -4
+head -n 3 ma/logs/indexing.log
+tail -n 3 ma/logs/indexing.log
+wc -l ma/logs/indexing.log ma/logs/storage.log
+nl -ba ma/config/arcsvc.conf | head -4
 ```
 
 Logs are written at the *end* of a file, so `tail` is the engineer's most-used reading command.
@@ -105,10 +105,10 @@ Notice `$?`: the **exit code** of the last command. `0` means success, anything 
 A **pipe** `|` connects the output of one command to the input of the next. Each command does one small job, and you build bigger jobs by chaining them:
 
 ```run
-cat ev/logs/indexing.log | grep ERROR
-cat ev/logs/indexing.log | grep ERROR | wc -l
-tail -n 4 ev/logs/indexing.log | head -n 2
-ls ev/logs | wc -l
+cat ma/logs/indexing.log | grep ERROR
+cat ma/logs/indexing.log | grep ERROR | wc -l
+tail -n 4 ma/logs/indexing.log | head -n 2
+ls ma/logs | wc -l
 ```
 
 Read the second line left to right: *take the log, keep only the lines containing ERROR, count them.* You will use this pattern all the time (`grep` gets its own lesson next).
@@ -116,7 +116,7 @@ Read the second line left to right: *take the log, keep only the lines containin
 You can send the result of a pipeline to a file at the end, and `tee` lets you see the output and save it at the same time:
 
 ```run
-grep ERROR ev/logs/indexing.log | tee errors.txt | wc -l
+grep ERROR ma/logs/indexing.log | tee errors.txt | wc -l
 cat errors.txt
 ```
 
@@ -128,18 +128,18 @@ You will eventually need to edit a config file in the terminal. Two editors are 
 - **vi / vim**: powerful and *always* installed, but confusing at first. The survival kit: press `i` to start typing, press `Esc` when finished, then type `:wq` and Enter to save and quit, or `:q!` and Enter to quit without saving.
 
 ```term
-$ nano ev/config/evault.conf
+$ nano ma/config/arcsvc.conf
 (an editor opens; edit, then Ctrl+O, Enter, Ctrl+X)
-$ vi ev/config/evault.conf
+$ vi ma/config/arcsvc.conf
 (press i to insert, Esc, then :wq to save and quit)
 ```
 
-:::note Enterprise Vault connection
+:::note Acme MailArchive connection
 "Send me the last 200 lines of the log, with just the errors" becomes `tail -n 200 indexing.log | grep ERROR > errors.txt`. Three small tools, one pipe, one redirect.
 :::
 
 :::try Your turn
-1. Show lines 5 to 8 of `ev/logs/indexing.log` using only `head` and `tail` and a pipe. (Hint: the first 8 lines, then the last 4 of those.)
+1. Show lines 5 to 8 of `ma/logs/indexing.log` using only `head` and `tail` and a pipe. (Hint: the first 8 lines, then the last 4 of those.)
 2. Count how many lines in `storage.log` contain the word `WARN`.
 3. Run a command that produces an error and write only the error to a file called `problems.txt`.
 :::
@@ -150,9 +150,9 @@ $ vi ev/config/evault.conf
 ```run
 cd ~/lab
 echo "--- 1: lines 5 to 8 (first 8 lines, then the last 4 of those)"
-head -n 8 ev/logs/indexing.log | tail -n 4
+head -n 8 ma/logs/indexing.log | tail -n 4
 echo "--- 2: WARN lines in storage.log"
-grep -c WARN ev/logs/storage.log
+grep -c WARN ma/logs/storage.log
 echo "--- 3: send only the error output to a file"
 ls /nonexistent 2> problems.txt
 cat problems.txt

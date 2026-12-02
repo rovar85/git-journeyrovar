@@ -32,9 +32,8 @@ data:
             pods insecure
             fallthrough in-addr.arpa ip6.arpa
         }
-        forward . /etc/resolv.conf
+        # lab cluster: only cluster names resolve; no upstream forward (in a sandbox it can loop back to CoreDNS itself)
         cache 30
-        loop
         reload
     }
 ---

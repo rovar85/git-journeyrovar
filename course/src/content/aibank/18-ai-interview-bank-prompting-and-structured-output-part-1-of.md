@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Walk me through the three parts of a chat API call and what each one is for. Then tell me how you would get a model to return a JSON object with no preamble, without a structured output API.
 
+:::note In simple words
+The system message sets rules, the user message gives the task, and pre-filling the reply's start steers the format.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -70,6 +73,9 @@ A system prompt of 2,000 words of rules leaves the model less room for the task.
 
 A teammate turned on the provider's JSON mode and says the extraction output is now guaranteed. What does JSON mode guarantee, what does it not, and what do you turn on instead?
 
+:::note In simple words
+JSON mode only makes the output parse. It does not check your fields or values, so validate against a schema.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -120,6 +126,9 @@ Under strict enforcement two failures disappear for a response that finishes, th
 
 You enabled prompt caching on a 15,000-token system prompt. The usage field for cache reads stays at zero on every request, while cache creation tokens are charged every time. What do you look for, and in what order?
 
+:::note In simple words
+Something near the top of the prompt changes on every call, so the cache never matches. Find it and move it down.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -173,6 +182,9 @@ In CI, build two requests through the production prompt builder with the same us
 
 A math assistant samples five reasoning paths per question and takes a majority vote. Accuracy did not move compared with a single path, and the bill is five times higher. The team set the temperature to zero for reproducibility. What happened, and what else do you check before you keep the voting?
 
+:::note In simple words
+At temperature zero the samples are almost identical, so voting adds cost without new opinions.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -222,6 +234,9 @@ The system prompt asks for the final answer on the last line in a fixed form. Wi
 
 A classification prompt has eight output labels. One engineer wants twenty examples in the prompt to be safe, another wants none and a longer instruction. How many examples do you include, which ones, and what decides it?
 
+:::note In simple words
+Use a few examples that are close to the input and cover every label, rather than many random ones.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -292,6 +307,9 @@ def generate_constrained(model, tokenizer, prompt, fsm):
     return tokenizer.decode(ids)
 ```
 
+:::note In simple words
+Constrained generation blocks every token that would break the required format, so the model can only produce valid output.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -348,6 +366,9 @@ A grammar that is too strict makes the model invent a value, because no valid to
 
 An extraction service turns purchase-order emails into typed records. Name the ways a structured output call can fail, say which of them disappear under strict schema enforcement, and describe how the code should treat what remains.
 
+:::note In simple words
+Structured calls fail three ways: not JSON, wrong fields or values, or the model refusing. Handle each one.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -401,6 +422,9 @@ The model declines because the input does not fit, for example the email was a p
 
 An agent has eight tools and keeps calling the wrong one. The tool descriptions are one or two words each, such as "gets weather". What does the description do, and how do you rewrite one?
 
+:::note In simple words
+The model picks tools by reading their descriptions, so write each description clearly, like instructions.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -449,6 +473,9 @@ Write a set of queries with the expected tool for each; the lesson's exercise us
 
 You need two things from the same model: a typed summary of a support ticket, and the ability to look up the customer's account during the conversation. A teammate wants to build both as tools. Which mechanism fits each, and why does the distinction matter?
 
+:::note In simple words
+Structured output is data you keep; a function call is a request to do something that your code must check and run.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -499,6 +526,9 @@ A record gets schema validation and a semantic check. An action gets argument va
 
 A classifier uses constrained decoding with a schema of two fields, `answer` and `reasoning`, in that order. The output is always valid JSON and the accuracy is worse than the free-text version was. What is wrong?
 
+:::note In simple words
+If the answer field comes before the reasoning, the model decides before it thinks. Put the reasoning first.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -551,6 +581,9 @@ A free-text reply tends to explain before it concludes, so it had the chain by a
 
 You assemble a prompt from a system message, ten retrieved documents, the chat history so far and the user question. In which order do you place them, and what evidence decides it?
 
+:::note In simple words
+Models pay most attention to the start and end of the context. Put the rules first and the question last.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -610,6 +643,9 @@ The lesson's function sorts the documents by score, sends the odd ranks to the f
 
 Take-home. Build an agent memory with two tiers: a fixed-size main context and an unbounded searchable store, plus the tools that move facts between them. Show a trace where the main context fills, something is evicted, and a later question is still answered from the store. Standard library only. Explain your eviction and citation choices.
 
+:::note In simple words
+Treat the context like RAM and a database like disk: keep the important things in view and fetch the rest when needed.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
 :::

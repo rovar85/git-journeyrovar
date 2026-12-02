@@ -29,8 +29,8 @@
   <h3>Line by line</h3>
   <ul>
     <li><code>import json</code> brings in a tool kit that Python ships with for reading and writing JSON.</li>
-    <li>In <code>test_sql_connectivity</code>, the first check rejects any server whose name does not start with "EV". It raises an error rather than guessing.</li>
-    <li><code>reachable = server != "EV03"</code> pretends EV03's SQL link is down (<code>!=</code> means "is not equal to"). The result uses <code>None if reachable else "timeout after 15s"</code>, a compact way to say "no error if reachable, otherwise this message".</li>
+    <li>In <code>test_sql_connectivity</code>, the first check rejects any server whose name does not start with "MA". It raises an error rather than guessing.</li>
+    <li><code>reachable = server != "MA03"</code> pretends MA03's SQL link is down (<code>!=</code> means "is not equal to"). The result uses <code>None if reachable else "timeout after 15s"</code>, a compact way to say "no error if reachable, otherwise this message".</li>
     <li>The loop tries three names. <code>try</code> calls the tool. For WEB9 the tool raises <code>ValueError</code>, and <code>except</code> builds a result dictionary describing the problem. <b>The error became data</b> with the same shape as a normal result.</li>
     <li><code>json.dumps(result)</code> converts it to text. Notice Python's <code>True</code>, <code>False</code> and <code>None</code> become JSON's <code>true</code>, <code>false</code> and <code>null</code>.</li>
     <li>Finally <code>json.loads(text)</code> proves the text can be read back into a dictionary.</li>

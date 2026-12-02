@@ -40,7 +40,7 @@ cd ~/lab
 git clone -q git-remote/shared.git alice 2>&1 | head -1
 cd alice
 git config user.name Alice; git config user.email alice@example.com
-echo "# EV runbook" > README.md
+echo "# MA runbook" > README.md
 git add . && git commit -q -m "Start runbook"
 git push -q -u origin main
 git status -sb | head -1
@@ -56,7 +56,7 @@ git clone -q git-remote/shared.git bob 2>&1 | head -1
 cd bob
 git config user.name Bob; git config user.email bob@example.com
 cat README.md
-echo "Restart order: SQL, then EV" >> README.md
+echo "Restart order: SQL, then MA" >> README.md
 git commit -q -am "Document restart order"
 git push -q
 cd ~/lab/alice
@@ -102,7 +102,7 @@ Both edits touched the end of the file, so a conflict appears. This is routine t
 
 ```run
 cd ~/lab/alice
-printf '# EV runbook\nRestart order: SQL, then EV\nContact: ops@example.com\nBackup: nightly\n' > README.md
+printf '# MA runbook\nRestart order: SQL, then MA\nContact: ops@example.com\nBackup: nightly\n' > README.md
 git add README.md && git commit -q -m "Merge Bob's backup note"
 git push -q
 git log --format='%an: %s' | head -4

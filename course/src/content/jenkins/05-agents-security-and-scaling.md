@@ -25,7 +25,7 @@ The controller should only **orchestrate**. Builds run on **agents**:
 | **Kubernetes agents** (Kubernetes plugin) | a Pod is created per build and removed afterwards | elastic scale, no idle machines |
 | **Cloud agents** (EC2/Azure VM plugins) | VMs are started on demand | bursts, specialised OS images |
 
-Agents have **labels** (`linux`, `windows`, `gpu`, `docker`). A pipeline asks for what it needs with `agent { label 'windows && sql' }`, and Jenkins picks a matching free executor. A Windows build (for example packaging Enterprise Vault components) lands on a Windows agent, a container build on a Linux one.
+Agents have **labels** (`linux`, `windows`, `gpu`, `docker`). A pipeline asks for what it needs with `agent { label 'windows && sql' }`, and Jenkins picks a matching free executor. A Windows build (for example packaging Acme MailArchive components) lands on a Windows agent, a container build on a Linux one.
 
 Look at what this lab's Jenkins has (the built-in node only, and no plugins):
 

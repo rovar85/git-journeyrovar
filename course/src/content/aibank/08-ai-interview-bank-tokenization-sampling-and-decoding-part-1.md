@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A customer in Korea reports that the same prompt uses up far more of the context window than the English version, and the bill is higher too. Why does this happen, and what does a model builder do about it?
 
+:::note In simple words
+The tokenizer learned mostly English, so Korean gets chopped into many small pieces. More pieces means more tokens and a higher bill.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -73,6 +76,9 @@ Take the same 10 meaning-aligned sentences in English, Spanish, Chinese, Korean 
 
 Why does every current language model read subword tokens instead of whole words or single characters, and why do most of them build the vocabulary on top of raw bytes?
 
+:::note In simple words
+Whole words leave many words unknown; single letters make text very long. Subword pieces sit in between, and bytes as a fallback mean nothing is ever unknown.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -141,6 +147,9 @@ def __getitem__(self, index):
 
 Why does each window need one more id than the context length, how does the count change when you halve the stride, and what does the loader do to make two runs see the same order?
 
+:::note In simple words
+Each training example needs one extra token for the shifted answer. Count how many windows fit, and smaller steps between windows mean more overlapping examples.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -207,6 +216,9 @@ The same base seed gives the same order in every epoch of every run, and the epo
 
 A team wants to grow the vocabulary of a new model from 32K to 128K tokens. The embeddings have 4,096 dimensions. Put numbers on what the change costs and on what it buys.
 
+:::note In simple words
+A bigger vocabulary means shorter texts but a much larger word table to store and train. Weigh the saved length against the added size.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -270,6 +282,9 @@ Vocabulary size scales with the model and the language mix. Under 1B parameters,
 
 Your creative-writing product samples at a high temperature and speculative decoding gives it no speedup at all, while the same setup flies on code completion. Explain the difference, and describe what the acceptance test becomes at temperature zero.
 
+:::note In simple words
+Speculation works when the small helper model guesses what the big model would say. Predictable code is easy to guess; creative writing is not.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -327,6 +342,9 @@ With temperature zero both models are deterministic. The test reduces to `argmax
 
 A fine-tuned chat model answers well in the training notebook. The deployed service, with identical weights, returns rambling text that runs until the token limit. Where do you look first, and what do you expect to find?
 
+:::note In simple words
+Chat models expect their exact chat format. A missing marker or newline confuses the model about when its turn ends, so it keeps talking.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -384,6 +402,9 @@ Use the model's own template function, pass special tokens through the reserved-
 
 Three subword algorithms dominate: byte-pair encoding, WordPiece and Unigram. Contrast how each builds its vocabulary, tell me which one can give two different segmentations of the same word on purpose, and name the libraries you would reach for.
 
+:::note In simple words
+All three build word pieces from frequent combinations. They differ in how they pick which pieces to join or keep.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -458,6 +479,9 @@ def decode_b(self, ids):
 
 Both pass the English tests. Which one is correct for an emoji whose bytes were split across two tokens, why does the correct one always terminate, and what is `errors="replace"` for?
 
+:::note In simple words
+An emoji can be split across several tokens. Join all the bytes first and then turn them into text, or you get broken characters.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -505,6 +529,9 @@ A model can stop in the middle of a character, or a stream can be cut between tw
 
 Before any merge runs, a production tokenizer cuts the text into chunks with a regular expression. Show me what the classic pattern does to `Hello, world! Don't stop.` and explain why the cut exists at all, given that the merges could run on the raw stream.
 
+:::note In simple words
+Before merging, text is cut into rough chunks such as words, spaces and punctuation, so merges never glue across those boundaries.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -560,6 +587,9 @@ A small split on whitespace and punctuation. It is enough to keep merges inside 
 
 At encode time a BPE tokenizer holds the complete merge table. Why does it have to replay the merges in the order they were learned, and what goes wrong when two merges could fire at the same spot?
 
+:::note In simple words
+The tokenizer must replay the merges in the same order it learned them, because later merges build on earlier ones.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -622,6 +652,9 @@ Reserved strings such as the end-of-text marker are matched exactly before the m
 
 You review the schema of an extraction service. It is `{"answer": ..., "reasoning": ..., "date": <a strict year-month-day regex>}`, enforced by constrained decoding. Compliance is perfect, yet accuracy is poor and some dates are invented. What is wrong with the design, and how do you change it?
 
+:::note In simple words
+The format checker only checks shape, not truth. If the answer comes before the reasoning, or "unknown" is not allowed, the model fills in wrong but valid-looking answers.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -679,6 +712,9 @@ Refuse any schema that puts `answer` or `decision` before its reasoning fields. 
 
 A draft is accepted 80 percent of the time per token and proposes four tokens per step. How many tokens does one pass of the big model produce on average, how does the draft's own cost enter, and when does a longer draft stop paying?
 
+:::note In simple words
+A higher acceptance rate means more of the small model's guesses are kept per big-model check, which is where the speed-up comes from.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Senior level: add trade-offs, failure modes and numbers.
 :::

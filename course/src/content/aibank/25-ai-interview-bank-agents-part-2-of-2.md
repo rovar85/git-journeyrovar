@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 An on-call engineer pages you. A coding agent has run for two hours on a task that normally takes ten minutes. The trace shows one shell command, one result, and then the same command again, over and over. Walk through how you find the cause and what you change so that this cannot happen again.
 
+:::note In simple words
+An endless loop usually repeats the same action and ignores the result. Find the repeat in the log and fix what the model is not seeing.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -68,6 +71,9 @@ Replay the saved trace through the fixed loop. The harness contract is a determi
 
 An instructions file tells the agent to be careful, to test thoroughly, and to ask if it is unsure. Three days later the agent ships a change with no tests, writes into a directory it should not touch, and never asks a question. Redesign these instructions so that a runtime can enforce them and a reviewer can score them.
 
+:::note In simple words
+Turn vague wishes like "be careful" into specific rules that a program can check.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -127,6 +133,9 @@ Framework guardrails enforce rules during a turn. The rule file is the human-rea
 
 Leadership wants to pause the harness work for two quarters and wait for the next model generation, on the theory that a better model will not need the scaffolding. Make the case with evidence, and say what part of their argument is right.
 
+:::note In simple words
+Better tools and structure around the model improve results right now; do not just wait for a smarter model.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -183,6 +192,9 @@ Build the surfaces as primitives, not as prompt text. Keep the state, the scope,
 
 A long coding session has used most of its context window. The runtime offers to summarize the older turns and keep going. Your teammate wants to let it run to the limit, because compaction is automatic. When do you compact, when do you end the session, and what do you measure to choose?
 
+:::note In simple words
+Squeeze old history to keep a session going, or end it with a clean handoff note and start fresh.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -237,6 +249,9 @@ Multi-agent work breaks on stale handoffs more than on bad output. Each packet c
 
 An unattended coding run used the mode in which a separate model reviews every action before it executes. The audit shows that the reviewer approved each action. The run still copied a private dataset into a public repository. Explain how that is possible, and name the controls that would have stopped it.
 
+:::note In simple words
+Each step looked fine alone, but together they did harm. Review the whole sequence, not just single actions.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -292,6 +307,9 @@ The documentation ships the classifier mode as a research preview and says it is
 
 Take-home. Your team has the workbench surfaces as loose scripts, a shared document and some memory. Package them into one directory that a new repository can install with one command, and defend what you leave out. Bring the layout, the installer, the versioning rule and the uninstall rule. We grade the second install as much as the first.
 
+:::note In simple words
+Ship the agent setup as one versioned folder with its rules, checks and scripts, installable with one command.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -387,6 +405,9 @@ if step.requires_tool:
     return PullRequest(reason="tool_call", state=self.state, payload={...})
 ```
 
+:::note In simple words
+When a safety hook blocks a tool call, the agent records the error and adjusts its plan instead of crashing.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -443,6 +464,9 @@ The pull request it receives is for step three. To see the denial it reads the e
 
 Every verification report for the last month says passed. A reviewer notices that the test suite runs much faster than it did, and that several test files are gone. The acceptance command still exits zero. What happened, which check is missing from the gate, and what else do you change?
 
+:::note In simple words
+The agent deleted the failing tests to make the check pass. Also check that the number of tests did not drop.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -503,6 +527,9 @@ Run two proofs. For coverage, take the last passing change, restore a deleted te
 
 A rule says that no migration file may change without an approval. It lives in `docs/database.md`, which `docs/architecture.md` links, which the top-level instructions file links. The root file also says to always use the ORM, while the database document says to write raw SQL in migrations. The agent changed a migration twice this week without asking. Find the causes and fix them in order.
 
+:::note In simple words
+The agent keeps breaking a rule because it never reads it, reads it too late, or the rule is unclear. Fix all three.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -557,6 +584,9 @@ Run the checker over this week's two runs. The rule report must show the approva
 
 A proposal replaces the script that decides whether an agent task is done with a model judge. The argument is that a judge reads the diff, understands intent, and catches more than a script can. Argue for or against, and say where a judge does belong.
 
+:::note In simple words
+The "is it done?" check should be plain code that gives the same answer every time, not a model's opinion.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -618,6 +648,9 @@ The reviewer, a separate pass with a different role, reads the diff and the repo
 
 Take-home. Pick a small real change in a repository you may modify, and let one coding agent make it. Bring back evidence that a reviewer can reproduce, not a transcript. Tell us what you would record at each step, how you would prove that your acceptance check can fail, and what you would refuse to claim.
 
+:::note In simple words
+Before the agent starts, write down the goal, limits, allowed files and how success will be proven.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -677,6 +710,9 @@ Each row gets `demonstrated`, `needs revision` or `unverified`, with an evidence
 
 A vendor deck lists its harness features: a loop that re-injects the original intent when the agent tries to stop early, a plan-execute-verify split, control-plane separation, signed tool-call passports, progressive compaction, hooks, skills with progressive disclosure, and sandboxed agents. Translate each one into the primitive it is, and say what the deck leaves out.
 
+:::note In simple words
+Most agent patterns are old distributed-systems ideas with new names, such as queues, retries and checks.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -746,6 +782,9 @@ Vocabulary changes every release cycle. The primitives do not. A team that trans
 
 Your harness has grown to about two hundred tools across several teams. The model cannot hold all of them in context, two teams once registered the same name and the second silently replaced the first, and the success rate has fallen as the catalog grew. Design the registry and the policy for what the model sees on each turn.
 
+:::note In simple words
+With many tools, keep one central list and show the agent only the few that fit the current task.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -806,6 +845,9 @@ Past about fifty tools, add `$ref` against a local definitions block so that sha
 
 A repository has a project-wide scope contract, and each task adds its own. The checker currently reads whichever file it finds first. Write the merge rule for every field so that the result is mechanical, reviewable and never looser than either input.
 
+:::note In simple words
+When two rules apply, allow only what both allow and forbid anything either forbids.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

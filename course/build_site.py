@@ -121,7 +121,7 @@ def lock_questions(track, inner, app_url):
             out.append(part.replace("</h3>", ' <span class="qfree">FREE</span></h3>', 1)); continue
         head = part[:part.find("</h3>") + 5]; rest = part[len(head):]
         keep = ""
-        for _ in range(4):                                # keep the level line, the prompt and the plain-words / how-to hint
+        for _ in range(6):                                # keep the level line, the prompt and the plain-words / how-to hint
             m = re.match(r'\s*(<p>.*?</p>|<div class="board note">.*?</div>)', rest, re.S)
             if not m: break
             keep += m.group(0); rest = rest[m.end():]

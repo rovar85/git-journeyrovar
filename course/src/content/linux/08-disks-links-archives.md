@@ -15,7 +15,7 @@ sub: How storage is organised, what to do when a disk fills up, and how to pack 
 
 ## One tree, many disks
 
-@setup evlab
+@setup malab
 
 Windows gives each disk a letter (`C:`, `D:`). Linux has **one tree** starting at `/`. A disk or partition is **mounted** onto a folder, called a mount point, and its contents appear there. Everything under `/var/log` might be on a different physical disk from `/`, and you cannot tell by the path alone.
 
@@ -34,7 +34,7 @@ findmnt -n -o TARGET,FSTYPE /
 
 ## A full disk, safely
 
-A full disk is one of the most common real incidents (EV storage, logs, SQL). Rather than just read about it, we build a tiny 8 MB disk **image**, format it with a filesystem (`ext4`), mount it and fill it.
+A full disk is one of the most common real incidents (MA storage, logs, SQL). Rather than just read about it, we build a tiny 8 MB disk **image**, format it with a filesystem (`ext4`), mount it and fill it.
 
 ```run
 cd ~/lab
@@ -117,10 +117,10 @@ The hard link still holds the data; the symlink is broken. Symlinks are used eve
 
 ```run
 cd ~/lab
-tar -czf ev-backup.tar.gz ev/config ev/scripts
-tar -tzf ev-backup.tar.gz
-mkdir -p restore && tar -xzf ev-backup.tar.gz -C restore
-diff -r ev/config restore/ev/config && echo "restored copy is identical"
+tar -czf ma-backup.tar.gz ma/config ma/scripts
+tar -tzf ma-backup.tar.gz
+mkdir -p restore && tar -xzf ma-backup.tar.gz -C restore
+diff -r ma/config restore/ma/config && echo "restored copy is identical"
 ```
 
 <!-- deeper -->

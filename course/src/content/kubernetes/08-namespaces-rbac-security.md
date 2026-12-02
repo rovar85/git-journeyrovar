@@ -14,7 +14,7 @@ sub: Divide a cluster between teams, control who may do what, and harden Pods.
 
 ## Namespaces
 
-A **namespace** is a named partition of a cluster for objects like Pods, Services and Secrets. Teams or environments (`ev-test`, `ev-prod`) get their own, with their own quotas and permissions. Names only have to be unique **inside** a namespace. Some objects (Nodes, PersistentVolumes, Namespaces) are **cluster-scoped**.
+A **namespace** is a named partition of a cluster for objects like Pods, Services and Secrets. Teams or environments (`ma-test`, `ma-prod`) get their own, with their own quotas and permissions. Names only have to be unique **inside** a namespace. Some objects (Nodes, PersistentVolumes, Namespaces) are **cluster-scoped**.
 
 ```setup
 export LABNS=lab8

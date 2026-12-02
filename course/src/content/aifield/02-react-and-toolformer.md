@@ -26,14 +26,14 @@ Two earlier ideas each had a weakness:
 **ReAct** (Reason + Act) interleaves them. The model writes a short **Thought**, takes an **Action** (a tool call), reads the **Observation** the tool returns, and repeats until it can answer:
 
 ```
-Thought: I need the thread count for EV01 first.
-Action: lookup[EV01 threads]
+Thought: I need the thread count for MA01 first.
+Action: lookup[MA01 threads]
 Observation: 4
-Thought: Now EV02.
-Action: lookup[EV02 threads]
+Thought: Now MA02.
+Action: lookup[MA02 threads]
 Observation: 8
 Thought: 8 - 4 = 4.
-Action: finish[EV02 has 4 more threads than EV01]
+Action: finish[MA02 has 4 more threads than MA01]
 ```
 
 The paper tested this on question answering (HotpotQA, FEVER) and on interactive decision tasks (ALFWorld, WebShop). As I remember the findings: reasoning-only chains **hallucinate** more, ReAct is **grounded** in what the tools return, and the best results often **combined** ReAct with chain-of-thought and self-consistency. The pattern is the ancestor of most agent loops, including the one in the "Agents in depth" lesson.
@@ -47,7 +47,7 @@ mkdir -p ~/lab/aifield && cd ~/lab/aifield
 cat > react.py <<'EOF'
 import re, ast, operator
 
-FACTS = {"EV01 threads": "4", "EV02 threads": "8", "SQL01 memory": "128 GB"}
+FACTS = {"MA01 threads": "4", "MA02 threads": "8", "SQL01 memory": "128 GB"}
 
 def lookup(arg):
     return FACTS.get(arg, f"no entry for {arg!r}")
@@ -65,10 +65,10 @@ TOOLS = {"lookup": lookup, "calc": calc}
 def scripted_model(question, transcript):
     """Stand-in for the language model: reads the transcript so far and writes the next Thought + Action."""
     obs = re.findall(r"Observation: (.*)", transcript)
-    if len(obs) == 0: return "Thought: I need the thread count for EV01 first.\nAction: lookup[EV01 threads]"
-    if len(obs) == 1: return "Thought: Now I need EV02's.\nAction: lookup[EV02 threads]"
+    if len(obs) == 0: return "Thought: I need the thread count for MA01 first.\nAction: lookup[MA01 threads]"
+    if len(obs) == 1: return "Thought: Now I need MA02's.\nAction: lookup[MA02 threads]"
     if len(obs) == 2: return f"Thought: Subtract: {obs[1]} - {obs[0]}.\nAction: calc[{obs[1]} - {obs[0]}]"
-    return f"Thought: I have the answer.\nAction: finish[EV02 has {obs[2]} more threads than EV01]"
+    return f"Thought: I have the answer.\nAction: finish[MA02 has {obs[2]} more threads than MA01]"
 
 def react(question, max_steps=8):
     transcript = f"Question: {question}\n"
@@ -82,7 +82,7 @@ def react(question, max_steps=8):
         transcript += f"Observation: {obs}\n"
     return transcript, "stopped: step budget used"
 
-trace, answer = react("How many more threads does EV02 have than EV01?")
+trace, answer = react("How many more threads does MA02 have than MA01?")
 print(trace)
 print("FINAL:", answer)
 EOF
@@ -98,11 +98,11 @@ Compare a reasoning-only answer with the grounded one. The stand-in "memory" her
 ```run
 cd ~/lab/aifield
 cat > compare.py <<'EOF'
-guess_from_memory = {"EV02 threads": "6"}              # plausible, but not true in this system
-truth = {"EV01 threads": 4, "EV02 threads": 8}
+guess_from_memory = {"MA02 threads": "6"}              # plausible, but not true in this system
+truth = {"MA01 threads": 4, "MA02 threads": 8}
 
-reasoning_only = int(guess_from_memory["EV02 threads"]) - truth["EV01 threads"]   # fluent, confident, wrong input
-react_answer = truth["EV02 threads"] - truth["EV01 threads"]                       # looked it up
+reasoning_only = int(guess_from_memory["MA02 threads"]) - truth["MA01 threads"]   # fluent, confident, wrong input
+react_answer = truth["MA02 threads"] - truth["MA01 threads"]                       # looked it up
 
 print("reasoning only answer:", reasoning_only, "  (built on a guessed fact)")
 print("ReAct answer:         ", react_answer, "  (built on a looked-up fact)")

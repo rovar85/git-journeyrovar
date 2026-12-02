@@ -97,7 +97,7 @@ run "prod_gets_versioning_and_encryption" {
   variables {
     name        = "archive"
     environment = "prod"
-    owner       = "ev-team"
+    owner       = "ma-team"
   }
   assert {
     condition     = terraform_data.bucket.input.versioning && terraform_data.bucket.input.encrypted

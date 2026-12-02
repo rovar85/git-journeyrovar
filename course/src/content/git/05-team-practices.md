@@ -20,15 +20,15 @@ A **tag** is a permanent label on one commit, used for release versions (`v1.4.0
 git config --global user.name "Rohan Student"
 git config --global user.email "student@example.com"
 git config --global init.defaultBranch main
-rm -rf ~/lab/ev-team
-mkdir -p ~/lab/ev-team && cd ~/lab/ev-team
+rm -rf ~/lab/ma-team
+mkdir -p ~/lab/ma-team && cd ~/lab/ma-team
 git init -q
 echo "v1" > app.txt && git add . && git commit -q -m "First release"
 true
 ```
 
 ```run
-cd ~/lab/ev-team
+cd ~/lab/ma-team
 git tag -a v1.0.0 -m "First release"
 echo "v2" > app.txt && git commit -q -am "Second release prep"
 git tag -a v1.1.0 -m "Second release"
@@ -41,7 +41,7 @@ Tags are shared with `git push --tags`. Version numbers commonly follow **semant
 ## Investigating history
 
 ```run
-cd ~/lab/ev-team
+cd ~/lab/ma-team
 printf 'line one\nline two\n' > notes.txt
 git add . && git commit -q -m "Add notes"
 echo "line three" >> notes.txt
@@ -59,7 +59,7 @@ git log --format='%s' -S"line three"
 A **hook** is a script Git runs at certain moments. The `pre-commit` hook runs before a commit is recorded; if it exits non-zero the commit is refused. Here is one that blocks obvious secrets:
 
 ```run
-cd ~/lab/ev-team
+cd ~/lab/ma-team
 cat > .git/hooks/pre-commit <<'EOF'
 #!/bin/bash
 if git diff --cached | grep -E '^\+.*(PASSWORD|SECRET|API_KEY)=' > /dev/null; then

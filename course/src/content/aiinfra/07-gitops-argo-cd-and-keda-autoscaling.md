@@ -184,17 +184,17 @@ An **Application** is the Argo CD object that connects a Git path to a cluster n
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: ev-search
+  name: ma-search
   namespace: argocd
 spec:
-  project: ev-platform
+  project: ma-platform
   source:
-    repoURL: https://git.example.com/platform/ev-config.git
+    repoURL: https://git.example.com/platform/ma-config.git
     targetRevision: main               # a branch, tag or commit
-    path: apps/ev-search/overlays/prod # plain YAML, Kustomize or Helm
+    path: apps/ma-search/overlays/prod # plain YAML, Kustomize or Helm
   destination:
     server: https://kubernetes.default.svc
-    namespace: ev-prod
+    namespace: ma-prod
   syncPolicy:
     automated:
       prune: true                      # delete what was removed from Git (our "prune" scene)

@@ -37,3 +37,23 @@ def apply_answer_guides(md):
         out.append(md[pos:nxt + 1]); out.append(guide(m.group(2), m.group(1))); pos = nxt + 1
     md = "".join(out) + md[pos:]
     return md.replace(":::say Short answer\n", ":::say Example answer: what to say\n")
+
+# ---- "In simple words": a one or two sentence plain-language version of each AI bank question (tools/data/aibank_simple.json) ----
+import json as _json, os as _os
+_SIMPLE = _os.path.join(_os.path.dirname(__file__), "data", "aibank_simple.json")
+
+def apply_simple_words(md, table=None):
+    """Insert ':::note In simple words' before each question's 'How to answer it' note. Safe to run twice."""
+    if table is None:
+        table = _json.load(open(_SIMPLE, encoding="utf-8")) if _os.path.exists(_SIMPLE) else {}
+    parts = re.split(r"(?m)^(?=## )", md)
+    pending = None                                     # incident scenarios have their own "##" subheadings before the guide
+    for i, p in enumerate(parts):
+        if not p.startswith("## "): continue
+        text = table.get(p[3:p.find("\n")].strip()) or pending
+        if not text: continue
+        if ":::note In simple words" in p: pending = None; continue
+        if ":::note How to answer it\n" not in p: pending = text; continue
+        parts[i] = p.replace(":::note How to answer it\n", ":::note In simple words\n" + text + "\n:::\n:::note How to answer it\n", 1)
+        pending = None
+    return "".join(parts)

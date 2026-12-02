@@ -9,7 +9,7 @@ sub: How a name becomes an IP address, and how to debug "name resolution failed"
 - explain what DNS does and the main record types
 - trace how a machine resolves a name (`/etc/hosts`, resolver, DNS server)
 - run a small DNS server and query it with `dig`
-- diagnose resolution failures like the EV "Name resolution failed for SQL01"
+- diagnose resolution failures like the MA "Name resolution failed for SQL01"
 :::
 
 ## Why DNS exists
@@ -67,11 +67,11 @@ sudo ip link set d0 netns dns; sudo ip link set c0 netns cli
 sudo ip -n dns addr add 10.7.0.1/24 dev d0; sudo ip -n cli addr add 10.7.0.2/24 dev c0
 sudo ip -n dns link set d0 up; sudo ip -n cli link set c0 up
 sudo ip netns exec dns dnsmasq --no-daemon --no-resolv --no-hosts --listen-address=10.7.0.1 --bind-interfaces \
-  --local=/lab/ --address=/sql01.lab/10.0.0.20 --address=/ev01.lab/10.0.0.10 --cname=www.lab,ev01.lab \
+  --local=/lab/ --address=/sql01.lab/10.0.0.20 --address=/ma01.lab/10.0.0.10 --cname=www.lab,ma01.lab \
   --pid-file=/tmp/dnsmasq-lab.pid > /tmp/dnsmasq-lab.log 2>&1 &
 sleep 1
 sudo ip netns exec cli dig @10.7.0.1 sql01.lab A +short
-sudo ip netns exec cli dig @10.7.0.1 ev01.lab A +short
+sudo ip netns exec cli dig @10.7.0.1 ma01.lab A +short
 sudo ip netns exec cli dig @10.7.0.1 www.lab +short
 ```
 
@@ -97,7 +97,7 @@ sudo ip netns exec cli dig @10.7.0.99 sql01.lab +time=1 +tries=1 2>&1 | grep -E 
 | `SERVFAIL` | the server tried and failed (upstream problem) |
 | timeout / "no servers could be reached" | cannot reach the DNS server at all (network, firewall, wrong server) |
 
-This maps directly to the EV log line `Name resolution failed for SQL01`: it is either NXDOMAIN (record missing, wrong domain suffix), or a timeout (DNS server unreachable), and the quickest way to know which is `dig`/`nslookup` against the server your machine actually uses.
+This maps directly to the MA log line `Name resolution failed for SQL01`: it is either NXDOMAIN (record missing, wrong domain suffix), or a timeout (DNS server unreachable), and the quickest way to know which is `dig`/`nslookup` against the server your machine actually uses.
 
 ```run
 sudo pkill -f "[d]nsmasq.*sql01.lab" ; sleep 0.3
@@ -108,7 +108,7 @@ sudo ip netns list | wc -l
 
 ## Windows side
 
-`nslookup sql01`, `Resolve-DnsName sql01`, `ipconfig /flushdns` (clear cache), `ipconfig /displaydns`. In an EV/Active Directory world, DNS also stores where the **domain controllers** are (SRV records), so broken DNS breaks logins, not just names.
+`nslookup sql01`, `Resolve-DnsName sql01`, `ipconfig /flushdns` (clear cache), `ipconfig /displaydns`. In an MA/Active Directory world, DNS also stores where the **domain controllers** are (SRV records), so broken DNS breaks logins, not just names.
 
 <!-- deeper -->
 ## Worked answer and common mistakes

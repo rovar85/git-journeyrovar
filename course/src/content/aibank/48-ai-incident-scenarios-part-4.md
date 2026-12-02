@@ -176,6 +176,9 @@ Do not turn graphs off to fix memory. If capture runs out of memory, lower `--cu
 5. Does disabling graphs fix the autoscaler? What does?
 6. When would the reviewer be right? Name the model shape and the load.
 
+:::note In simple words
+Turning off CUDA graphs made startup faster but every request slower. Measure both before deciding.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -350,6 +353,9 @@ SGLang   FP8 weights + FP8 KV       460/500   92.0%      89.3 to 94.1
 5. Two things changed at once. What can you claim from this sweep, and what would you still measure before the rollout?
 6. Which goodput target did the manual use, and what did each server deliver at 64 users?
 
+:::note In simple words
+Smaller FP8 data meant more requests fitted in memory, so the waiting queue disappeared.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -529,6 +535,9 @@ note: Find the row for a run that chose no mode, then read the note below the ta
 4. Name the gate that ended the run, its default, and why the same agent file worked one run earlier.
 5. Write the change to the agent file or the command that lets a headless coordinator start a background agent, and say what you would leave as it is.
 
+:::note In simple words
+With no one to approve, every request was refused until the run gave up. Pre-approve safe tools.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -707,6 +716,9 @@ note: The fix line gives the environment variable that skips the sampler build.
 4. The second engine failed on the same host with the same preprocessor check. Is it the same cause, and what is the one-variable workaround for a greedy benchmark?
 5. What do you tell the team about the reimage ticket, and what is the fix for production?
 
+:::note In simple words
+The errors pointed to build tools, not the GPU driver. Read the error before reinstalling everything.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -847,6 +859,9 @@ INFO:     127.0.0.1:34616 - "GET /v1/models HTTP/1.1" 200 OK
 5. The other engine answers its health route without generating. What does that change for a deep check there?
 6. A restart in the middle of answers also needs a clean stop. Which signal, to which process, and how long do you wait?
 
+:::note In simple words
+Health checks that call the model add load and can trigger restarts. Use a lightweight check.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -1061,6 +1076,9 @@ A retried `SendMessage` can start a second task, because duplicate detection by 
 4. Which errors may a client retry, and what should it do with a task that is not found?
 5. The planner also retries a SendMessage after a timeout. What must it keep the same, and why?
 
+:::note In simple words
+The same error can come back in different ways. Read both the HTTP status and the error body.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::

@@ -36,7 +36,7 @@ mkdir practice
 touch practice/{a,b,c}.txt
 ls practice
 echo "--- 2: copy a folder and rename the copy"
-cp -r ev/logs practice/
+cp -r ma/logs practice/
 mv practice/logs practice/logs-old
 ls practice
 echo "--- 3: how many .log files exist under ev?"
@@ -63,9 +63,9 @@ ls practice 2>&1 | head -1
 ```run
 cd ~/lab
 echo "--- 1: lines 5 to 8 (first 8 lines, then the last 4 of those)"
-head -n 8 ev/logs/indexing.log | tail -n 4
+head -n 8 ma/logs/indexing.log | tail -n 4
 echo "--- 2: WARN lines in storage.log"
-grep -c WARN ev/logs/storage.log
+grep -c WARN ma/logs/storage.log
 echo "--- 3: send only the error output to a file"
 ls /nonexistent 2> problems.txt
 cat problems.txt
@@ -87,15 +87,15 @@ Redirection summary: `>` writes standard output to a file (overwriting), `>>` ap
 ```run
 cd ~/lab
 echo "--- 1: lines without INFO"
-grep -vc INFO ev/logs/indexing.log
+grep -vc INFO ma/logs/indexing.log
 echo "--- 2: the times of the 'started' events"
-grep "service started" ev/logs/indexing.log | awk '{print $2}'
+grep "service started" ma/logs/indexing.log | awk '{print $2}'
 echo "--- 3: edit a COPY of the config with sed"
-cp ev/config/evault.conf /tmp/evault-copy.conf
-sed 's/max_index_threads = 4/max_index_threads = 8/' /tmp/evault-copy.conf | grep max_index
-diff ev/config/evault.conf /tmp/evault-copy.conf && echo "(the copy is unchanged because we did not use -i)"
+cp ma/config/arcsvc.conf /tmp/arcsvc-copy.conf
+sed 's/max_index_threads = 4/max_index_threads = 8/' /tmp/arcsvc-copy.conf | grep max_index
+diff ma/config/arcsvc.conf /tmp/arcsvc-copy.conf && echo "(the copy is unchanged because we did not use -i)"
 echo "--- 4: the five longest lines"
-awk '{print length, $0}' ev/logs/indexing.log | sort -rn | head -5 | cut -c1-70
+awk '{print length, $0}' ma/logs/indexing.log | sort -rn | head -5 | cut -c1-70
 ```
 
 Notice that `sed` without `-i` only **prints** the edited text; the file is untouched. That is the safe way to rehearse an edit. When you are happy, add `-i` (and keep a backup with `-i.bak`).
@@ -172,13 +172,13 @@ pkill -f "sleep 301"
 The two problems are separate: the service is **stopped now**, and it is **not enabled at boot**. On a real server:
 
 ```term
-$ sudo systemctl start ev-indexing        # fixes "stopped now"
-$ sudo systemctl enable ev-indexing       # fixes "will not come back after a reboot"
-$ sudo systemctl enable --now ev-indexing # both in one command
-$ systemctl status ev-indexing            # verify: "Active: active (running)" and "enabled"
+$ sudo systemctl start ma-indexing        # fixes "stopped now"
+$ sudo systemctl enable ma-indexing       # fixes "will not come back after a reboot"
+$ sudo systemctl enable --now ma-indexing # both in one command
+$ systemctl status ma-indexing            # verify: "Active: active (running)" and "enabled"
 ```
 
-(Example commands: the lab has no systemd. The service name `ev-indexing` is made up.) If it fails to start, read why: `journalctl -u ev-indexing -n 50 --no-pager`.
+(Example commands: the lab has no systemd. The service name `ma-indexing` is made up.) If it fails to start, read why: `journalctl -u ma-indexing -n 50 --no-pager`.
 
 :::warn Common mistakes
 - **Starting a service but never enabling it,** so it dies at the next reboot (or enabling but never starting it).
@@ -260,7 +260,7 @@ The three runs show the three outcomes: under the limit (exit 0), over the limit
 The crontab line for 02:30 every Sunday (fields: minute, hour, day-of-month, month, day-of-week; Sunday is 0 or 7):
 
 ```term
-30 2 * * 0  /opt/ev/backup.sh >> /var/log/ev-backup.log 2>&1
+30 2 * * 0  /opt/ma/backup.sh >> /var/log/ma-backup.log 2>&1
 ```
 
 Check how it will be read with the cron explainer from this lesson, or test the idea locally:

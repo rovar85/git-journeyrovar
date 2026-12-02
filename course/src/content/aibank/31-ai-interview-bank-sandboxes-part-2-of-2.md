@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Security wants one allowlist across every developer laptop, a record of each host an agent reached, and proof that no developer can widen the list. Compare local policy on each laptop with an organization policy from the governance product. What changes on a laptop the moment a policy becomes active, and what does one audit record hold?
 
+:::note In simple words
+Each laptop managing its own allowlist is not controlled. A central policy decides who may widen it.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -73,6 +76,9 @@ It covers local sandboxes only; a cloud sandbox uses its own account and policy 
 
 `docker-agent run --sandbox agent.yaml` prints a launch summary, creates the VM, and dies with `Error: creating session store: migration failed even after database reset: failed to create migrations table: attempt to write a readonly database (1032)`. An earlier attempt was refused for `--data-dir` pointing at the home directory, and the very first model call of the day returned `403 Blocked by network policy`. Explain all three, and say what the launch summary should have told you before the run.
 
+:::note In simple words
+The failures came from the sandbox's limits on folders, network and permissions, not from the agent's own code.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -120,6 +126,9 @@ The data directory sits on the workspace mount, listed as `rw`. SQLite could not
 
 Your composition is one workload and two mixins. Mixin A allows `api.example.com` outright. Mixin B allows `api.example.com` with `methods: [GET]` only and denies `DELETE` on it. Next week mixin A ships a version that removes one of its deny entries and adds a `credential@1`. Predict the merged grant set, say which updates apply silently, and design the review step.
 
+:::note In simple words
+When two rule sets combine, a broad "allow" can swallow a narrow one. "Deny" always wins.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -174,6 +183,9 @@ The widening list is explicit: a new allow entry, a removed deny entry, a new cr
 
 A coordinator agent runs in CI with `--exec --json`. The event stream shows the same `run_background_agent` call five times, each answered with `The user rejected the tool call.`, then `Error: Agent terminated: detected 5 consecutive identical calls to run_background_agent`. The same agent file worked on a laptop that morning. Explain the chain, fix it for unattended runs, and add the check that would have caught the change before CI did.
 
+:::note In simple words
+With nobody watching, every "ask for approval" becomes a "no". Pre-approve the safe actions for unattended runs.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -231,6 +243,9 @@ Record a run with `--record=PATH` and `--models-gateway`, replay with `--fake`, 
 
 Take-home. Six engineers run coding agents against one repository. Requirements: agents reach the package registry and one internal API, and on that API only `GET` and `POST`, never `DELETE`; an agent can never change hooks or scripts in the host repository; one shared provider key exists and never enters a VM; a new contributor gets the same setup from a checked-in file and sees a plan before anything runs; and every host an agent reached must be explainable afterwards. Deliver the policy choice, the kit, the environment file, the secret handling, the tests you ship and the evidence a reviewer should expect.
 
+:::note In simple words
+Give a team one shared, reviewable sandbox setup stored in the repository, rather than everyone tweaking their own.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -290,6 +305,9 @@ The plan output, the policy listing with version and date, the kit descriptor an
 
 The balanced preset allows `github.com:443` and `**.github.com:443`. A reviewer argues that an agent which reads a private repository can post its contents into an issue or a gist on that same allowed host, so the allowlist is theatre. Evaluate the claim, state what the product can and cannot see on that connection, and design the narrowing.
 
+:::note In simple words
+Allowing a host lets any data be sent there. An allowlist alone cannot stop a repository from being uploaded to an allowed site.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

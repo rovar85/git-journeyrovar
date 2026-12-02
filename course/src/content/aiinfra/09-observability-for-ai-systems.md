@@ -217,7 +217,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 exporter = InMemorySpanExporter()
 provider = TracerProvider()
 provider.add_span_processor(SimpleSpanProcessor(exporter))
-tracer = trace.get_tracer("ev-search-assistant", tracer_provider=provider)
+tracer = trace.get_tracer("ma-search-assistant", tracer_provider=provider)
 
 with tracer.start_as_current_span("POST /v1/answer") as root:
     root.set_attribute("tenant", "search-team")

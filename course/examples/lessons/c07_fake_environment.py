@@ -1,4 +1,4 @@
-# Lesson C7: a pretend Enterprise Vault lab and a rule-based diagnosis loop (no AI yet).
+# Lesson C7: a pretend Acme MailArchive lab and a rule-based diagnosis loop (no AI yet).
 LAB = {
     "service_status": "Stopped",
     "event_log": ["09:12 ERROR SQL connection timeout"],

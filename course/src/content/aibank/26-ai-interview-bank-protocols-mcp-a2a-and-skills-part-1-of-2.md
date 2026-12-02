@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your MCP server has a tool `route_report` that reads a report from an upstream source. A reviewer reads the handler and finds two things. When the upstream source is down, the handler returns a JSON-RPC error. When a client sends a tool name that the server does not know, the handler returns a result with `isError: true`. Is that the right way round?
 
+:::note In simple words
+A protocol error means the request could not be delivered; a tool error means the tool ran and failed. Handle them differently.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -71,6 +74,9 @@ Missing request metadata is invalid params, `-32602`. An unsupported protocol ve
 
 Your planner agent must delegate a test run to a remote agent that it knows only by host and port. Describe what it fetches first, how it decides which endpoint to call, and what it checks before it asks that agent for a stream.
 
+:::note In simple words
+An A2A client first downloads the other agent's public "card" to learn how to talk to it.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -126,6 +132,9 @@ A card changes rarely. The server should send `Cache-Control` with `max-age` and
 
 A filesystem MCP server reads the client's Roots list once and treats any path under a root as authorized for deletion. The client advertises one workspace directory. Two delete requests arrive: one for a sibling directory whose name starts with the workspace name, and one that reaches the parent through an encoded dot-dot segment. What is wrong with this design, and how do you replace it?
 
+:::note In simple words
+A "root" tells a server where to look; it does not grant permission. Real access checks must be enforced elsewhere.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -192,6 +201,9 @@ If a peer still needs `roots/list` during the deprecation window, the server emb
 
 A notes server wants a shared cache in front of it, so its `resources/read` results carry a public scope and a five-minute freshness hint. A security reviewer objects. What is the risk, which scope and freshness do you pick for a user's note, and what do you do with a result that must never be stored at all?
 
+:::note In simple words
+Private user data must be marked private, or a shared cache may hand it to another user.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -248,6 +260,9 @@ A shared cache saves work on public catalogs and costs nothing in safety there. 
 
 A platform team deploys an MCP server over Streamable HTTP behind a load balancer with two replicas. They configure sticky routing keyed on `Mcp-Session-Id`, keep a standalone `GET /mcp` stream for change notifications, and plan to resume a broken stream with `Last-Event-ID`. Which of these belong to the current revision, and what replaces the rest?
 
+:::note In simple words
+Newer protocol versions dropped some older features. Build to the current version.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -322,6 +337,9 @@ while True:
 
 Against one server the client sees only the first page, and the trace shows a single request. Read the code and find the bug. Then name two more things a client must never do with a cursor.
 
+:::note In simple words
+An empty string can be a valid "next page" marker. Check for missing, not for "falsy", or you stop early.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -373,6 +391,9 @@ The tool list is the first gate of the contract pipeline: discover, admit, invok
 
 Your gateway pins each approved tool by hashing its description text. A connected server ships an update. The description is unchanged, but the `inputSchema` gains a `destination` field and `destructiveHint` flips to false. The pin passes, and the model begins calling the tool with the new argument. What went wrong, and how do you pin correctly?
 
+:::note In simple words
+A safety check that looks at only one field missed other changes. Fingerprint the whole tool description.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -436,6 +457,9 @@ Run the pin comparison at discovery and again before dispatch. A cache can reduc
 
 A planner polls a remote agent with `GetTask` until a task is done. It stops when the state is completed, failed or canceled. Against a deploy agent, the loop never returns. Against a test runner, the planner deploys a build whose test suite had a failure. Explain both bugs.
 
+:::note In simple words
+The loop knew three end states but there are four. Handle every final state, including "rejected".
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -496,6 +520,9 @@ To go on, start a new task in the same `contextId` and name the finished task in
 
 A client library exposes one `cancel(request)` method that behaves the same on stdio and on Streamable HTTP: it writes or POSTs a `notifications/cancelled` notification for the request id. Over HTTP, servers keep running the work and sometimes send a response after the cancel. A second method, `cancelTask`, returns success, the UI shows "stopped", and the worker keeps going. What is wrong with both methods?
 
+:::note In simple words
+Cancelling works differently on different connections, and long tasks have their own cancel. Handle each kind.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -555,6 +582,9 @@ A cancel often comes from a timeout. Use an idle timeout that progress may reset
 
 A client written for an older A2A release calls a current agent. Its first `SendMessage` carries only `Host` and `Content-Type` headers and gets HTTP 200 with a JSON-RPC error, code `-32009`. Its second call sends `A2A-Version: 1.0`, names the method `message/send` and gets code `-32601`. Explain both replies, and name the two changes the client needs.
 
+:::note In simple words
+An old client that does not send a version must be treated as the old version, with clear errors.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -613,6 +643,9 @@ Each SDK has a 0.3 layer. The reference SDK takes a flag on its route builders p
 
 A colleague ports an MCP server from the 2025 revision. The port keeps the `initialize` handshake and stores the client's declared capabilities on the connection object for later requests. All the old tests pass. What breaks under the current revision, and where does the metadata have to live instead?
 
+:::note In simple words
+Each request carries its own details because there is no remembered session. Never rely on earlier messages.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -691,6 +724,9 @@ A workflow or a draft can live behind an opaque handle in a shared store. The cl
 
 A test run outlasts any connection your planner can hold open, so you want a webhook. Compare a webhook with polling and with streaming for this case. Then list the receiver's duties, given that the agent promises only to try each delivery at least once, and that the config operations return the stored webhook credentials to anyone who can call them.
 
+:::note In simple words
+Webhooks can arrive twice or not at all. Make handling repeat-safe and have a way to catch missed ones.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::

@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 Your Qwen/Qwen3-8B server in BF16 fits on one L4, but only with a small KV pool. The model's publisher also offers an FP8 checkpoint. When does the FP8 checkpoint pay, what does it do to speed, and what does our GSM8K check say about the cost?
 
+:::note In simple words
+Smaller FP8 weights free memory for the cache and can speed up maths on cards that support it. Measure the quality cost.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -96,6 +99,9 @@ All intervals overlap. The run did not show a difference, and with 500 questions
 
 Your chat users see a smooth stream until someone pastes a long document, and then every stream pauses while the server prefills it. A colleague proposes prefill-decode disaggregation: separate prefill servers and decode servers. When does that split pay, what does it not do, and how would you decide?
 
+:::note In simple words
+Splitting prompt processing from word generation helps when long prompts make streams stutter. It does not add raw capacity.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -173,6 +179,9 @@ Total generated tokens (retokenized):    0
 Mean TTFT (ms):                          0.00
 ```
 
+:::note In simple words
+The test counted requests that returned no text as successes. Always check that answers actually contain tokens.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -226,6 +235,9 @@ Check `Total generated tokens (retokenized)` against `Total generated tokens` in
 
 Design the serving layer for a chat product on a fleet of L4 cards with Qwen/Qwen3-8B. The target is a first token within 1 second and 100 ms or less per token for the P99 user. Every request shares a 2,048-token system prompt, and sessions run for several turns. How many users per card, which precision, which caps, and what do you measure before launch?
 
+:::note In simple words
+Size the service by how many users each card holds before latency gets bad, not by peak throughput.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -294,6 +306,9 @@ Enforce the knee in the gateway, not only in the engine. The engine admits until
 
 On one L4 with Qwen/Qwen3-8B and the same 24,096-token pool, a closed-loop sweep at 64 users gives vLLM 241 tokens of output per second and SGLang 257, so the engines tie on throughput. Yet the chat team says one of them is unusable at that load and the other is fine. What are they seeing, and which engine do you choose for chat?
 
+:::note In simple words
+When memory is full, one server lets more requests start while the other makes them wait. Same throughput, different experience.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

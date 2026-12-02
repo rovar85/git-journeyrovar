@@ -19,8 +19,8 @@ Every Terraform folder is already a module (the **root module**). A **child modu
 ## A local module
 
 ```run
-mkdir -p ~/lab/tf5/modules/ev_server && cd ~/lab/tf5
-cat > modules/ev_server/variables.tf <<'EOF'
+mkdir -p ~/lab/tf5/modules/ma_server && cd ~/lab/tf5
+cat > modules/ma_server/variables.tf <<'EOF'
 variable "name" {
   type = string
 }
@@ -34,7 +34,7 @@ variable "size" {
   default = "small"
 }
 EOF
-cat > modules/ev_server/main.tf <<'EOF'
+cat > modules/ma_server/main.tf <<'EOF'
 locals {
   fqdn = "${var.name}.${var.environment}.corp.local"
 }
@@ -50,7 +50,7 @@ resource "terraform_data" "dns" {
   input = "A record for ${local.fqdn}"
 }
 EOF
-cat > modules/ev_server/outputs.tf <<'EOF'
+cat > modules/ma_server/outputs.tf <<'EOF'
 output "fqdn" {
   description = "The server's full name"
   value       = local.fqdn
@@ -61,14 +61,14 @@ output "size" {
 }
 EOF
 cat > main.tf <<'EOF'
-module "ev01" {
-  source      = "./modules/ev_server"
-  name        = "ev01"
+module "ma01" {
+  source      = "./modules/ma_server"
+  name        = "ma01"
   environment = "test"
 }
 
 module "sql01" {
-  source      = "./modules/ev_server"
+  source      = "./modules/ma_server"
   name        = "sql01"
   environment = "test"
   size        = "large"
@@ -76,7 +76,7 @@ module "sql01" {
 
 output "servers" {
   value = {
-    ev01  = module.ev01.fqdn
+    ma01  = module.ma01.fqdn
     sql01 = "${module.sql01.fqdn} (${module.sql01.size})"
   }
 }
@@ -87,7 +87,7 @@ terraform output servers
 terraform state list
 ```
 
-The module is called twice with different inputs, producing two independent sets of resources (`module.ev01...` and `module.sql01...`). To reach inside, only **outputs** are visible: `module.sql01.fqdn`. Everything else is private. That boundary lets you change a module's internals without breaking callers.
+The module is called twice with different inputs, producing two independent sets of resources (`module.ma01...` and `module.sql01...`). To reach inside, only **outputs** are visible: `module.sql01.fqdn`. Everything else is private. That boundary lets you change a module's internals without breaking callers.
 
 ## Module with for_each
 
@@ -99,14 +99,14 @@ cat > fleet.tf <<'EOF'
 variable "fleet" {
   type = map(object({ size = string }))
   default = {
-    ev02 = { size = "small" }
-    ev03 = { size = "medium" }
+    ma02 = { size = "small" }
+    ma03 = { size = "medium" }
   }
 }
 
 module "fleet" {
   for_each    = var.fleet
-  source      = "./modules/ev_server"
+  source      = "./modules/ma_server"
   name        = each.key
   environment = "test"
   size        = each.value.size
@@ -130,7 +130,7 @@ module "network" {
   source  = "terraform-aws-modules/vpc/aws"
   version = "~> 5.0"            # pin the version!
 
-  name = "ev-prod"
+  name = "ma-prod"
   cidr = "10.0.0.0/16"
   azs  = ["eu-west-2a", "eu-west-2b"]
   private_subnets = ["10.0.1.0/24", "10.0.2.0/24"]
@@ -138,7 +138,7 @@ module "network" {
 }
 ```
 
-A module can also come from Git: `source = "git::https://github.com/acme/tf-modules.git//ev_server?ref=v1.2.0"` (always pin a tag). **Pin versions** so that a module update never changes your infrastructure unexpectedly.
+A module can also come from Git: `source = "git::https://github.com/acme/tf-modules.git//ma_server?ref=v1.2.0"` (always pin a tag). **Pin versions** so that a module update never changes your infrastructure unexpectedly.
 
 ## Good module design
 
@@ -160,7 +160,7 @@ A typical layout puts reusable modules in one place and thin environment folders
 infra/
 ├── modules/
 │   ├── network/
-│   └── ev_server/
+│   └── ma_server/
 ├── envs/
 │   ├── test/    main.tf  test.tfvars  backend.tf
 │   └── prod/    main.tf  prod.tfvars  backend.tf
@@ -178,7 +178,7 @@ terraform destroy -auto-approve | grep -E "Destroy complete"
 
 ```run
 cd ~/lab/tf5
-cat > modules/ev_server/tags.tf <<'EOF'
+cat > modules/ma_server/tags.tf <<'EOF'
 variable "tags" {
   type    = map(string)
   default = {}
@@ -192,14 +192,14 @@ output "tags" {
 EOF
 cat > envs.tf <<'EOF'
 module "test_env" {
-  source      = "./modules/ev_server"
-  name        = "ev-test"
+  source      = "./modules/ma_server"
+  name        = "ma-test"
   environment = "test"
   tags        = { Env = "test", Owner = "qa" }
 }
 module "prod_env" {
-  source      = "./modules/ev_server"
-  name        = "ev-prod"
+  source      = "./modules/ma_server"
+  name        = "ma-prod"
   environment = "prod"
   tags        = { Env = "prod", Owner = "ops", Name = "overridden" }
 }

@@ -14,7 +14,7 @@ sub: Verb-Noun commands, discovering what exists, and the pipeline that passes o
 
 ## Why PowerShell
 
-Enterprise Vault runs on **Windows Server**, and Windows is administered with **PowerShell**: a shell and scripting language built on .NET. The big difference from Bash: commands pass **objects** (with properties and methods) down the pipeline, not lines of text. So instead of `ps | awk '{print $3}'` you write `Get-Process | Select-Object Name, CPU` and never parse columns.
+Acme MailArchive runs on **Windows Server**, and Windows is administered with **PowerShell**: a shell and scripting language built on .NET. The big difference from Bash: commands pass **objects** (with properties and methods) down the pipeline, not lines of text. So instead of `ps | awk '{print $3}'` you write `Get-Process | Select-Object Name, CPU` and never parse columns.
 
 **PowerShell 7** runs on Windows, Linux and macOS, so we can run real PowerShell in this lab (in a container). Windows-only features (services, registry, event logs, Active Directory) cannot run on Linux, so those are **Example (not run here)** in lesson 4. Everything about the language is the same everywhere.
 
@@ -81,7 +81,7 @@ pwsh -File obj.ps1
 | `ForEach-Object` (`%`) | run code per object | `xargs`, `while read` |
 | `Format-Table` / `Format-List` | display (use last; they produce formatting objects) | |
 
-A sample EV-style log to play with:
+A sample MA-style log to play with:
 
 ```run
 cat > indexing.log <<'EOF'
@@ -121,8 +121,8 @@ PowerShell uses words, not symbols, for comparisons (`>` is output redirection!)
 ```run
 cat > ops.ps1 <<'EOF'
 5 -gt 3
-"EV01" -eq "ev01"
-"EV01" -ceq "ev01"
+"MA01" -eq "ma01"
+"MA01" -ceq "ma01"
 "sql01.corp.local" -like "sql*"
 "sql01.corp.local" -match "^sql(\d+)\."
 "Number from the match: " + $Matches[1]
@@ -136,9 +136,9 @@ pwsh -File ops.ps1
 ```run
 cat > fmt.ps1 <<'EOF'
 $svc = @(
-  [pscustomobject]@{ Name = 'EVIndexing'; Status = 'Running'; Memory = 1520 },
-  [pscustomobject]@{ Name = 'EVStorage';  Status = 'Stopped'; Memory = 0 },
-  [pscustomobject]@{ Name = 'EVAdmin';    Status = 'Running'; Memory = 310 }
+  [pscustomobject]@{ Name = 'MAIndexing'; Status = 'Running'; Memory = 1520 },
+  [pscustomobject]@{ Name = 'MAStorage';  Status = 'Stopped'; Memory = 0 },
+  [pscustomobject]@{ Name = 'MAAdmin';    Status = 'Running'; Memory = 310 }
 )
 "--- table"
 $svc | Format-Table -AutoSize | Out-String -Stream | Where-Object { $_ -ne "" }

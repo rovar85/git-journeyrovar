@@ -14,13 +14,13 @@ sub: Companion to chapter 10. See the actual messages, write a working MCP-style
 
 ## 1. The problem MCP solves
 
-Without a standard, connecting M applications to N tools needs M x N custom integrations. The **Model Context Protocol (MCP)** defines **one way** for an AI application to discover and use external capabilities, so a server written once (for Jira, a database, Enterprise Vault) works with any MCP-capable application, and the application needs one client implementation.
+Without a standard, connecting M applications to N tools needs M x N custom integrations. The **Model Context Protocol (MCP)** defines **one way** for an AI application to discover and use external capabilities, so a server written once (for Jira, a database, Acme MailArchive) works with any MCP-capable application, and the application needs one client implementation.
 
 | Role | What it is | Example |
 |---|---|---|
 | **Host** | the AI application the user talks to; it owns the model, the user interface and the **permission decisions** | a chat app, an IDE assistant, your own agent program |
 | **Client** | a connector inside the host that keeps **one connection** to one server | created by the host per server |
-| **Server** | a program exposing capabilities | "EV diagnostics server" |
+| **Server** | a program exposing capabilities | "MA diagnostics server" |
 
 The server offers three kinds of capability (**primitives**), distinguished by **who controls** them:
 
@@ -50,7 +50,7 @@ LOGS = {"indexing": ["09:12:18 ERROR SQL connection timeout (SQL01)", "09:12:35 
 
 TOOLS = [{
     "name": "read_log",
-    "description": "Read the last N lines of an Enterprise Vault log. Use this first when diagnosing a problem. Valid logs: indexing, storage.",
+    "description": "Read the last N lines of an Acme MailArchive log. Use this first when diagnosing a problem. Valid logs: indexing, storage.",
     "inputSchema": {"type": "object",
                     "properties": {"name": {"type": "string", "enum": ["indexing", "storage"]},
                                    "lines": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}},
@@ -62,7 +62,7 @@ def handle(msg):
     if method == "initialize":
         return {"jsonrpc": "2.0", "id": mid, "result": {
             "protocolVersion": "2025-06-18", "capabilities": {"tools": {}},
-            "serverInfo": {"name": "ev-diagnostics", "version": "0.1.0"}}}
+            "serverInfo": {"name": "ma-diagnostics", "version": "0.1.0"}}}
     if method == "notifications/initialized":
         return None                                           # notifications get no response
     if method == "tools/list":
@@ -136,11 +136,11 @@ With the official Python SDK the same server is a few lines (**Example, not run 
 
 ```python:server_sdk.py (Example, not run here)
 from mcp.server.fastmcp import FastMCP
-mcp = FastMCP("ev-diagnostics")
+mcp = FastMCP("ma-diagnostics")
 
 @mcp.tool()
 def read_log(name: str, lines: int = 10) -> str:
-    """Read the last N lines of an Enterprise Vault log (indexing or storage)."""
+    """Read the last N lines of an Acme MailArchive log (indexing or storage)."""
     ...
 
 mcp.run()          # stdio transport by default

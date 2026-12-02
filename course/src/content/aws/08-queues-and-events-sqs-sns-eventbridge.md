@@ -30,7 +30,7 @@ import boto3, json
 from moto import mock_aws
 R = "ap-south-1"
 with mock_aws():
-    sqs, sns, ev = (boto3.client(s, region_name=R) for s in ("sqs", "sns", "events"))
+    sqs, sns, ma = (boto3.client(s, region_name=R) for s in ("sqs", "sns", "events"))
     def arn(url): return sqs.get_queue_attributes(QueueUrl=url, AttributeNames=["QueueArn"])["Attributes"]["QueueArn"]
 
     print("1) a work queue with a dead-letter queue")
@@ -67,9 +67,9 @@ with mock_aws():
 
     print("3) an EventBridge rule that matches on content")
     audit = sqs.create_queue(QueueName="refund-audit")["QueueUrl"]
-    ev.put_rule(Name="big-refunds", EventPattern=json.dumps({"source": ["shop.payments"], "detail-type": ["Refund"], "detail": {"amount": [{"numeric": [">", 5000]}]}}))
-    ev.put_targets(Rule="big-refunds", Targets=[{"Id": "audit", "Arn": arn(audit)}])
-    ev.put_events(Entries=[{"Source": "shop.payments", "DetailType": "Refund", "Detail": json.dumps({"amount": a, "order": i})} for i, a in enumerate((300, 7000, 12000))])
+    ma.put_rule(Name="big-refunds", EventPattern=json.dumps({"source": ["shop.payments"], "detail-type": ["Refund"], "detail": {"amount": [{"numeric": [">", 5000]}]}}))
+    ma.put_targets(Rule="big-refunds", Targets=[{"Id": "audit", "Arn": arn(audit)}])
+    ma.put_events(Entries=[{"Source": "shop.payments", "DetailType": "Refund", "Detail": json.dumps({"amount": a, "order": i})} for i, a in enumerate((300, 7000, 12000))])
     got = [json.loads(m["Body"])["detail"]["amount"] for m in sqs.receive_message(QueueUrl=audit, MaxNumberOfMessages=10).get("Messages", [])]
     print("   refund-audit received:", sorted(got))
 EOF

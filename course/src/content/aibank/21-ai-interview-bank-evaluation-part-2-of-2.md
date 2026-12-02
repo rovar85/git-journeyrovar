@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 You compare two prompt versions by showing a judge model both outputs and asking which one is better. Version B wins 70 percent of the pairs. You then swap the two outputs and version A wins most of them. What went wrong, and how do you run the comparison?
 
+:::note In simple words
+Graders tend to prefer whichever option they read first. Ask both ways round and only count consistent wins.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -67,6 +70,9 @@ Also check length. If version B is longer, the judge may reward verbosity. Norma
 
 Two engineers ran the same judge on the same 100 answers with the instruction "rate from 1 to 5 how good the answer is" and got means almost a full point apart. How do you rewrite the rubric so the scores become reproducible, and what else goes into the judge prompt?
 
+:::note In simple words
+A vague scale gives different scores each time. Describe exactly what a 5, a 4 and a 3 look like.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -120,6 +126,9 @@ Run the judge three times on each case and compute an agreement statistic across
 
 Your multiple choice eval reports an expected calibration error of 0.02 on a hundred predictions with ten bins, and the team calls the model well calibrated. What does that number measure, what does it miss, and which second number do you add?
 
+:::note In simple words
+A calibration number from only 100 predictions is mostly noise. You need many more predictions before it means anything.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -171,6 +180,9 @@ For multiple choice, a softmax over the option log likelihoods. For free text, t
 
 Design the evaluation gate that runs on every pull request that touches prompts or model code for a support assistant. Say what runs, what blocks the merge, what it costs per month, and how you stop the gate from blocking on noise.
 
+:::note In simple words
+Run a fixed set of test cases automatically on every change to the prompt or model, and block the change if scores drop.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -229,6 +241,9 @@ At 50 cases the interval is 19 points wide and a 5 percent regression is invisib
 
 Your eval report shows two kinds of numbers: a pass rate, which is the share of cases that scored 4 or more, and a mean judge score on a 1 to 5 scale. A reviewer asks for error bars on both. Which interval do you use for each, and why not the same one?
 
+:::note In simple words
+Every score needs a range showing how much it could vary by chance. Use the right method for pass rates and for averages.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -278,6 +293,9 @@ Neither interval compares two systems by itself. For two prompt versions that ra
 
 A colleague's perplexity eval computes the cross entropy at every position of every padded batch, averages it over the batch, exponentiates, and then averages the per batch values. The reported perplexity looks very good and gets better whenever the batch size grows. Read the description, name the bugs and give the correct computation.
 
+:::note In simple words
+Padding tokens were counted in the average, so bigger batches with more padding looked better. Only count real tokens.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -334,6 +352,9 @@ A perplexity below one is impossible; the total loss is negative, which most oft
 
 You must score generated code by running it. A teammate proposes a call to the interpreter's eval function inside the harness process with a try block around it. Design the execution contract instead, and say how a timeout, a crash and a denylist hit each appear in the result.
 
+:::note In simple words
+Never run AI-written code inside your test program. Run it in a separate, limited sandbox with a timeout.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -397,6 +418,9 @@ Not a sandbox for untrusted code from the open web, not a home for stateful task
 
 Your judge returns a JSON object with a score for each case. The pipeline parses it, and mean faithfulness rose from one week to the next with no change to the product. The logs show that the judge's output failed to parse on a growing share of cases. Explain the rise and fix the pipeline.
 
+:::note In simple words
+When the grader's output cannot be read, those cases silently vanish, and they are often the worst ones. Count them as failures.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -447,6 +471,9 @@ Recompute last week's mean with failures counted as zero. If the rise disappears
 
 You run three candidate models on the same fifty tasks and must publish a leaderboard with a winner. The means are 0.78, 0.75 and 0.10. The second team says their model is tied with the first. Design the aggregation and the statistics that settle it.
 
+:::note In simple words
+To compare models fairly, show averages with uncertainty ranges and compare them on the same tasks pair by pair.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -501,6 +528,9 @@ Task weighting; every task counts the same. And independence: ten arithmetic ite
 
 Two harnesses in the repository compute pass at k. The first takes the empirical pass rate p and returns `1 - (1 - p) ** k`. The second takes the sample count n, the pass count c and k, and returns `1 - C(n - c, k) / C(n, k)`. Read both. When do they agree, when do they differ, and which one goes in the report?
 
+:::note In simple words
+Two formulas for pass@k give different numbers. Use the exact one, which counts what really happens when you draw k samples.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -570,6 +600,9 @@ Run n samples per task with n at least k, as in the capstone's example of ten sa
 
 Your team will adopt a new model next quarter and needs a long context evaluation that runs again on every future upgrade. Design the battery for a product that answers questions over long documents and sometimes has to combine facts from several places: the tests, the sampling grid, the metrics, the cutoffs and the regression procedure.
 
+:::note In simple words
+Build your own long-document tests on your own documents and run them on every model upgrade.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -623,6 +656,9 @@ Keep the harness fixed and version it. Run it on every candidate model and publi
 
 Take home. We give you a small instruction tuned model, a held out corpus, a set of short factual prompts with gold answers, a set of open form prompts with reference answers, and no network access. Build an evaluation pipeline that reports more than one number and explains its aggregate, and describe how it would run in CI once a network and a judge model are available. What do you deliver, and what do you leave out on purpose?
 
+:::note In simple words
+A small offline evaluation is one runnable script with a few clear measures and honest counting, so anyone can repeat it.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -675,6 +711,9 @@ The real judge, because there is no network and no human labels to calibrate it.
 
 A model you fine tuned jumped eight points on a public benchmark after you added a new web scraped corpus to the training mix. Leadership wants to announce it. Design the audit that tells you whether the jump is capability or leakage, and say what you would publish instead if it is leakage.
 
+:::note In simple words
+A sudden jump after adding new training data often means the test questions leaked into it. Check before celebrating.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -720,6 +759,9 @@ The custom eval numbers with intervals, the contamination share and the method, 
 
 A leaderboard ranks your candidate models by one aggregate score, and the top model wins by a small margin. A colleague on the code team says that the top model is the worst of the three on their work. Both read the same report. How is this possible, what does the aggregate hide, and how do you publish so that both readers are served?
 
+:::note In simple words
+Winning overall can hide losing on one category. Show results per category, with uncertainty.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

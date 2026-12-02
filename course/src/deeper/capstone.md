@@ -1,7 +1,7 @@
 === capstone/01
 ## Answer and common mistakes
 
-Adding `ev02` shows the division of labour:
+Adding `ma02` shows the division of labour:
 
 1. **Terraform** sees a new key in the server map and plans **one addition**; the existing servers show no change.
 2. **Ansible** runs against the new host and reports `changed` there only. On hosts already in the desired state it reports `ok`: that is idempotency.
@@ -21,7 +21,7 @@ A runbook entry has the same shape at every layer: *command → good result → 
 
 | Layer | Command | Bad result looks like |
 |---|---|---|
-| User / DNS | `nslookup ev-search.corp.local` | no answer or wrong IP |
+| User / DNS | `nslookup ma-search.corp.local` | no answer or wrong IP |
 | Network | `ping`, `nc -zv host 443` | timeout, `refused` |
 | Firewall | `sudo ss -tlnp`, `sudo iptables -L -n` | port not listening, or dropped |
 | Server | `df -h`, `free -m`, `systemctl status` | disk 100%, service failed |

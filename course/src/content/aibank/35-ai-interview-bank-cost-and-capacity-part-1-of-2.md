@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A team runs its nightly report pipeline through the same synchronous endpoint as the chat product, because the pipeline is production. How do you classify model workloads, and where does this one belong?
 
+:::note In simple words
+Sort work by how long the user is willing to wait: right now, soon, or overnight.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -72,6 +75,9 @@ Batch file formats differ per provider, so one batch client needs an adapter per
 
 Finance asks for the cost per million tokens as the key metric for the model service. You push back. What metric do you propose instead, and what must every call record so that you can compute it?
 
+:::note In simple words
+Give finance a cost per useful outcome, like cost per resolved ticket, not a price per token.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -132,6 +138,9 @@ The trace carries the trace id, the three dimension keys, the four layer counts,
 
 A teammate says the service already has caching, because the provider's prompt cache is on. The bill barely moved. Which two kinds of cache exist in a model service, what does each one skip, and why does one of them do nothing for a question that users keep asking?
 
+:::note In simple words
+One cache saves model computation; the other avoids calls. Only the one that matches your traffic moves the bill.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -181,6 +190,9 @@ Provider caching handles token-identical reuse. Semantic caching handles meaning
 
 Your semantic cache serves 20 percent of requests at a similarity threshold of 0.95. A teammate lowered it to 0.85 in staging. The hit rate rose to 50 percent, and a few cached answers did not fit the question asked. Which threshold do you ship, and how do you decide?
 
+:::note In simple words
+A looser cache match hits more often but sometimes returns the wrong answer. Pick the error rate you can accept.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -236,6 +248,9 @@ Run the exact-match cache first, because a byte-identical repeat needs no embedd
 
 Your serverless endpoint scales to zero overnight. The first request in the morning waits minutes while a 70B model loads, and the product wants the first token within two seconds. One engineer wants a replica that never sleeps. Another calls that a GPU burning money all night. Settle it.
 
+:::note In simple words
+Keeping a server warm costs money all night; a cold start makes the first user wait. Do the maths per service.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -289,6 +304,9 @@ Five layers, each removing a phase: a pre-seeded node image removes the image pu
 
 Last month a bug in a retry loop spent the whole monthly model budget in two days, and nobody saw it until the invoice. Design the controls that stop the next one, with the thresholds and what each threshold does.
 
+:::note In simple words
+Track spending per call and act at set levels: alert, slow down, then stop, before a bug burns the budget.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -352,6 +370,9 @@ At the gateway, where every call passes. A control that lives in one application
 
 Your provider charges a 25 percent premium to write a prefix into its cache, and it bills a cache read at a tenth of the normal input price. The cache lives for five minutes. A one-hour variant costs twice the normal input price to write. How many reads does each variant need to pay off, and what rule do you give the team?
 
+:::note In simple words
+A cached prompt pays off after just a few reuses. Count how often it is reused.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -403,6 +424,9 @@ Read the usage fields on every response: the tokens written to the cache and the
 
 Two inference platforms quote you for the same open model. One bills per million tokens. The other rents a dedicated GPU by the minute. Your traffic is steady through the working day and near zero at night. Which pricing wins, and what number decides it?
 
+:::note In simple words
+Pay per token for spiky traffic; rent GPUs by the hour for steady, high traffic.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -497,6 +521,9 @@ class ExactCache:
         self.cache[key] = {"response": response, "timestamp": time.time(), "access_count": 1}
 ```
 
+:::note In simple words
+Only cache answers when the same input should always give the same output, not when variety is wanted.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -548,6 +575,9 @@ The cache counts hits and misses. The lesson's cost tracker logs a cache status 
 
 An agent fans out ten tool calls at once for every user question. All ten share the same long system prompt, and prompt caching is on. The bill is several times what the cache should allow, and the usage fields show cache writes on nearly all calls and almost no cache reads. What is happening?
 
+:::note In simple words
+Ten calls sent at once all miss the cache because none has finished writing it. Send one first, then the rest.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -596,6 +626,9 @@ A prefix that carries dynamic text looks the same in the usage fields: writes on
 
 A dashboard panel shows the prefix cache hit rate of a self-hosted server at 94 percent. Over the same run, the server's counters say that it computed 104,057 prompt tokens and took 182,079 from the cache. Both readings come from one scrape of the same endpoint. Which one do you trust for a cost decision, and why do they differ?
 
+:::note In simple words
+Trust the counters over a gauge that only shows the last moment.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -656,6 +689,9 @@ Alert on counters and histograms over a window. Alert on a gauge only when the c
 
 Your SLA is a P99 time to first token under 320 ms. The model alone measures 300 ms at P99. You are choosing a gateway to put in front of it. Which classes of gateway fit in the budget, and what do you do when the one you want does not?
 
+:::note In simple words
+If the whole latency budget is 20 ms, choose a gateway that adds only a few milliseconds.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::

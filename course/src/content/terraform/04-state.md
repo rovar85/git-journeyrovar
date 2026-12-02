@@ -19,10 +19,10 @@ Terraform cannot guess which cloud resources belong to your configuration: it ke
 ```run
 mkdir -p ~/lab/tf4 && cd ~/lab/tf4
 cat > main.tf <<'EOF'
-resource "terraform_data" "ev" {
-  input = "EV01"
+resource "terraform_data" "ma" {
+  input = "MA01"
   provisioner "local-exec" {
-    command = "echo hello > ev.txt"
+    command = "echo hello > ma.txt"
   }
 }
 EOF
@@ -52,7 +52,7 @@ It is a plain JSON file. Read it, but **never edit it by hand**. Use `terraform 
 ```run
 cd ~/lab/tf4
 terraform state list
-terraform state show terraform_data.ev | grep -E "input|output" | sed 's/  */ /g'
+terraform state show terraform_data.ma | grep -E "input|output" | sed 's/  */ /g'
 ```
 
 ## Refactoring without rebuilding: moved blocks
@@ -61,14 +61,14 @@ If you rename a resource in code, Terraform thinks "old one deleted, new one add
 
 ```run
 cd ~/lab/tf4
-sed -i 's/"ev"/"ev_server"/' main.tf
+sed -i 's/"ma"/"ma_server"/' main.tf
 echo "--- after renaming without telling Terraform:"
 terraform plan | grep -E "Plan:|will be (destroyed|created)"
 cat >> main.tf <<'EOF'
 
 moved {
-  from = terraform_data.ev
-  to   = terraform_data.ev_server
+  from = terraform_data.ma
+  to   = terraform_data.ma_server
 }
 EOF
 echo "--- with a moved block:"
@@ -114,7 +114,7 @@ The default **local backend** keeps `terraform.tfstate` on your disk. That break
 terraform {
   backend "s3" {
     bucket         = "acme-terraform-state"
-    key            = "ev/prod/terraform.tfstate"
+    key            = "ma/prod/terraform.tfstate"
     region         = "eu-west-2"
     dynamodb_table = "terraform-locks"   # lock table
     encrypt        = true

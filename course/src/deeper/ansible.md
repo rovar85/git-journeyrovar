@@ -6,14 +6,14 @@ cd ~/lab/ans
 cat >> inventory.ini <<'EOF'
 
 [extra]
-ev02 ansible_host=127.0.0.1 ansible_port=2222
+ma02 ansible_host=127.0.0.1 ansible_port=2222
 EOF
-ansible-inventory --graph | grep -E "ev0|extra"
-ansible ev02 -m ping | grep -E "ev02|pong"
-ansible 'ev02' --list-hosts | tail -1
+ansible-inventory --graph | grep -E "ma0|extra"
+ansible ma02 -m ping | grep -E "ma02|pong"
+ansible 'ma02' --list-hosts | tail -1
 ```
 
-(We added `ev02` in a new group for the demonstration; to put it in `evservers` you would add the line under that group's heading. The same machine can have several names; Ansible treats `ev01` and `ev02` as separate hosts.)
+(We added `ma02` in a new group for the demonstration; to put it in `maservers` you would add the line under that group's heading. The same machine can have several names; Ansible treats `ma01` and `ma02` as separate hosts.)
 
 :::warn Common mistakes
 - **Skipping the `ping` test** and debugging a playbook when the real problem is SSH, keys or Python.
@@ -29,16 +29,16 @@ ansible 'ev02' --list-hosts | tail -1
 ```run
 cd ~/lab/ans
 cat > motd.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   gather_facts: false
   tasks:
     - name: Ensure the folder exists
       ansible.builtin.file:
-        path: /tmp/ev01-conf
+        path: /tmp/ma01-conf
         state: directory
     - name: Ensure the notice file has the right text
       ansible.builtin.copy:
-        dest: /tmp/ev01-conf/motd.txt
+        dest: /tmp/ma01-conf/motd.txt
         content: "Authorised use only\n"
 EOF
 echo "--- first run:";  ansible-playbook motd.yml | grep -E "ok="
@@ -78,17 +78,17 @@ cat > limits.yml <<'EOF'
     - ansible.builtin.template: {src: limits.conf.j2, dest: "{{ base_dir }}/limits.conf"}
 EOF
 ansible-playbook limits.yml | grep -E "ok="
-echo "--- rendered:"; cat /tmp/lab-hosts/ev01/limits.conf /tmp/lab-hosts/sql01/limits.conf | grep -v '^#'
+echo "--- rendered:"; cat /tmp/lab-hosts/ma01/limits.conf /tmp/lab-hosts/sql01/limits.conf | grep -v '^#'
 echo "--- change only sql01's value; who reports a change?"
 sed -i 's/max_connections: 500/max_connections: 600/' host_vars/sql01.yml
 ansible-playbook limits.yml | grep -E "ok="
 ```
 
-Only `sql01` reports `changed=1`; `ev01` did not change because its rendered file is identical.
+Only `sql01` reports `changed=1`; `ma01` did not change because its rendered file is identical.
 
 :::warn Common mistakes
 - **Variable precedence surprises.** The same name in `group_vars`, `host_vars` and `-e` follows a fixed order; use `ansible-inventory --host NAME` to see the final values.
-- **Naming variables like Ansible keywords** (`retries`, `name`) which triggers warnings or odd behaviour. Prefix them (`ev_retries`).
+- **Naming variables like Ansible keywords** (`retries`, `name`) which triggers warnings or odd behaviour. Prefix them (`ma_retries`).
 - **YAML booleans and numbers as strings** (`yes`, `no`, `08`). Quote when in doubt.
 - **Jinja2 `{{ }}` at the start of a YAML value without quotes** (YAML thinks it is a dictionary). Always quote: `"{{ var }}"`.
 - **Handlers that never run** because the notifying task did not change anything (that is by design).
@@ -99,11 +99,11 @@ Only `sql01` reports `changed=1`; `ev01` did not change because its rendered fil
 
 ```run
 cd ~/lab/ans3
-cat >> roles/ev_indexing/tasks/main.yml <<'EOF'
+cat >> roles/ma_indexing/tasks/main.yml <<'EOF'
 
 - name: Write a README into logs
   ansible.builtin.copy:
-    dest: "{{ ev_base_dir }}/logs/README.txt"
+    dest: "{{ ma_base_dir }}/logs/README.txt"
     content: "Logs for {{ inventory_hostname }}\n"
   tags: [docs]
 EOF
@@ -127,18 +127,18 @@ cd ~/lab/ans4
 ansible-vault encrypt_string 'S3cr3t-single-value' --name 'api_token' | head -3 | cut -c1-70
 ansible-vault encrypt_string 'S3cr3t-single-value' --name 'api_token' > group_vars/token.yml
 cat > use2.yml <<'EOF'
-- hosts: ev01
+- hosts: ma01
   gather_facts: false
   tasks:
     - name: Write the token to a private file
       ansible.builtin.copy:
-        dest: /tmp/ev-token.txt
+        dest: /tmp/ma-token.txt
         content: "{{ api_token }}\n"
         mode: "0600"
       no_log: true
 EOF
 ansible-playbook use2.yml | grep -E "ok="
-ssh ev01 'stat -c "%a %n" /tmp/ev-token.txt; rm -f /tmp/ev-token.txt'
+ssh ma01 'stat -c "%a %n" /tmp/ma-token.txt; rm -f /tmp/ma-token.txt'
 ```
 
 The encrypted string (`!vault |` followed by ciphertext) is safe to commit; only the vault password decrypts it. The result file is `0600`.
@@ -157,7 +157,7 @@ The encrypted string (`!vault |` followed by ciphertext) is safe to commit; only
 ```run
 cd ~/lab/ans5
 cat > marker.yml <<'EOF'
-- hosts: evservers
+- hosts: maservers
   gather_facts: false
   serial: 1
   tasks:
@@ -172,13 +172,13 @@ cat > marker.yml <<'EOF'
 EOF
 echo "--- check mode first (nothing is created):"
 ansible-playbook marker.yml --check | grep -E "^PLAY \[|finished|ok=" | sed 's/ \*\*\*.*//'
-ssh ev01 'ls /tmp/marker-* 2>&1 | head -2'
+ssh ma01 'ls /tmp/marker-* 2>&1 | head -2'
 echo "--- real run:"
 ansible-playbook marker.yml | grep -E "^PLAY \[|finished|ok=" | sed 's/ \*\*\*.*//'
-ssh ev01 'ls /tmp/marker-*; rm -f /tmp/marker-*'
+ssh ma01 'ls /tmp/marker-*; rm -f /tmp/marker-*'
 ```
 
-With `serial: 1` the play ran for `ev01` completely before `ev02` started.
+With `serial: 1` the play ran for `ma01` completely before `ma02` started.
 
 :::warn Common mistakes
 - **Updating every server at once.** Use `serial`, and a health check that fails the batch on error.

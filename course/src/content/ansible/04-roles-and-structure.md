@@ -14,13 +14,13 @@ sub: Organise automation into reusable roles, with tags, includes and a standard
 
 ## Why roles
 
-A single playbook grows into hundreds of lines. A **role** packages related work (everything needed to set up "the EV indexing service") into a folder with a fixed layout, so it can be reused in many playbooks and shared. Playbooks then read like a summary:
+A single playbook grows into hundreds of lines. A **role** packages related work (everything needed to set up "the MA indexing service") into a folder with a fixed layout, so it can be reused in many playbooks and shared. Playbooks then read like a summary:
 
 ```yaml:site.yml
-- hosts: evservers
+- hosts: maservers
   roles:
     - common
-    - ev_indexing
+    - ma_indexing
 - hosts: sqlservers
   roles:
     - common
@@ -30,7 +30,7 @@ A single playbook grows into hundreds of lines. A **role** packages related work
 ## The role layout
 
 ```text
-roles/ev_indexing/
+roles/ma_indexing/
 ├── tasks/main.yml        what to do (the entry point)
 ├── handlers/main.yml     restart/reload actions
 ├── defaults/main.yml     default variables (lowest precedence: easy to override)
@@ -47,37 +47,37 @@ roles/ev_indexing/
 ```run
 mkdir -p ~/lab/ans3/roles && cd ~/lab/ans3
 cat > inventory.ini <<'EOF'
-[evservers]
-ev01 ansible_host=127.0.0.1 ansible_port=2222
+[maservers]
+ma01 ansible_host=127.0.0.1 ansible_port=2222
 [all:vars]
 ansible_user=student
 ansible_ssh_private_key_file=~/sshlab/client_key
 ansible_ssh_common_args=-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
 EOF
 printf '[defaults]\ninventory = inventory.ini\ninterpreter_python = auto_silent\nroles_path = roles\nretry_files_enabled = False\n[ssh_connection]\nusetty = False\npipelining = True\n' > ansible.cfg
-cd roles && ansible-galaxy role init ev_indexing 2>&1 | sed 's/ was created.*/ created/'
-find ev_indexing -type f | sort
+cd roles && ansible-galaxy role init ma_indexing 2>&1 | sed 's/ was created.*/ created/'
+find ma_indexing -type f | sort
 ```
 
 The role's folders are created with placeholder files. Fill in the useful ones:
 
 ```run
-cd ~/lab/ans3/roles/ev_indexing
+cd ~/lab/ans3/roles/ma_indexing
 cat > defaults/main.yml <<'EOF'
-ev_base_dir: /tmp/ev-role-demo
-ev_index_threads: 4
-ev_log_level: info
+ma_base_dir: /tmp/ma-role-demo
+ma_index_threads: 4
+ma_log_level: info
 EOF
 cat > templates/indexing.conf.j2 <<'EOF'
-# Managed by Ansible role ev_indexing
-threads={{ ev_index_threads }}
-log_level={{ ev_log_level }}
+# Managed by Ansible role ma_indexing
+threads={{ ma_index_threads }}
+log_level={{ ma_log_level }}
 host={{ inventory_hostname }}
 EOF
 cat > tasks/main.yml <<'EOF'
 - name: Create service folders
   ansible.builtin.file:
-    path: "{{ ev_base_dir }}/{{ item }}"
+    path: "{{ ma_base_dir }}/{{ item }}"
     state: directory
     mode: "0750"
   loop: [conf, logs]
@@ -86,7 +86,7 @@ cat > tasks/main.yml <<'EOF'
 - name: Render indexing config
   ansible.builtin.template:
     src: indexing.conf.j2
-    dest: "{{ ev_base_dir }}/conf/indexing.conf"
+    dest: "{{ ma_base_dir }}/conf/indexing.conf"
     mode: "0640"
   notify: Restart indexing
   tags: [config]
@@ -94,27 +94,27 @@ EOF
 cat > handlers/main.yml <<'EOF'
 - name: Restart indexing
   ansible.builtin.debug:
-    msg: "pretend: systemctl restart ev-indexing"
+    msg: "pretend: systemctl restart ma-indexing"
 EOF
 rm -rf tests
 cd ~/lab/ans3
 cat > site.yml <<'EOF'
-- hosts: evservers
+- hosts: maservers
   gather_facts: false
   roles:
-    - ev_indexing
+    - ma_indexing
 EOF
-rm -rf /tmp/ev-role-demo
+rm -rf /tmp/ma-role-demo
 ansible-playbook site.yml | grep -E "TASK|changed:|RUNNING|msg|ok="  | sed 's/ \*\*\*.*//'
 ```
 
-Notice the task names are prefixed with the role name in real output (`ev_indexing : Create...`). Run it again to confirm idempotency, then override a default **without editing the role**:
+Notice the task names are prefixed with the role name in real output (`ma_indexing : Create...`). Run it again to confirm idempotency, then override a default **without editing the role**:
 
 ```run
 cd ~/lab/ans3
 ansible-playbook site.yml | grep -E "ok="
-ansible-playbook site.yml -e ev_index_threads=8 | grep -E "RUNNING|ok="
-ssh ev01 'cat /tmp/ev-role-demo/conf/indexing.conf'
+ansible-playbook site.yml -e ma_index_threads=8 | grep -E "RUNNING|ok="
+ssh ma01 'cat /tmp/ma-role-demo/conf/indexing.conf'
 ```
 
 ## defaults versus vars
@@ -128,7 +128,7 @@ Put anything a user might want to change in `defaults/main.yml` (weakest, so any
 ```run
 cd ~/lab/ans3
 ansible-playbook site.yml --list-tags | grep -E "TASK TAGS"
-ansible-playbook site.yml --tags config -e ev_log_level=debug | grep -E "TASK|changed:|ok=" | sed 's/ \*\*\*.*//'
+ansible-playbook site.yml --tags config -e ma_log_level=debug | grep -E "TASK|changed:|ok=" | sed 's/ \*\*\*.*//'
 ansible-playbook site.yml --skip-tags folders | grep -E "TASK" | sed 's/ \*\*\*.*//'
 ```
 
@@ -157,7 +157,7 @@ ansible-project/
 │   └── patch.yml
 ├── roles/
 │   ├── common/
-│   └── ev_indexing/
+│   └── ma_indexing/
 ├── collections/requirements.yml
 └── README.md
 ```
@@ -169,11 +169,11 @@ Separate inventories for test and production mean the **same roles** are run aga
 
 ```run
 cd ~/lab/ans3
-cat >> roles/ev_indexing/tasks/main.yml <<'EOF'
+cat >> roles/ma_indexing/tasks/main.yml <<'EOF'
 
 - name: Write a README into logs
   ansible.builtin.copy:
-    dest: "{{ ev_base_dir }}/logs/README.txt"
+    dest: "{{ ma_base_dir }}/logs/README.txt"
     content: "Logs for {{ inventory_hostname }}\n"
   tags: [docs]
 EOF

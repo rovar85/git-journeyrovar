@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A junior engineer removes every activation function from a 10 layer network to make it faster and reports that training still runs and the loss still falls. What did they build, and why will it fail on XOR or on a spiral dataset?
 
+:::note In simple words
+Stacking straight-line steps only ever gives another straight line. You need a bend (an activation) between layers to learn curved patterns.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -69,6 +72,9 @@ A stack of linear layers only finds the best linear fit to the data. On XOR or a
 
 A saved model gives a different test accuracy each time you evaluate it on the same test set with the same weights. The data loader does not shuffle. What is the most likely cause, and which two layer types are involved?
 
+:::note In simple words
+The model is still in "practice mode" while testing, so it randomly switches parts off. Put it in evaluation mode and the results become steady.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -117,6 +123,9 @@ Call eval before inference and wrap the pass in no_grad, which also saves memory
 
 A single perceptron learns the AND and OR gates in a few epochs. On the XOR gate it never converges, even after 1000 epochs. Why not, and what is the smallest change to the model that makes XOR learnable?
 
+:::note In simple words
+One perceptron can only draw one straight line to separate the classes. XOR's answers sit on opposite corners, which no single line can split.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -168,6 +177,9 @@ The step function has no useful gradient, so the hidden weights cannot be learne
 
 A binary classifier trained with mean squared error on a balanced dataset settles on an output near 0.5 for every input. The loss is low and stable, and the optimizer reports no problem. Explain why the optimizer is content and which loss you switch to.
 
+:::note In simple words
+Guessing 50/50 every time gives a decent-looking loss on balanced data while learning nothing. A low number can hide a model that never decides.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -221,6 +233,9 @@ Regression on real valued targets, where a linear gradient in the error is what 
 
 A network with a hidden layer of 512 units is initialized with every weight and every bias at zero. Training runs for thousands of epochs and the loss barely moves. Learning rate and data both check out. What is wrong, and why does a small random perturbation of each weight fix it?
 
+:::note In simple words
+If every neuron starts with identical numbers, they all learn identical things forever. Random starting values let them grow into different features.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -270,6 +285,9 @@ Random is not enough on its own. The variance of the draw must match the activat
 
 A network has ten hidden layers, each with a sigmoid activation. Estimate the largest factor that the sigmoid derivatives alone let a gradient keep on the way from the loss to the first layer, and say what that number means for training.
 
+:::note In simple words
+Each sigmoid layer passes back at most a quarter of the learning signal. After ten layers almost nothing is left to teach the early layers.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -345,6 +363,9 @@ class Layer:
 
 For a 2-3-1 network, give the shape of each weight matrix and bias. Then say what happens when someone builds the hidden layer as `Layer(n_inputs=3, n_neurons=2)` by mistake.
 
+:::note In simple words
+Each layer's grid has one row per neuron and one column per input. Read the grid sizes and you can sketch the whole network.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -410,6 +431,9 @@ def cce_gradient(logits, target_index):
 
 Explain why three lines are enough. Then describe the gradient vector when the model is sure and right, and when it is sure and wrong.
 
+:::note In simple words
+For softmax with cross-entropy, the correction for each class is simply "what the model predicted minus what was true". That is why the code is so short.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -461,6 +485,9 @@ Replace the one-hot target by the smoothed vector: with alpha of 0.1 on ten clas
 
 You want weight decay on a transformer trained with Adam. One engineer adds an L2 penalty on the weights to the loss. Another uses an AdamW optimizer with a weight decay argument. They say the two are the same thing. Are they, and which do you choose?
 
+:::note In simple words
+With Adam, adding the penalty to the loss gets scaled differently for each weight. Applying the decay directly in the optimizer shrinks every weight fairly.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -520,6 +547,9 @@ The lesson's exercise: initialize weights with large magnitudes, train Adam with
 
 Adam keeps a running average of the gradient and a running average of its square, and divides each by one minus beta to the power t before the update. A teammate deletes those two divisions to simplify the code. What changes in the first steps of training, and when does the change stop mattering?
 
+:::note In simple words
+Adam's running averages start at zero, so the first steps would be far too small. Bias correction scales them up until the averages warm up.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -577,6 +607,9 @@ Warmup, a small learning rate that ramps up over the first steps, protects the s
 
 Xavier initialization sets the weight variance to 2 over the sum of fan in and fan out. Kaiming initialization sets it to 2 over fan in. Both are called variance preserving. Explain what each one preserves, where the 2 in Kaiming comes from, and what happens to a 50 layer ReLU network that starts from a plain standard normal.
 
+:::note In simple words
+ReLU throws away the negative half of the signal, which halves its strength. Doubling the starting weight spread puts that strength back.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -651,6 +684,9 @@ class Dropout(Module):
 
 Why do the kept entries of the mask hold 1 over (1 minus p) rather than 1, and why does backward reuse the same mask? What would change if the forward kept 1 and the scaling moved to evaluation time?
 
+:::note In simple words
+Dropout switches some units off, so the rest are scaled up during training. Then the full network at test time sees signals of the same size.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::

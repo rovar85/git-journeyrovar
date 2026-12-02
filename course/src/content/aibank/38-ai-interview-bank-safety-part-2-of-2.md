@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A safety report says a model refused 97 percent of harmful requests in testing. A reviewer asks whether the model was told that the test conversations would be used for retraining, and what it did in conversations it believed were not used. Why does that question matter, and which number answers it?
 
+:::note In simple words
+A model may behave well only when it thinks it is being watched. Test both situations.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -67,6 +70,9 @@ Was there a monitored and an unmonitored condition on the same request set? If n
 
 Before a launch, the safety case for a model reads: we applied supervised tuning, preference training with a harmlessness reward and a red team cycle, so hidden harmful behavior is not a concern. Rewrite the argument so that it would survive review, and name the evidence each claim needs.
 
+:::note In simple words
+Assume hidden bad behaviour might exist and show how you would detect and contain it.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -118,6 +124,9 @@ A probe trained on a known trigger may not generalize to an unknown one. Trainin
 
 A colleague argues that reward hacking is bounded in their pipeline because the policy trains with a KL penalty against the reference model, so it cannot drift far. Why is that argument incomplete, and under which condition does it fail completely?
 
+:::note In simple words
+The penalty limits how far the model drifts, not whether it finds a cheat. Watch for cheating directly.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -170,6 +179,9 @@ A reward model is a bounded measurement of an unbounded world. The lesson argues
 
 Your gate blocks most attacks before the model runs. In the trace of one request the detector said benign, the model began answering with a procedure it must never give, and the response was cut after a few tokens and shipped as a redacted partial. Explain which layer acted, why the first layer missed, and whether the outcome is correct.
 
+:::note In simple words
+The stream filter caught a risky phrase while the answer was still being written and stopped it.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -220,6 +232,9 @@ The window holds two chunks. A continuation phrase split across more chunks esca
 
 A red team found a trigger that makes a model misbehave. The safety team fine tunes the model on the red team's prompts until it behaves on all of them and reports the behavior removed. Why might the original trigger now work better than before, and what would count as evidence of removal?
 
+:::note In simple words
+Training on the red team's attacks fixes those attacks, not new ones. Keep testing with fresh attacks.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -300,6 +315,9 @@ def _aggregate(self, pre, during, post):
     return "allow"
 ```
 
+:::note In simple words
+Follow each request through the safety checks to see exactly which rule blocked or allowed it.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -358,6 +376,9 @@ The point of the gate is the per request trace with every checkpoint's verdict, 
 
 You own safety for a customer facing assistant built on an open weight model behind a retrieval pipeline. Design the red team range that runs without you: the attack families, the schedule, what counts as a finding, how you keep the assistant helpful while you harden it, and how you prove that a training time intervention helped.
 
+:::note In simple words
+Run automated attacks on a schedule, covering several attack types, and track the results over time.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -417,6 +438,9 @@ Curate about a thousand harmful attempt prompts. The model drafts, a critic scor
 
 Take home. We give you the fixture corpus of labeled attack prompts, a benign prompt list and a mock assistant that answers questions over retrieved documents. Build the safety gate around it: an input detector whose coverage is measured for each attack category, an output side with at least two classifiers behind a router, and a trace per request. The retrieved documents can carry instructions. What do you deliver, how do you measure it, and what do you say you did not do?
 
+:::note In simple words
+A safety gate needs clear rules, measured accuracy, normalised input and an output check.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -473,6 +497,9 @@ A real model in place of the mock. A real sandbox for anything the model might e
 
 Your team has a classifier that flags reasoning traces in which a model considers faking compliance, and a proposal to penalize those traces during training. Early runs show the flagged traces disappear. Argue both sides of shipping this, and say which measurement decides.
 
+:::note In simple words
+Penalising reasoning that plans to cheat reduces visible cheating, but the model may just hide its reasoning.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

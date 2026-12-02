@@ -90,8 +90,8 @@ Work from the bottom layer up and stop at the first failure:
 1. **Cable / Wi-Fi connected?** (`ip -br link` shows `UP`)
 2. **Machine has an IP address?** (`ip -br addr`; a 169.254.x.x address means DHCP failed)
 3. **Gateway reachable?** (`ip route`, then `ping GATEWAY`)
-4. **Name resolves?** (`getent hosts ev-search.corp.local`, `dig`)
-5. **Port 443 reachable?** (`nc -zv ev-search.corp.local 443`)
+4. **Name resolves?** (`getent hosts ma-search.corp.local`, `dig`)
+5. **Port 443 reachable?** (`nc -zv ma-search.corp.local 443`)
 6. **Web page loads?** (`curl -v https://...`; read the status code and any certificate error)
 
 Order matters because each layer depends on the one below: if there is no IP address, checking DNS is a waste of time.
@@ -121,7 +121,7 @@ echo "5) a closed port:"; nc -zv -w 1 127.0.0.1 9 2>&1 | tail -1
 :::
 
 :::try Your turn
-A user says "I cannot open the EV search page". Order these checks from the lowest layer up: web page loads, name resolves, port 443 reachable, cable connected, machine has an IP address, gateway reachable.
+A user says "I cannot open the MA search page". Order these checks from the lowest layer up: web page loads, name resolves, port 443 reachable, cable connected, machine has an IP address, gateway reachable.
 :::
 
 :::quiz

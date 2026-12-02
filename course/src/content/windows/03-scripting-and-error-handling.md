@@ -18,9 +18,9 @@ sub: Write reusable, safe scripts with parameters, functions, error handling and
 
 ```run
 cat > basics.ps1 <<'EOF'
-$name = "EV01"                         # string
+$name = "MA01"                         # string
 $retries = 3                           # int
-$servers = @("EV01", "EV02", "SQL01")  # array
+$servers = @("MA01", "MA02", "SQL01")  # array
 $limits = @{ Memory = 64; Disk = 500 } # hashtable (dictionary)
 
 "Server $name will retry $retries times"          # double quotes expand variables
@@ -32,12 +32,12 @@ $limits.Network = 10
 
 foreach ($s in $servers) {
     if ($s -like "SQL*") { "$s is a database server" }
-    elseif ($s -eq "EV01") { "$s is the primary indexer" }
+    elseif ($s -eq "MA01") { "$s is the primary indexer" }
     else { "$s is a secondary" }
 }
 for ($i = 1; $i -le 3; $i++) { "attempt $i" }
 $n = 3; while ($n -gt 0) { "countdown $n"; $n-- }
-switch ("EV02") { "EV01" { "one" } "EV02" { "two" } default { "other" } }
+switch ("MA02") { "MA01" { "one" } "MA02" { "two" } default { "other" } }
 EOF
 pwsh -File basics.ps1
 ```
@@ -66,12 +66,12 @@ function Test-DiskSpace {
     }
 }
 
-Test-DiskSpace -Server EV01 -UsedPercent 91 | ConvertTo-Json -Compress
-Test-DiskSpace -Server EV02 -UsedPercent 40 -WarnPercent 60 | ConvertTo-Json -Compress
+Test-DiskSpace -Server MA01 -UsedPercent 91 | ConvertTo-Json -Compress
+Test-DiskSpace -Server MA02 -UsedPercent 40 -WarnPercent 60 | ConvertTo-Json -Compress
 "--- validation rejects a bad value:"
-try { Test-DiskSpace -Server EV03 -WarnPercent 500 } catch { $_.Exception.Message -replace '\r?\n',' ' | ForEach-Object { $_.Substring(0, [Math]::Min(110, $_.Length)) } }
+try { Test-DiskSpace -Server MA03 -WarnPercent 500 } catch { $_.Exception.Message -replace '\r?\n',' ' | ForEach-Object { $_.Substring(0, [Math]::Min(110, $_.Length)) } }
 "--- pipeline into a function:"
-"EV01","EV02" | ForEach-Object { Test-DiskSpace -Server $_ -UsedPercent 85 } | ForEach-Object { "$($_.Server) $($_.Status)" }
+"MA01","MA02" | ForEach-Object { Test-DiskSpace -Server $_ -UsedPercent 85 } | ForEach-Object { "$($_.Server) $($_.Status)" }
 EOF
 pwsh -File func.ps1
 ```
@@ -116,7 +116,7 @@ Best practices: put `$ErrorActionPreference = 'Stop'` near the top of scripts th
 cat > exit.ps1 <<'EOF'
 $ErrorActionPreference = 'Stop'
 try {
-    $count = (Select-String -Path ev/logs/missing.log -Pattern ERROR).Count
+    $count = (Select-String -Path ma/logs/missing.log -Pattern ERROR).Count
 }
 catch {
     Write-Error "Check failed: $($_.Exception.Message)" -ErrorAction Continue
@@ -139,10 +139,10 @@ A **module** (`.psm1` file or a folder with a manifest `.psd1`) packages functio
 ```powershell:Test-DiskSpace.Tests.ps1 (Example, not run here)
 Describe 'Test-DiskSpace' {
     It 'warns at or above the threshold' {
-        (Test-DiskSpace -Server EV01 -UsedPercent 90 -WarnPercent 80).Status | Should -Be 'WARN'
+        (Test-DiskSpace -Server MA01 -UsedPercent 90 -WarnPercent 80).Status | Should -Be 'WARN'
     }
     It 'is OK below the threshold' {
-        (Test-DiskSpace -Server EV01 -UsedPercent 10).Status | Should -Be 'OK'
+        (Test-DiskSpace -Server MA01 -UsedPercent 10).Status | Should -Be 'OK'
     }
 }
 ```
@@ -153,7 +153,7 @@ Run `Invoke-Pester` locally and in CI (the Jenkins track), and lint with `Invoke
 
 | Situation | Choose |
 |---|---|
-| Windows servers, Active Directory, SQL Server, IIS, EV | PowerShell |
+| Windows servers, Active Directory, SQL Server, IIS, MA | PowerShell |
 | Linux servers and containers | Bash (or PowerShell 7 if you prefer) |
 | Structured data (JSON, CSV, APIs) | PowerShell is excellent; or Python |
 | Cross-platform automation at scale | Ansible, calling either |

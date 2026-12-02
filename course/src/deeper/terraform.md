@@ -37,7 +37,7 @@ The plan shows **both** resources changing: the first directly, the second becau
 ```run
 cd ~/lab/tf2
 terraform destroy -auto-approve > /dev/null 2>&1
-printf 'environment = "prod"\nserver_names = ["ev01", "ev02"]\n' > prod.tfvars
+printf 'environment = "prod"\nserver_names = ["ma01", "ma02"]\n' > prod.tfvars
 rm -f terraform.tfvars
 terraform apply -auto-approve -var-file=prod.tfvars | grep -E "summary"
 echo "--- first three /24 subnets of 192.168.0.0/16:"
@@ -66,8 +66,8 @@ cat > main.tf <<'EOF'
 variable "servers" {
   type = map(object({ size = string }))
   default = {
-    ev01  = { size = "large" }
-    ev02  = { size = "small" }
+    ma01  = { size = "large" }
+    ma02  = { size = "small" }
     sql01 = { size = "xlarge" }
   }
 }
@@ -85,7 +85,7 @@ terraform init > /dev/null 2>&1
 terraform apply -auto-approve | grep -E "Apply complete"
 terraform output sizes
 echo "--- change one size: only that server is touched"
-sed -i 's/ev02  = { size = "small" }/ev02  = { size = "medium" }/' main.tf
+sed -i 's/ma02  = { size = "small" }/ma02  = { size = "medium" }/' main.tf
 terraform plan | grep -E "^  # |Plan:"
 terraform destroy -auto-approve | grep "Destroy complete"
 ```
@@ -138,7 +138,7 @@ Keep **`.terraform.lock.hcl`** in Git (it pins provider versions and checksums f
 
 ```run
 cd ~/lab/tf5
-cat > modules/ev_server/tags.tf <<'EOF'
+cat > modules/ma_server/tags.tf <<'EOF'
 variable "tags" {
   type    = map(string)
   default = {}
@@ -152,14 +152,14 @@ output "tags" {
 EOF
 cat > envs.tf <<'EOF'
 module "test_env" {
-  source      = "./modules/ev_server"
-  name        = "ev-test"
+  source      = "./modules/ma_server"
+  name        = "ma-test"
   environment = "test"
   tags        = { Env = "test", Owner = "qa" }
 }
 module "prod_env" {
-  source      = "./modules/ev_server"
-  name        = "ev-prod"
+  source      = "./modules/ma_server"
+  name        = "ma-prod"
   environment = "prod"
   tags        = { Env = "prod", Owner = "ops", Name = "overridden" }
 }
@@ -237,14 +237,14 @@ terraform test | grep -E "pass|fail|Success"
 === terraform/07
 ## A worked answer and common mistakes
 
-One reasonable layering for an Enterprise Vault environment, with the **outputs each layer publishes** for the next:
+One reasonable layering for an Acme MailArchive environment, with the **outputs each layer publishes** for the next:
 
 | Layer (own state) | Contains | Publishes (outputs) |
 |---|---|---|
 | 1. **network** | VPC/VNet, subnets, route tables, security groups, DNS zone | `vpc_id`, `subnet_ids`, `sg_ids`, `dns_zone_id` |
 | 2. **identity and secrets** | roles, managed identities, key vault / secrets manager | `role_arns`, `secret_ids` |
 | 3. **data** | SQL servers/managed databases, backup storage account/bucket | `sql_endpoint`, `backup_bucket`, `db_sg_id` |
-| 4. **compute** | EV servers (VMs) and load balancer | `ev_private_ips`, `lb_dns_name` |
+| 4. **compute** | MA servers (VMs) and load balancer | `ma_private_ips`, `lb_dns_name` |
 | 5. **dns and edge** | records pointing at the load balancer, certificates | `public_hostnames` |
 
 Each layer reads the previous layers' outputs with `terraform_remote_state` (or data sources), exactly as the lesson demonstrated. Layers change at different speeds (the network rarely, compute often) and have different owners, so separate states reduce blast radius and speed up plans.

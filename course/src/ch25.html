@@ -43,7 +43,7 @@ python my_agent.py</code></pre></div>
     "input_schema": {
         "type": "object",
         "properties": {
-            "server":  {"type": "string", "description": "Server name, for example EV01"},
+            "server":  {"type": "string", "description": "Server name, for example MA01"},
             "service": {"type": "string", "description": "Service name, for example Indexing"},
         },
         "required": ["server", "service"],
@@ -59,7 +59,7 @@ python my_agent.py</code></pre></div>
   <div class="codewrap"><pre class="code"><code># pip install mcp
 from mcp.server.mcpserver import MCPServer
 
-mcp = MCPServer("ev-diagnostics")
+mcp = MCPServer("ma-diagnostics")
 
 @mcp.tool()
 def get_service_status(server: str, service: str) -> dict:
@@ -72,7 +72,7 @@ if __name__ == "__main__":
     mcp.run()          # speaks MCP over standard input/output by default</code></pre></div>
   <p>I ran this against the current library (version 2.3.0 at the time of writing). The tool was listed with its description and a schema generated from the typed inputs. Two lessons from that test:</p>
   <div class="board warn"><span class="tag">Lesson: the library changed under my feet</span><p>My first attempt used the import that older tutorials and my own memory had: <code>from mcp.server.fastmcp import FastMCP</code>. It failed. Version 2 of the library renamed it to <code>MCPServer</code> and changed other things. This is exactly the warning in your study notes about MCP still changing. <b>Always check the version you install and read its current documentation.</b> When code from a tutorial fails with an import error, the first suspect is the version.</p></div>
-  <p>Before you use any MCP server (yours or someone else's), ask the four questions from Chapter 10: <b>who</b> can call its tools, <b>what</b> can they do, <b>where</b> can it act, and <b>what gets logged</b>. For an Enterprise Vault server: only read-only tools at first, credentials with minimal rights, and a trace of every call.</p>
+  <p>Before you use any MCP server (yours or someone else's), ask the four questions from Chapter 10: <b>who</b> can call its tools, <b>what</b> can they do, <b>where</b> can it act, and <b>what gets logged</b>. For an Acme MailArchive server: only read-only tools at first, credentials with minimal rights, and a trace of every call.</p>
 
   <h3>5. Coding with an AI assistant, and staying the engineer</h3>
   <p>AI assistants can write code quickly. For a learner that is a gift and a trap. The gift: you can get a working first draft of almost anything. The trap: you may end up running code you do not understand, with permissions it should not have. The habits that avoid the trap are the same habits as in the rest of this course:</p>

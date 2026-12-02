@@ -1,6 +1,6 @@
 ---
 track: cloud
-title: Operating in the cloud: reliability, backups and migrating Enterprise Vault
+title: Operating in the cloud: reliability, backups and migrating Acme MailArchive
 short: Operating in cloud
 sub: Design for failure, plan backups and disaster recovery, control costs, and think through moving an archiving platform to the cloud.
 ---
@@ -9,7 +9,7 @@ sub: Design for failure, plan backups and disaster recovery, control costs, and 
 - explain RPO, RTO and the disaster-recovery patterns
 - apply the Well-Architected pillars
 - design backup and retention thinking for an archive
-- outline a migration of an EV-style workload and its risks
+- outline a migration of an MA-style workload and its risks
 :::
 
 ## Design for failure
@@ -48,7 +48,7 @@ python3 - <<'EOF'
 systems = [
     # name, backup interval (min), data size GB, restore throughput GB/h
     ("SQL database (log shipping)", 15, 800, 300),
-    ("EV archive store (daily snapshot)", 24*60, 20000, 400),
+    ("MA archive store (daily snapshot)", 24*60, 20000, 400),
     ("File shares (nightly)", 24*60, 3000, 300),
 ]
 print(f"{'system':36} {'worst-case data loss':>22} {'restore time':>14}")
@@ -89,14 +89,14 @@ Use them as a review checklist for any design.
 
 Costs are an operational metric like latency. Practices: **tag** every resource and report by owner; set **budgets and anomaly alerts**; **schedule** non-production off; **right-size** after measuring; use **storage tiers** (hot, cool, archive: archive tiers are far cheaper but retrieval is slow and costs money); delete unattached disks and old snapshots; review **data egress**.
 
-## A case study: Enterprise Vault in the cloud
+## A case study: Acme MailArchive in the cloud
 
-Take the archiving platform you have been studying and think like a cloud architect. A typical on-premises EV estate has EV servers, SQL Servers, indexes on fast storage, vault stores on large storage, an SMTP/Exchange integration and a backup system.
+Take the archiving platform you have been studying and think like a cloud architect. A typical on-premises MA estate has MA servers, SQL Servers, indexes on fast storage, vault stores on large storage, an SMTP/Exchange integration and a backup system.
 
 | Component | Possible cloud approach | Things to check |
 |---|---|---|
-| EV servers (Windows) | VMs in at least two zones, built by Terraform and configured by Ansible (WinRM); autorecovery | supported OS and licence rules, domain join, DNS |
-| SQL databases | managed SQL (RDS/Azure SQL Managed Instance) or SQL on VMs with availability groups | version and feature support, latency to EV, backup/PITR, RPO |
+| MA servers (Windows) | VMs in at least two zones, built by Terraform and configured by Ansible (WinRM); autorecovery | supported OS and licence rules, domain join, DNS |
+| SQL databases | managed SQL (RDS/Azure SQL Managed Instance) or SQL on VMs with availability groups | version and feature support, latency to MA, backup/PITR, RPO |
 | Vault store (bulk archive) | object storage or file service; tiering to cool/archive classes | **supported storage types for the product**, retrieval latency, retention/immutability (WORM) |
 | Indexes | fast SSD disks (low latency matters) | rebuild time after loss, snapshot schedule |
 | Network | private subnets, VPN/ExpressRoute to the mail system, private endpoints | bandwidth for initial migration, no overlapping CIDR |
@@ -105,7 +105,7 @@ Take the archiving platform you have been studying and think like a cloud archit
 | Monitoring | metrics, logs, alerts (see the Monitoring track), runbooks | queue lengths, indexing backlog, storage growth |
 | Cost | tiering, scheduling non-prod, reserved capacity for steady servers | egress when users retrieve archived items |
 
-Migration approaches (the "Rs"): **rehost** (lift and shift VMs), **replatform** (move to managed databases/storage), **refactor** (re-architect), **retire**, **retain**. For a packaged product like EV the safe path is usually **rehost with replatformed storage and databases where the vendor supports it**, executed as repeatable code, with a **pilot** migration and a rollback plan. A **migration runbook** states the order (network, identity, databases, EV servers, data copy, cutover, validation, rollback), who does what, and success checks. Everything in this course contributes: Linux/Windows administration for the servers, networking for connectivity, Terraform and Ansible for repeatable builds, monitoring for confidence, Git and CI/CD for change control.
+Migration approaches (the "Rs"): **rehost** (lift and shift VMs), **replatform** (move to managed databases/storage), **refactor** (re-architect), **retire**, **retain**. For a packaged product like MA the safe path is usually **rehost with replatformed storage and databases where the vendor supports it**, executed as repeatable code, with a **pilot** migration and a rollback plan. A **migration runbook** states the order (network, identity, databases, MA servers, data copy, cutover, validation, rollback), who does what, and success checks. Everything in this course contributes: Linux/Windows administration for the servers, networking for connectivity, Terraform and Ansible for repeatable builds, monitoring for confidence, Git and CI/CD for change control.
 
 ## Incident thinking
 
@@ -114,7 +114,7 @@ When something breaks in production: **stabilise first** (restore service, roll 
 <!-- deeper -->
 ## A worked answer and common mistakes
 
-One reasonable answer for EV's SQL database:
+One reasonable answer for MA's SQL database:
 
 | Item | Choice | Why |
 |---|---|---|
@@ -136,11 +136,11 @@ One reasonable answer for EV's SQL database:
 - Design for failure: redundancy, auto-healing, statelessness, everything as code, tested recovery.
 - RPO is tolerable data loss; RTO is tolerable downtime. Backup interval and restore speed decide whether you meet them.
 - 3-2-1 backups, one immutable copy, test restores. Use the Well-Architected pillars as a checklist.
-- Migrating a product like EV: map each component, check vendor support, plan network and identity, pilot, runbook, rollback, monitor, control costs.
+- Migrating a product like MA: map each component, check vendor support, plan network and identity, pilot, runbook, rollback, monitor, control costs.
 :::
 
 :::try Your turn
-Pick EV's SQL database and fill in: RPO, RTO, the DR pattern you would choose, the backup method, and how you would test the restore every quarter.
+Pick MA's SQL database and fill in: RPO, RTO, the DR pattern you would choose, the backup method, and how you would test the restore every quarter.
 :::
 
 :::quiz

@@ -34,11 +34,11 @@ curl -s http://127.0.0.1:5000/v2/_catalog
 An empty registry. Now the project: a tiny web app, a test, a Dockerfile and a Kubernetes manifest, all in a Git repository:
 
 ```run
-rm -rf ~/lab/ev-app ~/lab/ev-app-ci
+rm -rf ~/lab/ma-app ~/lab/ma-app-ci
 git config --global user.name "Dev" ; git config --global user.email "dev@example.com" ; git config --global init.defaultBranch main
-mkdir -p ~/lab/ev-app/site ~/lab/ev-app/ci && cd ~/lab/ev-app && git init -q
+mkdir -p ~/lab/ma-app/site ~/lab/ma-app/ci && cd ~/lab/ma-app && git init -q
 cat > site/index.html <<'EOF'
-<h1>EV status page</h1>
+<h1>MA status page</h1>
 version: 1
 EOF
 cat > Dockerfile <<'EOF'
@@ -56,14 +56,14 @@ chmod +x ci/test.sh
 cat > k8s.yaml <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: ev-app}
+metadata: {name: ma-app}
 spec:
   replicas: 2
   selector:
-    matchLabels: {app: ev-app}
+    matchLabels: {app: ma-app}
   template:
     metadata:
-      labels: {app: ev-app}
+      labels: {app: ma-app}
     spec:
       containers:
       - name: web
@@ -75,12 +75,12 @@ spec:
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: ev-app}
+metadata: {name: ma-app}
 spec:
-  selector: {app: ev-app}
+  selector: {app: ma-app}
   ports: [{port: 80, targetPort: 8080}]
 EOF
-git add -A && git commit -q -m "Initial EV status page" && git log --format='%s'
+git add -A && git commit -q -m "Initial MA status page" && git log --format='%s'
 ```
 
 ## The pipeline script
@@ -88,12 +88,12 @@ git add -A && git commit -q -m "Initial EV status page" && git log --format='%s'
 Each function is one stage. `set -euo pipefail` gives **fail-fast**: the first failing command stops the run, exactly like a failed stage skips the rest.
 
 ```run
-cat > ~/lab/ev-app/ci/pipeline.sh <<'EOF'
+cat > ~/lab/ma-app/ci/pipeline.sh <<'EOF'
 #!/bin/bash
 set -euo pipefail
 BUILD_NUMBER=${BUILD_NUMBER:?set BUILD_NUMBER}
 REGISTRY=localhost:5000
-IMAGE=$REGISTRY/ev/status-page
+IMAGE=$REGISTRY/ma/status-page
 SHA=$(git rev-parse --short HEAD)
 TAG="$BUILD_NUMBER-$SHA"
 
@@ -113,27 +113,27 @@ docker push -q "$IMAGE:$TAG" > /dev/null && echo "pushed"
 
 stage "Deploy to Kubernetes"
 sed "s#IMAGE_PLACEHOLDER#$IMAGE:$TAG#" k8s.yaml | kubectl apply -f - > /dev/null
-if ! kubectl rollout status deployment/ev-app --timeout=90s | tail -1; then
+if ! kubectl rollout status deployment/ma-app --timeout=90s | tail -1; then
   echo "DEPLOY FAILED: rolling back"
-  kubectl rollout undo deployment/ev-app > /dev/null 2>&1
-  kubectl rollout status deployment/ev-app --timeout=90s | tail -1
+  kubectl rollout undo deployment/ma-app > /dev/null 2>&1
+  kubectl rollout status deployment/ma-app --timeout=90s | tail -1
   exit 1
 fi
 
 stage "Smoke test"
-kubectl run smoke-$BUILD_NUMBER --image=busybox:1.37 --restart=Never -- sh -c 'wget -qO- http://ev-app | tail -1' > /dev/null
+kubectl run smoke-$BUILD_NUMBER --image=busybox:1.37 --restart=Never -- sh -c 'wget -qO- http://ma-app | tail -1' > /dev/null
 kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/smoke-$BUILD_NUMBER --timeout=60s > /dev/null
 echo "smoke test says: $(kubectl logs smoke-$BUILD_NUMBER)"
 echo; echo "PIPELINE SUCCESS: $TAG deployed"
 EOF
-chmod +x ~/lab/ev-app/ci/pipeline.sh
-cd ~/lab/ev-app && git add -A && git commit -q -m "Add pipeline script" && echo committed
+chmod +x ~/lab/ma-app/ci/pipeline.sh
+cd ~/lab/ma-app && git add -A && git commit -q -m "Add pipeline script" && echo committed
 ```
 
 ## Run 1: everything passes
 
 ```run
-cd ~/lab/ev-app
+cd ~/lab/ma-app
 BUILD_NUMBER=1 ./ci/pipeline.sh 2>&1 | sed -E 's/[0-9]+-[0-9a-f]{7} deployed/<build>-<sha> deployed/'
 ```
 
@@ -141,7 +141,7 @@ Read the output as a Jenkins console: each stage in order, the rollout waits for
 
 ```run
 curl -s http://127.0.0.1:5000/v2/_catalog
-kubectl get deployment ev-app -o custom-columns=NAME:.metadata.name,READY:.status.readyReplicas --no-headers
+kubectl get deployment ma-app -o custom-columns=NAME:.metadata.name,READY:.status.readyReplicas --no-headers
 ```
 
 ## Run 2: a bad change is stopped by the test stage
@@ -149,11 +149,11 @@ kubectl get deployment ev-app -o custom-columns=NAME:.metadata.name,READY:.statu
 A developer removes the version line. Watch the pipeline **stop before building or deploying** anything:
 
 ```run
-cd ~/lab/ev-app
+cd ~/lab/ma-app
 sed -i '/^version/d' site/index.html
 git commit -qam "Oops: remove version line"
 BUILD_NUMBER=2 ./ci/pipeline.sh 2>&1 | sed -E 's/\.sh: line [0-9]+//'; echo "pipeline exit code: ${PIPESTATUS[0]}"
-kubectl get deployment ev-app -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' | sed -E 's/[0-9]+-[0-9a-f]{7}/<build>-<sha>/'
+kubectl get deployment ma-app -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' | sed -E 's/[0-9]+-[0-9a-f]{7}/<build>-<sha>/'
 ```
 
 The `Test` stage exited 1, so nothing after it ran and **production still runs the previous good image**. This is the entire value of CI: a bad change is caught within a minute, by a machine, before it reaches users. In Jenkins this would be a red build and a notification.
@@ -163,12 +163,12 @@ The `Test` stage exited 1, so nothing after it ran and **production still runs t
 A change that passes tests but produces a container that never becomes ready (for example, a wrong port). The deploy stage notices that the rollout fails, **rolls back** and fails the build:
 
 ```run
-cd ~/lab/ev-app
+cd ~/lab/ma-app
 git revert --no-edit HEAD > /dev/null
 sed -i 's/"-p", "8080"/"-p", "9999"/' Dockerfile
 git commit -qam "Change port (breaks readiness)"
 BUILD_NUMBER=3 ./ci/pipeline.sh 2>&1 | grep -vE "^$" | sed -E 's/Waiting for deployment.*/(rollout is waiting for the new Pods to become ready...)/' | uniq; echo "pipeline exit code: ${PIPESTATUS[0]}"
-kubectl get pods -l app=ev-app --no-headers -o custom-columns=READY:.status.containerStatuses[0].ready | sort | uniq -c
+kubectl get pods -l app=ma-app --no-headers -o custom-columns=READY:.status.containerStatuses[0].ready | sort | uniq -c
 ```
 
 The new Pods never passed the readiness probe, `rollout status` timed out, the script ran `kubectl rollout undo`, and the two healthy old Pods kept serving traffic the whole time. The pipeline exits non-zero, so Jenkins would mark the build **FAILURE** and notify the team. (After the rollback you may briefly see a leftover not-ready Pod while Kubernetes cleans up.)
@@ -203,7 +203,7 @@ Putting the real logic in `ci/pipeline.sh` is a good habit: developers can run i
 
 ```run
 kubectl delete namespace ci --wait=false > /dev/null
-kubectl delete deployment,service ev-app -n ci --ignore-not-found > /dev/null 2>&1
+kubectl delete deployment,service ma-app -n ci --ignore-not-found > /dev/null 2>&1
 docker rm -f registry > /dev/null
 ```
 

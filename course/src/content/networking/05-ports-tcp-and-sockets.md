@@ -116,7 +116,7 @@ echo "and on the path:  nft list ruleset / Windows Firewall rules / cloud securi
 :::warn Common mistakes
 - **Equating timeout with "service down".** Refused = reachable but nothing listening; timeout = something is dropping or blocking.
 - **Testing with ping only,** which may be allowed while the application port is blocked (or the reverse).
-- **Testing from the wrong place.** A rule might allow your laptop but block the EV server's subnet.
+- **Testing from the wrong place.** A rule might allow your laptop but block the MA server's subnet.
 - **Forgetting that UDP has no refusal,** so a UDP "open" test cannot be trusted the same way.
 - **Looking only at the host firewall.** Network firewalls, load balancers and cloud security groups are in the path as well.
 :::

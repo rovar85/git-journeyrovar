@@ -1440,19 +1440,19 @@ L.bootFS = function(){
   dir("/home", 493); dir("/home/student", 493, 1000, 1000);
   file("/home/student/.bashrc", "# ~/.bashrc\nalias ll='ls -alF'\n", 420, 1000, 1000); file("/home/student/.profile", "# ~/.profile\n", 420, 1000, 1000);
   var lab = dir("/home/student/lab", 493, 1000, 1000);
-  dir("/home/student/lab/docs", 493, 1000, 1000); dir("/home/student/lab/ev", 493, 1000, 1000);
-  ["config", "logs", "scripts", "archive"].forEach(function(d){ dir("/home/student/lab/ev/" + d, 493, 1000, 1000); });
-  file("/home/student/lab/docs/readme.txt", "Welcome to the EV01 lab\n", 420, 1000, 1000);
+  dir("/home/student/lab/docs", 493, 1000, 1000); dir("/home/student/lab/ma", 493, 1000, 1000);
+  ["config", "logs", "scripts", "archive"].forEach(function(d){ dir("/home/student/lab/ma/" + d, 493, 1000, 1000); });
+  file("/home/student/lab/docs/readme.txt", "Welcome to the MA01 lab\n", 420, 1000, 1000);
   file("/home/student/lab/docs/notes.txt", "Remember: look before you delete.\n", 420, 1000, 1000);
-  file("/home/student/lab/ev/config/evault.conf", "# Enterprise Vault server settings (pretend)\nserver_name = EV01\nsql_server = SQL01\nindexing_enabled = yes\nmax_threads = 8\nlog_level = info\n", 420, 1000, 1000);
-  file("/home/student/lab/ev/scripts/check.sh", '#!/bin/bash\necho "checking EV01"\n', 420, 1000, 1000);
-  file("/home/student/lab/ev/logs/indexing.log", [
+  file("/home/student/lab/ma/config/arcsvc.conf", "# Acme MailArchive server settings (pretend)\nserver_name = MA01\nsql_server = SQL01\nindexing_enabled = yes\nmax_threads = 8\nlog_level = info\n", 420, 1000, 1000);
+  file("/home/student/lab/ma/scripts/check.sh", '#!/bin/bash\necho "checking MA01"\n', 420, 1000, 1000);
+  file("/home/student/lab/ma/logs/indexing.log", [
     "2026-09-30 09:10:02 INFO  Indexing service started", "2026-09-30 09:10:05 INFO  Connected to SQL01", "2026-09-30 09:11:00 INFO  Indexed 1200 items",
     "2026-09-30 09:12:18 ERROR SQL connection timeout (SQL01)", "2026-09-30 09:12:19 WARN  Retrying connection, attempt 1", "2026-09-30 09:12:34 ERROR SQL connection timeout (SQL01)",
     "2026-09-30 09:12:35 WARN  Retrying connection, attempt 2", "2026-09-30 09:12:50 INFO  Connected to SQL01", "2026-09-30 10:02:11 INFO  Indexed 2100 items",
     "2026-09-30 11:05:00 INFO  Indexed 3400 items", "2026-09-30 11:40:22 WARN  Name resolution slow for SQL01", "2026-09-30 12:15:41 ERROR Name resolution failed for SQL01",
     "2026-09-30 12:15:42 ERROR SQL connection timeout (SQL01)", "2026-09-30 12:16:10 ERROR Indexing paused: database unreachable"].join("\n") + "\n", 420, 1000, 1000);
-  file("/home/student/lab/ev/logs/storage.log", ["2026-09-30 09:10:03 INFO  Storage service started", "2026-09-30 09:30:00 INFO  Volume D: 61% full", "2026-09-30 10:30:00 INFO  Volume D: 63% full", "2026-09-30 11:30:00 WARN  Volume D: 81% full", "2026-09-30 12:30:00 INFO  Cleanup finished"].join("\n") + "\n", 420, 1000, 1000);
+  file("/home/student/lab/ma/logs/storage.log", ["2026-09-30 09:10:03 INFO  Storage service started", "2026-09-30 09:30:00 INFO  Volume D: 61% full", "2026-09-30 10:30:00 INFO  Volume D: 63% full", "2026-09-30 11:30:00 WARN  Volume D: 81% full", "2026-09-30 12:30:00 INFO  Cleanup finished"].join("\n") + "\n", 420, 1000, 1000);
   fs.root.mtime = t0; delete fs.tick;
   return fs;
 };

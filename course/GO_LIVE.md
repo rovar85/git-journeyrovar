@@ -10,7 +10,7 @@ Follow the phases in order. Everything up to phase 4 costs ₹0. Each step says 
 
 1. **Make the repository private** (GitHub: the repository, Settings, General, Danger zone, Change visibility, Private). It holds study transcripts and the full course; Cloudflare Pages still builds private repositories for free.
 2. **Fill in your details** in `course/site.config.json`: `owner.name` (your name or business name), `owner.email` (a support address), `owner.address` (postal address; Razorpay and AdSense both ask for one). Have the generated privacy, terms and refund pages reviewed before taking money.
-3. Decide whether to keep "Enterprise Vault" as the example product in lessons (a real trademark) or switch to a neutral name. Tell Claude and it will change it everywhere.
+3. Decide whether to keep "Acme MailArchive" as the example product in lessons (a real trademark) or switch to a neutral name. Tell Claude and it will change it everywhere.
 4. Merge the branch `claude/llm-agent-transcripts-jhz2nq` into `main` on GitHub (Pull requests, New, compare, Merge).
 
 ### Phase 1. Put the site online for free (1 hour)
@@ -90,14 +90,14 @@ It prints the publisher ID (`ca-pub-` followed by digits) and any ad-slot number
 | Public site | **Fixed.** Lesson pages built from full content; new page per track (`/learn/<track>/`); sitemap now 473 URLs |
 | cloudsenior-8 recorded output | **Fixed.** "Permission denied" from stale `/tmp` files; re-recorded with real Terraform |
 | Quiz data | Escaped so an answer containing `</script>` cannot break the page |
-| Private details in the public build | Your first name and phrases such as "your Enterprise Vault notes" are replaced in the public site |
+| Private details in the public build | Your first name and phrases such as "your Acme MailArchive notes" are replaced in the public site |
 | Repository | 38 Python package files (14 MB) committed by mistake were removed |
 
 ### What still needs you
 
 1. **The repository is public, including `transcripts/`** (other people's words, kept only as study material). Recommended: make the repository private (GitHub: Settings, General, Danger zone, Change visibility). Cloudflare Pages works with private repositories on the free plan. Removing the folder from Git history is possible too, but rewrites history, so decide first.
 2. **Three Kubernetes lessons** (kubernetes-2, kubernetes-4, cloudsenior-13) show failures from a broken lab cluster at recording time (for example `wget: bad address 'web'` in the Services lesson). Re-recording needs a Kubernetes cluster in the build machine; installing one was blocked by the session's safety settings. Allow it (or run `tools/lab-up.sh` on a machine with the lab) and they can be re-recorded in minutes.
-3. **"Enterprise Vault" as the example product** appears in 39 lessons. Personal phrasings are already replaced; decide whether to keep the product name (it is a real trademark) or switch to a neutral "archive service".
+3. **"Acme MailArchive" as the example product** appears in 39 lessons. Personal phrasings are already replaced; decide whether to keep the product name (it is a real trademark) or switch to a neutral "archive service".
 4. **Fill in `site.config.json`**: your name or business name, support email, postal address, and the domain once you have it. The legal pages are templates; have them reviewed before taking money.
 5. Two test files at the repository root, `one.txt` and `two.txt`, are not part of the course; delete them if they are not yours to keep.
 
@@ -213,7 +213,7 @@ I am not a lawyer; these are the issues I found in the material, for you to deci
 3. **DevOps question bank:** CC BY 4.0. Commercial use is allowed with attribution; the attribution and licence notice are in its first lesson. Keep them.
 4. **AI question bank:** MIT licence; the notice is in its first lesson. Keep it.
 5. **roadmap.sh:** its licence forbids reusing its content. Nothing was copied. I used only the names of topics to see what the course lacks. Linking to roadmap.sh is allowed.
-6. **"Enterprise Vault"** appears in about 95 places as the running example. It is a real product name. Using a product as an example is common, but consider a neutral example for a public course, and avoid anything from your employer's internal systems.
+6. **"Acme MailArchive"** appears in about 95 places as the running example. It is a real product name. Using a product as an example is common, but consider a neutral example for a public course, and avoid anything from your employer's internal systems.
 7. **Privacy:** progress stays in the student's browser. Payments share an email and payment ID with you through Razorpay. The privacy page describes this; adjust it if you add analytics.
 8. **Business and tax:** Razorpay needs KYC (PAN, bank account, and a website showing contact, terms, privacy and refund pages; these pages are generated). Income is taxable. Whether you need GST registration depends on your turnover; confirm with an accountant.
 9. **Certificates** say they are not accredited. Keep that wording.

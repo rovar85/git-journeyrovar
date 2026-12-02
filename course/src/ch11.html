@@ -45,7 +45,7 @@ while True:
 
   <h3>Tool calling in slow motion</h3>
   <div class="flow">
-    <div class="node"><b>User</b>"Why is EV indexing failing?"</div><span class="arr">→</span>
+    <div class="node"><b>User</b>"Why is MA indexing failing?"</div><span class="arr">→</span>
     <div class="node"><b>LLM</b>"I need service state."</div><span class="arr">→</span>
     <div class="node"><b>Tool</b>get_service_status</div><span class="arr">→</span>
     <div class="node"><b>Result</b>STOPPED</div><span class="arr">→</span>
@@ -57,8 +57,8 @@ while True:
   <h3>Make tool results structured</h3>
   <p>Do not make the model read enormous terminal output when your tool can pull out the fields that matter:</p>
   <div class="codewrap"><pre class="code"><code>{
-  "server": "EV01",
-  "service": "Enterprise Vault Indexing Service",
+  "server": "MA01",
+  "service": "Acme MailArchive Indexing Service",
   "status": "Stopped",
   "error": null,
   "checked_at": "2026-10-05T09:14:00Z"
@@ -118,7 +118,7 @@ def real_agent(goal, max_steps=12):
     <li><b>Add a tool</b> called <code>get_time()</code> that returns today's date. Why might an agent need it? (Lasater added today's date to his prompt because models can be unsure what day it is.)</li>
     <li><b>Break it on purpose.</b> Make <code>search</code> return "no results" for everything. Does the loop recover or spin? Lower <code>max_steps</code> to 3 and watch the safety rail work.</li>
     <li><b>Add a budget.</b> Count the characters of every message and stop with an error when a limit is crossed.</li>
-    <li><b>Design for Enterprise Vault.</b> Replace <code>search</code> with three read-only tools that return fake JSON (<code>get_service_status</code>, <code>get_event_logs</code>, <code>test_sql_connectivity</code>) and let the mock "diagnose" a stopped service. This is the skeleton of Chapter 14.</li>
+    <li><b>Design for Acme MailArchive.</b> Replace <code>search</code> with three read-only tools that return fake JSON (<code>get_service_status</code>, <code>get_event_logs</code>, <code>test_sql_connectivity</code>) and let the mock "diagnose" a stopped service. This is the skeleton of Chapter 14.</li>
   </ol>
 
   <div class="recap"><h3>Chapter 11 in plain words</h3>

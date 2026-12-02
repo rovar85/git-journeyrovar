@@ -12,7 +12,7 @@ sub: A repeatable method for finding why a server is slow, full or broken.
 - trace a failing command with `strace`
 :::
 
-@setup evlab
+@setup malab
 
 ## A method, not a guess
 
@@ -69,9 +69,9 @@ kill $spid
 
 ```run
 cd ~/lab
-grep -c ERROR ev/logs/indexing.log
-grep -B1 -A1 "aborted" ev/logs/indexing.log | head -6
-awk '/ERROR/{print $2}' ev/logs/indexing.log | cut -c1-2 | sort | uniq -c
+grep -c ERROR ma/logs/indexing.log
+grep -B1 -A1 "aborted" ma/logs/indexing.log | head -6
+awk '/ERROR/{print $2}' ma/logs/indexing.log | cut -c1-2 | sort | uniq -c
 ```
 
 The last line is a quick histogram: errors per hour. Patterns like "always at 12:15" often point to a scheduled job.
@@ -88,7 +88,7 @@ The line says `openat(...) = -1 ENOENT (No such file or directory)`: the program
 
 ## DNS and reachability (a preview)
 
-Many "server down" reports are a name problem. This lab's EV logs show `Name resolution failed for SQL01`. The networking track covers it in detail; the quick triage is:
+Many "server down" reports are a name problem. This lab's MA logs show `Name resolution failed for SQL01`. The networking track covers it in detail; the quick triage is:
 
 ```term
 $ ping -c1 SQL01             # does the name resolve and reply?

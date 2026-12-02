@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 You pretrain an early-fusion model on interleaved text and image codes. The small runs are fine, but the large run's loss spikes and diverges after a while, and the attention scores climb from layer to layer. What is happening, and what did the published recipe change to make such a run converge?
 
+:::note In simple words
+Mixing image and text tokens in one model can make training unstable at scale. Add normalisation and monitoring.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -72,6 +75,9 @@ A continuous design that trains a diffusion loss on image patches next to the te
 
 You can spend your data budget on one of two things: have a strong proprietary model write captions for two million images, or pay people to describe seven hundred thousand images in detail by speaking for a minute or more about each one. Which do you choose for a new vision-language model, and what is the evidence?
 
+:::note In simple words
+A smaller set of detailed human-written captions can beat millions of auto-generated ones.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -127,6 +133,9 @@ Dense human captions for the alignment and instruction stages, task-specific ins
 
 Your deployed vision-language model answers questions about product photos. Support tickets say that it invents objects and misreads numbers, but the offline benchmark score is fine. Design the production monitoring and the response plan.
 
+:::note In simple words
+Track invented objects as a live metric: check whether the text matches the image and review the worst cases.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -193,6 +202,9 @@ A contrastive checker scores whole-image similarity, so it misses a wrong digit 
 
 You lead a small team training an open vision-language model. The first run lands well below the open-weight models of its size on a general benchmark and on a document-reading benchmark. You can afford three more full runs. Which three changes do you make, in what order, and what do you expect each to move?
 
+:::note In simple words
+Change the things that matter most first: image resolution and token count, then data, then the rest.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -256,6 +268,9 @@ One axis per run, the same eval, the same seed where the framework allows it, an
 
 Your team needs one open model for answering questions about images, text-to-image generation and inpainting, with a usable generation latency. One candidate generates images one code at a time; another denoises continuous patches; a third stays with discrete codes and fills them in parallel over a few passes. Compare the three on passes, training complexity and what comes for free.
 
+:::note In simple words
+Images can be generated token by token, by diffusion, or by a mix. They trade simplicity for speed and quality.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -315,6 +330,9 @@ Mask the codes of a region, feed the rest plus a text prompt, and predict the ma
 
 In the unified-generation family, the quality of a generated image is said to be capped by the tokenizer, not by the transformer. Explain why, show what moved the cap between two generations of models, and say which design avoids the cap entirely and at what cost.
 
+:::note In simple words
+The image tokenizer loses detail, so generated images can never be better than what the tokenizer can rebuild.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -372,6 +390,9 @@ Discrete codes when one next-token stack must handle understanding and the gener
 
 Design a vision-language model for an on-device mobile assistant that reads the phone screen and taps, types and scrolls. Keep the language model at about 2B parameters. Choose the encoder, the bridge, the resolution plan and the data mix, justify each choice with the ablation evidence, and name the capability you would guard against over-promising.
 
+:::note In simple words
+An on-device UI agent needs a strong image encoder at full resolution and a small, fast language part.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -438,6 +459,9 @@ A 2B language model and a strong encoder at a high resolution still need the vis
 
 A design tool wants to ship, with open weights it can host, one model that answers questions about a user's image, edits a region of it on request, and generates a new image from text. The latency per image must stay in seconds, not minutes. Lay out the families you would consider, pick one, and state the test that would make you change the pick.
 
+:::note In simple words
+Three open designs can understand and generate images in one model; each balances simplicity, speed and quality differently.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -501,6 +525,9 @@ Keep the tokenizer fixed and version it with the model; a tokenizer change inval
 
 Explain how a single transformer can train the text objective of next-token prediction together with a denoising loss on images in one gradient step. Cover the input representation, the attention mask, how the loss is routed per position, and the balance problem that follows. Then say what a sibling architecture changed.
 
+:::note In simple words
+Text and image pieces go through the same transformer, each with its own training loss, in one learning step.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

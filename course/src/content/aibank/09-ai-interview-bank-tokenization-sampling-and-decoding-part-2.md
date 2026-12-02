@@ -43,6 +43,9 @@ def spec_step(prefix, q_model, p_model, N, rng):
 
 Why does `q_dists` hold N plus 1 entries, what happens when the first draft token fails the test, and why does the residual use `p_model(prefix)` rather than `p_probs[i]`?
 
+:::note In simple words
+The big model checks every guessed token in one pass and adds one more token for free. Learn why each line exists.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -100,6 +103,9 @@ Run the step 10,000 times and compare the histogram of produced tokens with dire
 
 This is a take-home we send: implement a byte-level byte-pair tokenizer with training, encoding and decoding, two reserved special tokens, and a test suite. Describe the design you would submit, the tests you would ship, and the one figure you would include in the write-up.
 
+:::note In simple words
+Start from the 256 byte values so any text works, then learn merges of frequent pairs. Test that decode(encode(text)) always gives back the same text.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -164,6 +170,9 @@ Correctness of the round trip, determinism, clean separation of the special-toke
 
 After a routine dependency upgrade, an evaluation score for a deployed model fell sharply. No model weights changed. Give me a diagnosis plan that starts at the tokenizer, and the control you add so it cannot happen again.
 
+:::note In simple words
+If the weights did not change, something around them did, often the tokenizer or its settings. Compare files between environments first.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -225,6 +234,9 @@ Average tokens per word on a held-out set, the unknown rate, the compression rat
 
 A pretraining team wants to supervise each position on more than the next token. One design puts several independent output heads on the backbone. Another chains small modules, one per extra depth. Which design gives you a usable speculative draft at inference, and what does it cost during training?
 
+:::note In simple words
+Some models are trained to predict several next tokens. Those extra predictions can serve as a ready-made draft for fast decoding.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -295,6 +307,9 @@ Use the baked-in design when you control pretraining and the hidden size is at l
 
 Walk the line from a separate small draft model to the current generation of hidden-state drafts. What limitation did each step remove, and why does feeding the draft the verifier's internal features help so much?
 
+:::note In simple words
+A draft that reads the big model's own internal state shares its "thoughts", so its guesses agree more often than a separate small model's.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -354,6 +369,9 @@ A general-purpose draft head trained on chat data drops to 0.4 to 0.6 acceptance
 
 You are about to pretrain a model that will later serve a large volume using speculative decoding. Three ways to get a draft are on the table: bake sequential multi-token modules into pretraining, train a hidden-state draft head after pretraining, or reuse a small model of the same family. Give the decision with its costs, and name the gate you measure before you ship the flag.
 
+:::note In simple words
+Choose by what you control: build the draft in during training, add one afterwards, or borrow a small model if you can do neither.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -419,6 +437,9 @@ Acceptance drifts when the target changes version and the draft does not, so ale
 
 You are starting a 7B model that must serve many languages and also be strong at code. Design its tokenizer: the algorithm, the library, the vocabulary size, the coverage settings, and the validation plan you would gate the training run on.
 
+:::note In simple words
+A multilingual coding model needs a tokenizer trained on text that matches what it will read, with byte fallback so nothing is ever unknown.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -487,6 +508,9 @@ Flag a monolingual vocabulary under 16k as under-specified, and refuse to ship a
 
 Two changes shipped in one week: the target model moved to its next version, and a new customer whose traffic is mostly code was routed onto the same cluster. Speculative decoding has been on for months. Since then the mean inter-token latency fell 25 percent, the P99 rose 15 percent, and throughput at the usual concurrency is down. Diagnose it.
 
+:::note In simple words
+Average speed improved while the slowest requests got slower, because the draft no longer matches the new traffic. Retrain or recalibrate the draft.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

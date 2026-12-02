@@ -36,7 +36,7 @@
   "name": "Python for automation",
   "group": "2 · Foundations",
   "level": "Beginner · your first programming language",
-  "blurb": "The coding track: variables to a complete runnable Enterprise Vault diagnostic agent, with a step-through code player.",
+  "blurb": "The coding track: variables to a complete runnable Acme MailArchive diagnostic agent, with a step-through code player.",
   "why": "Glue code, tests and agents are written in Python."
  },
  {
@@ -108,8 +108,8 @@
   "name": "Windows and PowerShell",
   "group": "4 · Run in production",
   "level": "Beginner to advanced · optional, for Windows servers",
-  "blurb": "PowerShell, Windows services, event logs, remoting and automation, the world Enterprise Vault runs in.",
-  "why": "Your Enterprise Vault servers are Windows servers."
+  "blurb": "PowerShell, Windows services, event logs, remoting and automation, the world Acme MailArchive runs in.",
+  "why": "Your Acme MailArchive servers are Windows servers."
  },
  {
   "id": "secops",
@@ -156,7 +156,7 @@
   "name": "AI and agents",
   "group": "6 · AI",
   "level": "Beginner to advanced · no coding needed to start",
-  "blurb": "How language models work, how to build, test, secure and connect AI agents, ending with an Enterprise Vault diagnostic agent.",
+  "blurb": "How language models work, how to build, test, secure and connect AI agents, ending with an Acme MailArchive diagnostic agent.",
   "why": "The reason this course began."
  },
  {

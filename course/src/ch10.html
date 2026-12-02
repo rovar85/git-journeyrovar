@@ -37,8 +37,8 @@
 
   <h3>The three primitives, and who controls each</h3>
   <p>A server can offer three kinds of things. The key idea is a clean separation of <b>who decides when each is used</b>:</p>
-  <div class="tblwrap"><table class="tbl"><thead><tr><th>Primitive</th><th>Controlled by</th><th>What it is</th><th>Enterprise Vault example</th></tr></thead><tbody>
-    <tr><td>Tool</td><td>the <b>model</b></td><td>an action the model chooses to call</td><td><code>collect_dtrace(EV01, Indexing)</code></td></tr>
+  <div class="tblwrap"><table class="tbl"><thead><tr><th>Primitive</th><th>Controlled by</th><th>What it is</th><th>Acme MailArchive example</th></tr></thead><tbody>
+    <tr><td>Tool</td><td>the <b>model</b></td><td>an action the model chooses to call</td><td><code>collect_dtrace(MA01, Indexing)</code></td></tr>
     <tr><td>Resource</td><td>the <b>application</b></td><td>data the app can attach: files, JSON, images, dynamic info</td><td>attach a troubleshooting document</td></tr>
     <tr><td>Prompt</td><td>the <b>user</b></td><td>a reusable template the user selects, like a slash command</td><td><code>/investigate-indexing-failure</code></td></tr>
   </tbody></table></div>
@@ -65,7 +65,7 @@
     <div class="node"><b>Agent framework</b>loop, state, memory, planning</div><span class="arr">→</span>
     <div class="node hl"><b>MCP client</b></div><span class="arr">→</span>
     <div class="node"><b>MCP server</b></div><span class="arr">→</span>
-    <div class="node"><b>EV · SQL · Windows</b></div>
+    <div class="node"><b>MA · SQL · Windows</b></div>
   </div>
   <p>So <b>MCP does not replace agent frameworks</b>. The framework manages the control loop and state. MCP gives a common way to discover and use external capabilities. Frameworks such as LangGraph have released adapters for exactly this reason.</p>
 
@@ -82,7 +82,7 @@ output: (a huge block of raw terminal text)</div></div>
 description: Returns the state of one Windows
   service on one server. Read-only.
 inputs:
-  server: string (e.g. "EV01")
+  server: string (e.g. "MA01")
   service: string
 output:
   status: string
@@ -97,9 +97,9 @@ output:
   <h3>How many tools can an agent handle?</h3>
   <p>In the workshop's experience, current models cope well with about 50 to 100 tools, and Claude with a couple of hundred. Beyond that, long tool lists swamp the context. Ideas: a <b>tool that searches tools</b> (RAG over the tool library), or <b>hierarchical groups</b> of tools exposed progressively (finance tools, read tools, write tools). Tool names can also clash across servers, so namespacing is an open topic.</p>
 
-  <h3>An Enterprise Vault MCP server (from your notes)</h3>
+  <h3>An Acme MailArchive MCP server (from your notes)</h3>
   <p>Here is how your notes organise a diagnostic server. <b>Every tool should be read-only at first.</b> Your first milestone is excellent diagnosis, not automatic fixing.</p>
-  <div class="codewrap"><pre class="code"><code>ev-mcp-server
+  <div class="codewrap"><pre class="code"><code>ma-mcp-server
 ├── environment
 │   ├── list_vms
 │   └── get_environment_status
@@ -109,9 +109,9 @@ output:
 │   ├── check_dns
 │   └── check_spn
 ├── enterprise_vault
-│   ├── get_ev_service_status
+│   ├── get_ma_service_status
 │   ├── collect_dtrace
-│   ├── get_ev_logs
+│   ├── get_ma_logs
 │   └── inspect_configuration
 ├── database
 │   ├── test_sql_connectivity
@@ -144,7 +144,7 @@ output:
 
   <h3>Try it yourself (no code)</h3>
   <ol>
-    <li>Pick a tool from the Enterprise Vault list above. Write its name, one-sentence description, the input fields with types, and the output fields.</li>
+    <li>Pick a tool from the Acme MailArchive list above. Write its name, one-sentence description, the input fields with types, and the output fields.</li>
     <li>Mark it read-only or write. For a write tool, what approval would you require?</li>
     <li>Decide for each of these whether it should be a tool, a resource or a prompt: "the SQL runbook document", "diagnose indexing failure" (as a user-selected template), "restart the indexing service".</li>
   </ol>

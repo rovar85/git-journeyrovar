@@ -133,16 +133,16 @@ Giving every web app its own LoadBalancer is expensive. An **Ingress** is a set 
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: ev-web
+  name: ma-web
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt     # automatic TLS certificates
 spec:
   ingressClassName: nginx
   tls:
-  - hosts: [ev.example.com]
-    secretName: ev-tls
+  - hosts: [ma.example.com]
+    secretName: ma-tls
   rules:
-  - host: ev.example.com
+  - host: ma.example.com
     http:
       paths:
       - path: /search

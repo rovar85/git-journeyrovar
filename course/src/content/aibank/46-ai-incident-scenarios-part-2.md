@@ -159,6 +159,9 @@ The other direction failed on the L4 at startup. With a chunk of 8,192, the KV p
 4. The default start captured the same step on the same card. How much memory did its first captured shape use, and how much was left when it began?
 5. If the team still wants a chunk of 8192 here, which flag makes room and which flag should they not touch?
 
+:::note In simple words
+The crash was caused by running out of memory during setup. Fix the memory, not the reported symptom.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -284,6 +287,9 @@ note: Add the three actual numbers and compare the sum with the desired share.
 5. A field report cut a cold start of another engine from 695 s to 88 s and then to 9.6 s. Which cost did each step remove, and which of those steps apply here?
 6. How does this change the autoscaling design?
 
+:::note In simple words
+Almost all of the slow start is copying weights. No setting fixes that, so design around it.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -489,6 +495,9 @@ VALID: ./fixtures/kits/hello-mixin (directory)
 4. What does the allowlist refusal protect, and which of the two suggested settings would you apply?
 5. How does the kit reach a sandbox once the three causes are fixed, and what does the manual admit it did not capture?
 
+:::note In simple words
+The failures came from mismatched tool versions and settings, not from a broken release.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -634,6 +643,9 @@ note: The times differ from the L4, the cached-token counts do not.
 4. Which three places can confirm a hit or a miss on a running server, from the closest to the request to the most general?
 5. The team tuned the cache tiers and the eviction policy first. Why did none of those settings help, and in which order do you change prompts and server flags?
 
+:::note In simple words
+An ID at the very top of the prompt changed every time and broke the cache. Move it further down.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -794,6 +806,9 @@ config.json generation_config.json LICENSE merges.txt model.safetensors README.m
 5. Write the test that every long run passes before it starts, with the step numbers you expect to see.
 6. The team wants to serve the model from a saved step. Which tool does that, and what does it need besides the checkpoint?
 
+:::note In simple words
+The resume pointed at the wrong folder, so training silently started again from step 0.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -943,6 +958,9 @@ note: The script counts the 503 lines of the last 60 s and adds a strike when th
 5. Miles kept running after the error. Which second guard would have caught this run, and what does it watch?
 6. What do you run before the next attempt, and which log line proves that the fix worked?
 
+:::note In simple words
+The reward code was not on the workers' Python path, so the import failed. Add the path.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::

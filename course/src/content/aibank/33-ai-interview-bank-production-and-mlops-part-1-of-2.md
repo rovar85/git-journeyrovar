@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A teammate wants to skip the canary. The new model ran in shadow for a week with no errors and a flat bill, so they call it proven. What does that week show, and what does it leave open?
 
+:::note In simple words
+Shadow mode runs a new model on real traffic without showing users. It proves it does not crash, not that users prefer it.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -69,6 +72,9 @@ A canary exposes a growing share of users to the candidate, with a gate at each 
 
 A new team wants to run its first chaos experiment against the model service next week. What do you check for before you agree, and what goes wrong when one piece is missing?
 
+:::note In simple words
+Before breaking things on purpose, you need clear targets, good monitoring, automatic rollback and a stop button.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -116,6 +122,9 @@ Weekly small experiments in staging or on a small share of production. Monthly g
 
 You add tracing to an agent. In one run it calls a model API twice, runs two tools inside its own process and sends one request to a tool server on another machine. Which of these operations get a CLIENT span, which get an INTERNAL span, and why does anyone care?
 
+:::note In simple words
+Calls that leave your program (to a model API or a remote tool) are CLIENT spans; work done inside is INTERNAL.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -178,6 +187,9 @@ Backends draw a waterfall from the kinds and the parent links. A CLIENT span wit
 
 Your new prompt scores higher than the old one on your labeled set. A product manager asks why you still want a randomized online test before the full launch. Give the two-minute version.
 
+:::note In simple words
+A better test score shows the model can do the task. Only a live experiment shows whether users actually benefit.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Screening level: a clear, correct explanation and one example are enough.
 :::
@@ -231,6 +243,9 @@ Eval first. Then shadow and a canary to prove the variant is stable. Then an A/B
 
 An experiment assigns users evenly to control and variant. After a week the dashboard shows 47 percent of users in control and 53 percent in the variant, and the variant is ahead on the primary metric. What do you conclude, and what do you do next?
 
+:::note In simple words
+If a 50/50 split delivers 47/53, users are not being assigned correctly. Fix that before reading any results.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -281,6 +296,9 @@ Fix the cause, discard the data, and restart. Pre-register the mismatch check so
 
 Your eval scores have been flat all year. A product owner tells you that what users ask has changed a lot since spring. How do you detect that change from telemetry, and what do you do with the result?
 
+:::note In simple words
+Compare this week's questions with past weeks. If they shift a lot, your tests may no longer match real use.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -334,6 +352,9 @@ In the observability plane: spans land in the span store, the weekly job reads t
 
 Your demo streams tokens to the page over server-sent events. Users report that the page sometimes shows half an answer and then stops, with no message. The server log shows a model exception on exactly those requests. Why does the user see nothing, and how do you fix the protocol?
 
+:::note In simple words
+Once streaming starts, the server has already said "OK", so a later failure looks like silence. Send an error event in the stream.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -393,6 +414,9 @@ The request handler records one log line for every request in its `finally` bloc
 
 Your service handles 1,000 requests per minute. The canary opens at one percent, and the gate runs every five minutes. About how many data points does one gate check see, and which gates can you trust at this step?
 
+:::note In simple words
+A tiny canary gets very few requests, so short checks have too little data to judge. Wait longer or send more traffic.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -447,6 +471,9 @@ For each step, state the number of windows that must pass with every gate green 
 
 Last quarter a bad model launch took three hours to undo, because the only way back was a new deployment. You own the release path now. Design it so that the next time, the way back takes seconds. Name the pieces and say what each one holds.
 
+:::note In simple words
+Keep "which model gets traffic" in a config switch, so a rollback is a flip, not a redeploy.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -501,6 +528,9 @@ The lesson's exercise asks for a rollback under 60 seconds end to end. Time it i
 
 You are about to share a public link to a model demo. Every request that reaches the model costs money. Design the sequence of checks a request passes before the model runs, and give the HTTP status for each refusal.
 
+:::note In simple words
+Do the cheap checks first (size, login, limits) and the expensive model call last.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -597,6 +627,9 @@ def select_prompt(template_name, user_id, variables):
     return template, template.template.format(**variables)
 ```
 
+:::note In simple words
+Hashing the user ID gives each user a stable bucket, so they always see the same version of an experiment.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -650,6 +683,9 @@ Without it, the bucket of a user is the same in every experiment, so the same te
 
 Your trace backend can store the full prompt and completion on every model span. The support team wants it on, because they debug tickets from traces. The security team wants it off. What do you decide, and how do you still give support what they need?
 
+:::note In simple words
+Do not store full prompts in traces by default. Keep them in a protected store and link to them.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::

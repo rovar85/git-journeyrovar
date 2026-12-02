@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 You are given two model configs. Model A: 36 layers, 8 KV heads, head size 128. Model B: 48 layers, 4 KV heads, head size 128, and almost four times the parameters. Estimate the KV cache bytes per token of each in BF16, say which one fits more users in a KV pool of the same size, and explain why the parameter count misled you if it did.
 
+:::note In simple words
+Each token stores a key and a value for every layer and head. Multiply those sizes to know how much memory each token costs.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -85,6 +88,9 @@ vLLM prints `Available KV cache memory` and `GPU KV cache size` with the maximum
 
 A 14B model must run on a 24 GB card and does not fit in FP8 with a usable pool. You can choose AWQ, GPTQ, a checkpoint in the compressed-tensors format, bitsandbytes at load time, or a GGUF file. How do you pick, and what did the manual measure for each?
 
+:::note In simple words
+Use a ready-made 4-bit model in a format your serving engine runs fast. Measure the quality loss.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -153,6 +159,9 @@ A 4-bit model can lose more accuracy than an FP8 model, and the loss depends on 
 
 Your teammate starts Qwen/Qwen3-8B in BF16 on an L4 with no flags, and the start fails with an error about the KV cache and --max-model-len. The same command works on a larger card. Explain the failure with numbers, and say what you set.
 
+:::note In simple words
+The model's default maximum length is so long that a single request's cache does not fit. Set a smaller maximum length.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -206,6 +215,9 @@ The pool line prints only when the start succeeds. If the start stops with the e
 
 You run a 30B model with mixture-of-experts layers in BF16 on a GB10, a machine where CPU and GPU draw on one 128 GB memory and the operating system and other programs live in the same pool. How do you pick the memory fraction, what does the fraction not guarantee on this machine, and why does the pool size differ between two starts with the same command?
 
+:::note In simple words
+When the CPU and GPU share memory, leave room for everything else on the machine before giving memory to the model.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -276,6 +288,9 @@ Loading 56.93 GiB took 330 s on this machine, because each tensor is copied from
 
 You have two L4 cards in one host, joined by PCIe only, and an 8B model that fits on one card with a KV pool that is too small for your users. Do you split the model across both cards or run two copies? Think about memory first, then about communication.
 
+:::note In simple words
+Splitting the model across two cards gives more room for the cache; copying it gives more throughput only if each card has room.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -341,6 +356,9 @@ With data parallelism vLLM starts one engine core per copy and a coordinator; wi
 
 You enabled an FP8 KV cache on a checkpoint that ships calibrated scales, and accuracy on your eval dropped. The startup log contains a line about the scaling factor. What happened, how do you confirm it, and what are your options?
 
+:::note In simple words
+The scaling numbers for the small cache format were not loaded, so it used a default. Check the startup log for the right message.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -411,6 +429,9 @@ Qwen3-8B has no KV scales, so the manual's FP8 KV runs used a scale of 1.0. On 5
 
 An SGLang server on a shared workstation ran for four minutes, and then a benchmark with 32 requests in flight crashed it with an out-of-memory error. The scheduler log just before the crash shows `token usage: 0.05`. Explain how the pool was 95 percent empty and the server still ran out of memory, and what you set.
 
+:::note In simple words
+The cache was sized from the free memory at startup, leaving too little for other work, which later ran out. Set the fraction carefully.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -468,6 +489,9 @@ Read the `max_total_num_tokens` line at startup, which is the result of the whol
 
 On a GB10 a BF16 server of Qwen/Qwen3-30B-A3B-Instruct-2507 loads 57.75 GB of weights and sizes a KV pool of 227,243 tokens. You move to the FP8 checkpoint and add `--kv-cache-dtype fp8_e4m3` at the same memory fraction. Estimate the new pool, and explain why it is not simply twice the old one.
 
+:::note In simple words
+Two savings multiplied: smaller weights left more memory for the cache, and each token took less space in it.
+:::
 :::note How to answer it
 Write down the assumptions, do the arithmetic step by step with round numbers, give the answer with units, then sanity-check it against something you know. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -524,6 +548,9 @@ The second log line is the warning. No scale file was given, so every KV scale i
 
 A teammate serves a model that uses latent attention (MLA) on eight GPUs with `--tp-size 8` and asks why the server holds so few KV tokens on 640 GB of memory. Explain how a tensor-parallel split treats that cache, what the attention-group mode changes, and what it changes without a flag of its own.
 
+:::note In simple words
+With this attention type the compressed cache cannot be split, so every GPU stores the full copy. Plan memory with that in mind.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

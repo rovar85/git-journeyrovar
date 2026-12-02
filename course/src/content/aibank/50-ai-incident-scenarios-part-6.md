@@ -160,6 +160,9 @@ note: Two error lines at level 40, one per layer, then the next call completes w
 4. How does the diagnostics object tell you that the Ghidra process was healthy when the call failed?
 5. Name the codes for which a restart of the engine is the correct response.
 
+:::note In simple words
+Check whether the engine or the input failed before retrying. Only temporary failures deserve a retry.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -372,6 +375,9 @@ note: Read the state and the agent's message inside it.
 5. Where in the planner's startup does verification belong, and what happens when it fails?
 6. The deployer refused the production deploy. Why is that refusal not the defense?
 
+:::note In simple words
+The planner trusted an unsigned copy of a document. Verify the signature before using it.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -542,6 +548,9 @@ checks  healthy offsets stopped  most checks in a row  dead engine stopped after
 5. The script exits with 0, 1 or 2. What should a queue of runs do with each code?
 6. On a cluster of many GPUs you would not run this script. What replaces it, and what did the fault tolerance of the version we ran not cover?
 
+:::note In simple words
+The engine crashed and looked merely busy. Add a watchdog that notices and restarts it.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -765,6 +774,9 @@ Send Message operations are allowed to be idempotent, and an agent can use the `
 4. The third call returns an error. What does it mean, and what is the next call?
 5. Does a repeated messageId protect the planner here? Why or why not?
 
+:::note In simple words
+Reconnecting resent the command, so the work ran twice. Reconnect to watch, never to resend.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -950,6 +962,9 @@ $ sqlite3 work/data/session.db 'select id, title from sessions order by created_
 4. What does the comparison compare, and why does it stop at the first difference?
 5. Rewrite the check so that a divergence can only come from a change to the agent.
 
+:::note In simple words
+The flaky test compared runs from different sessions. Compare the right runs.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -1133,6 +1148,9 @@ The working directory contains README.md with 1 line.
 5. The last listing is a run that completed. What does it prove, and what does it not prove?
 6. How would you run this agent in a sandbox on this host today, and what would you file?
 
+:::note In simple words
+The database could not write through this kind of shared folder. Store it on a normal disk.
+:::
 :::note How to answer it
 Stabilise first (stop the harm, roll back), then gather evidence, find the root cause, fix it, and finish with what you changed so it cannot happen again; speak in timeline order. Senior level: add trade-offs, failure modes and numbers.
 :::

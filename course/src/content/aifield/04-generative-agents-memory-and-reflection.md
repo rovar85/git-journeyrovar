@@ -146,7 +146,7 @@ The open-source PhiloAgents project builds the same idea on a smaller scale: **s
 :::
 
 :::try Your turn
-Add three more memories about a different problem (for example "certificate on EV01 expires in 12 days"). Query "what should I renew soon?" and print the top 3. Then change the weights to `(0, 0, 1)` and `(1, 0, 0)` and explain how the result changes.
+Add three more memories about a different problem (for example "certificate on MA01 expires in 12 days"). Query "what should I renew soon?" and print the top 3. Then change the weights to `(0, 0, 1)` and `(1, 0, 0)` and explain how the result changes.
 :::
 
 :::quiz

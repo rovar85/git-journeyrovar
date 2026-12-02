@@ -16,7 +16,7 @@ sub: Who can read, write and run what: chmod, chown, groups, sudo and umask.
 
 Every process and every file belongs to a **user** and a **group**. Users have a numeric **user ID (UID)**; groups have a **GID**. The special user **root** (UID 0) can do anything, so people use it as rarely as possible.
 
-@setup evlab
+@setup malab
 
 ```run
 id
@@ -36,7 +36,7 @@ stat -c '%A %U:%G %n' /etc/shadow /etc/passwd
 The first column of `ls -l` is the permission string:
 
 ```run
-ls -l --time-style=long-iso ev/config/evault.conf ev/scripts/check.sh
+ls -l --time-style=long-iso ma/config/arcsvc.conf ma/scripts/check.sh
 ```
 
 Take `-rw-r--r--` apart, ten characters:
@@ -63,13 +63,13 @@ So `-rw-r--r--` means: the owner can read and write, the group can only read, ev
 Two notations. **Symbolic**: who (`u` owner, `g` group, `o` others, `a` all), an operator (`+` add, `-` remove, `=` set), and the permissions.
 
 ```run
-ls -l ev/scripts/check.sh
-./ev/scripts/check.sh 2>&1 | head -1
-chmod u+x ev/scripts/check.sh
-ls -l ev/scripts/check.sh
-./ev/scripts/check.sh
-chmod go-r ev/config/evault.conf
-ls -l ev/config/evault.conf
+ls -l ma/scripts/check.sh
+./ma/scripts/check.sh 2>&1 | head -1
+chmod u+x ma/scripts/check.sh
+ls -l ma/scripts/check.sh
+./ma/scripts/check.sh
+chmod go-r ma/config/arcsvc.conf
+ls -l ma/config/arcsvc.conf
 ```
 
 The first attempt failed with "Permission denied" because the script had no `x`. After `chmod u+x` it ran.
@@ -86,12 +86,12 @@ The first attempt failed with "Permission denied" because the script had no `x`.
 So `755` is `rwxr-xr-x` (a typical program), `644` is `rw-r--r--` (a typical file), and `600` is `rw-------` (private).
 
 ```run
-chmod 644 ev/config/evault.conf
-stat -c '%a %A %n' ev/config/evault.conf
-chmod 600 ev/config/evault.conf
-stat -c '%a %A %n' ev/config/evault.conf
-chmod -R 750 ev/scripts
-stat -c '%a %A %n' ev/scripts ev/scripts/check.sh
+chmod 644 ma/config/arcsvc.conf
+stat -c '%a %A %n' ma/config/arcsvc.conf
+chmod 600 ma/config/arcsvc.conf
+stat -c '%a %A %n' ma/config/arcsvc.conf
+chmod -R 750 ma/scripts
+stat -c '%a %A %n' ma/scripts ma/scripts/check.sh
 ```
 
 Try the calculator to build permission strings both ways:
@@ -103,10 +103,10 @@ Try the calculator to build permission strings both ways:
 `chown user:group file` changes who owns a file. Only root can give files away, so you normally use `sudo`.
 
 ```run
-sudo chown root:root ev/config/evault.conf
-ls -l ev/config/evault.conf
-sudo chown student:student ev/config/evault.conf
-ls -l ev/config/evault.conf
+sudo chown root:root ma/config/arcsvc.conf
+ls -l ma/config/arcsvc.conf
+sudo chown student:student ma/config/arcsvc.conf
+ls -l ma/config/arcsvc.conf
 ```
 
 ## sudo: borrowing root, briefly
@@ -126,30 +126,30 @@ Run only commands you understand with `sudo`. Never paste `sudo` commands from t
 
 ## Groups and shared folders
 
-Suppose two engineers, `alice` and `bob`, must both work in an `evteam` shared folder, while nobody else may enter. The recipe: create a group, add the users, give the folder to the group, and set permissions.
+Suppose two engineers, `alice` and `bob`, must both work in an `mateam` shared folder, while nobody else may enter. The recipe: create a group, add the users, give the folder to the group, and set permissions.
 
 ```run
-sudo userdel -r alice 2>/dev/null; sudo userdel -r bob 2>/dev/null; sudo groupdel evteam 2>/dev/null || true
-sudo groupadd evteam
-sudo useradd -m -G evteam alice
-sudo useradd -m -G evteam bob
-sudo mkdir /srv/evshared
-sudo chgrp evteam /srv/evshared
-sudo chmod 2770 /srv/evshared
-stat -c '%A %U:%G %n' /srv/evshared
-sudo -u alice bash -c 'echo "from alice" > /srv/evshared/a.txt'
-sudo -u bob bash -c 'cat /srv/evshared/a.txt'
-sudo -u bob stat -c '%A %U:%G %n' /srv/evshared/a.txt
-echo "--- and you (not in evteam):"
-cat /srv/evshared/a.txt
+sudo userdel -r alice 2>/dev/null; sudo userdel -r bob 2>/dev/null; sudo groupdel mateam 2>/dev/null || true
+sudo groupadd mateam
+sudo useradd -m -G mateam alice
+sudo useradd -m -G mateam bob
+sudo mkdir /srv/mashared
+sudo chgrp mateam /srv/mashared
+sudo chmod 2770 /srv/mashared
+stat -c '%A %U:%G %n' /srv/mashared
+sudo -u alice bash -c 'echo "from alice" > /srv/mashared/a.txt'
+sudo -u bob bash -c 'cat /srv/mashared/a.txt'
+sudo -u bob stat -c '%A %U:%G %n' /srv/mashared/a.txt
+echo "--- and you (not in mateam):"
+cat /srv/mashared/a.txt
 ```
 
-Why `2770`? The leading `2` is the **setgid** bit: new files created inside inherit the folder's group (`evteam`), so teammates can always work on each other's files. The `770` gives the owner and group full access and everyone else nothing. Other special bits: **setuid** (`4`, run as the file's owner, as `passwd` does) and the **sticky** bit (`1`, in folders like `/tmp`, so users can delete only their own files).
+Why `2770`? The leading `2` is the **setgid** bit: new files created inside inherit the folder's group (`mateam`), so teammates can always work on each other's files. The `770` gives the owner and group full access and everyone else nothing. Other special bits: **setuid** (`4`, run as the file's owner, as `passwd` does) and the **sticky** bit (`1`, in folders like `/tmp`, so users can delete only their own files).
 
 ```run
 stat -c '%A %n' /tmp
-sudo rm -rf /srv/evshared
-sudo userdel -r alice 2>/dev/null; sudo userdel -r bob 2>/dev/null; sudo groupdel evteam
+sudo rm -rf /srv/mashared
+sudo userdel -r alice 2>/dev/null; sudo userdel -r bob 2>/dev/null; sudo groupdel mateam
 ```
 
 (The last line tidies up the demonstration accounts.) The `t` at the end of `/tmp`'s permissions is the sticky bit.
@@ -165,7 +165,7 @@ umask 077
 touch f2 && mkdir d2 && stat -c '%a %n' f2 d2
 ```
 
-:::note Enterprise Vault connection
+:::note Acme MailArchive connection
 Two classic causes of "it works for me but not for the service": the service account lacks read access to a config file or write access to a log folder. `ls -l` and `id service-account` tell you in seconds. On Windows the same ideas appear as NTFS permissions and service accounts, so the thinking transfers.
 :::
 

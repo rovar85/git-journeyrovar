@@ -12,7 +12,7 @@ when: Asking the user for input in a script, or processing a file line by line (
 
 ## for | Linux
 what: A loop that repeats commands once for each item in a list.
-when: Doing the same thing to several files, servers or numbers: for h in ev01 sql01; do ...; done.
+when: Doing the same thing to several files, servers or numbers: for h in ma01 sql01; do ...; done.
 
 ## while | Linux
 what: A loop that repeats commands as long as a condition is true.

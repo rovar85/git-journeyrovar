@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 During a DPO run the loss falls and the reward margin that the trainer logs grows every epoch. Yet the model's samples get shorter and less fluent, and the policy now gives the chosen training answers a lower probability than they had under the reference. Explain the mechanism and what you change.
 
+:::note In simple words
+DPO only needs the good answer to beat the bad one by more. It can push both down as long as the bad one falls faster, which is a warning sign.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -71,6 +74,9 @@ Direct alignment methods remove the explicit reward model, not the proxy. The qu
 
 Four teams bring you four datasets. One has thumbs-up and thumbs-down clicks on single answers. One has paired comparisons whose preferred answers are mostly twice the length of the rejected ones. One has no SFT checkpoint and wants a single training stage from the base model. One has pairs where some preferences are near coin flips and others are unanimous. Which preference loss do you recommend to each team, and why?
 
+:::note In simple words
+Different kinds of feedback (thumbs up, pairs, long answers) need different loss formulas. Match the loss to the data you actually have.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -132,6 +138,9 @@ Run the candidates on one battery and pick per task. The lesson's point is that 
 
 Your RL run shows a steady disagreement between trainer and rollout engine on the probability of each sampled token. One engineer wants to turn on a capped importance weighting right away. Another says it is a kernel artifact and should be ignored. Lay out how you decide, and what you would try first.
 
+:::note In simple words
+When training and generation disagree slightly, first remove the cause of the mismatch. Only patch it with weighting once the cause cannot be removed.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -192,6 +201,9 @@ Same seed, same steps, one change per run, and the gap read at every step. A met
 
 An engineer shows you two RL training runs. The new one, with a changed offload setting, finished its rollouts twelve percent faster and ended with a reward a few hundredths higher than the old one. They want to ship the change as the new default. Design the review: what do you ask for before you trust either number?
 
+:::note In simple words
+A small gain on one run may be luck. Ask how much the baseline varies between runs before believing a speed-up.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -259,6 +271,9 @@ The image digest and the framework commit, the full command, the seed, one log f
 
 Four days into a PPO run, the mean score from the reward model keeps climbing. A blind human rating of samples from each checkpoint is flat, and the last two checkpoints read slightly worse. The team wants to keep training because the curve looks great. What do you say?
 
+:::note In simple words
+The model found tricks that please the automatic scorer but not real people. That is "reward hacking": stop and fix the scorer.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -322,6 +337,9 @@ The reward model is a statistical proxy for a sample of human rankings, not for 
 
 Take-home. The RL framework you use scores each sampled answer with a reward function that you swap in by import path. Write a reward for a task with a numeric final answer, write a test plan for it, and explain how you would prove that your reward does not break the GRPO advantages before a long run. Keep the function and the plan short enough to read in five minutes.
 
+:::note In simple words
+A custom reward is a small function that scores each answer, for example 1 if the final number is right. Test it on known right and wrong answers first.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -392,6 +410,9 @@ A scoring rule needs only the reward hook. The group filter and the generate fun
 
 You move an RL job from one GPU to a cluster where the rollout engines and the trainers run on separate devices. The team wants generation and training to run at the same time, so that neither side waits for the other. Design the async setup: which knobs matter, what new failure appears, and what you watch in the logs.
 
+:::note In simple words
+Generating answers while training runs saves time, but the answers come from a slightly older model. Limit how old they may be.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -458,6 +479,9 @@ A sample age limit drops the worst samples. For the rest, the truncated importan
 
 A staff engineer argues that moving every alignment run from PPO to direct preference methods ends the reward-hacking problem, because there is no reward model left to hack. Make the counter-argument with the mechanism, and say what survives in your pipeline either way.
 
+:::note In simple words
+Removing the reward model does not remove the risk. The model can still exploit gaps in the preference data.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -515,6 +539,9 @@ Direct methods do remove a model to train and host, PPO's instability, and the c
 
 Take-home. A company wants a support assistant built from an open 8B base model. They have about 50,000 past support conversations with customer ratings, two 24 GB GPUs, and three weeks. Write the post-training plan on one page: the stages, the data for each stage, the settings you start from, what you measure after each stage, and the three failure modes you guard against.
 
+:::note In simple words
+First teach the format from good example chats, then tune on preference pairs, and check at each stage with real evaluations.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

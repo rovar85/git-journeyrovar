@@ -25,7 +25,7 @@ On install Docker creates a **bridge** network (`docker0`, a Linux bridge like t
 
 ```setup
 docker rm -f $(docker ps -aq) 2>/dev/null
-docker network rm evnet backnet 2>/dev/null
+docker network rm manet backnet 2>/dev/null
 true
 ```
 
@@ -40,9 +40,9 @@ ip -brief addr show docker0 | awk '{print $1, $2}'
 On the **default** bridge, containers can reach each other only by IP. On a **user-defined** bridge, Docker runs an embedded **DNS server**: containers find each other by **name**. Always use your own network for multi-container apps.
 
 ```run
-docker network create evnet > /dev/null
-docker run -d --name db --network evnet busybox sh -c 'mkdir -p /www; echo "pretend SQL answer" > /www/index.html; httpd -f -p 80 -h /www' > /dev/null
-docker run -d --name web --network evnet busybox sleep 300 > /dev/null
+docker network create manet > /dev/null
+docker run -d --name db --network manet busybox sh -c 'mkdir -p /www; echo "pretend SQL answer" > /www/index.html; httpd -f -p 80 -h /www' > /dev/null
+docker run -d --name web --network manet busybox sleep 300 > /dev/null
 sleep 1
 docker exec web wget -q -O - http://db/
 docker exec web nslookup db 2>/dev/null | grep -E "^Name|^Address" | head -2 | sed 's/[0-9]*\.[0-9]*\.[0-9]*\.[0-9]*/<ip>/'
@@ -80,9 +80,9 @@ A typical app: `web` talks to `app`, `app` talks to `db`, but `web` must **not**
 docker network create backnet > /dev/null
 docker rm -f db web > /dev/null
 docker run -d --name db --network backnet busybox sleep 300 > /dev/null
-docker run -d --name app --network evnet busybox sleep 300 > /dev/null
+docker run -d --name app --network manet busybox sleep 300 > /dev/null
 docker network connect backnet app
-docker run -d --name web --network evnet busybox sleep 300 > /dev/null
+docker run -d --name web --network manet busybox sleep 300 > /dev/null
 sleep 1
 echo -n "app -> db:  "; docker exec app ping -c1 -W1 db > /dev/null 2>&1 && echo reachable || echo blocked
 echo -n "web -> app: "; docker exec web ping -c1 -W1 app > /dev/null 2>&1 && echo reachable || echo blocked
@@ -97,15 +97,15 @@ Network membership is your firewall between tiers. The same idea returns as **se
 $ docker exec -it web sh                     # get inside
 $ docker exec web nslookup db                # DNS working?
 $ docker exec web wget -qO- http://db:80/    # port reachable?
-$ docker network inspect evnet               # who is attached, which IPs
+$ docker network inspect manet               # who is attached, which IPs
 $ docker logs db                             # is the server even running
 ```
 
-All the tools from the Networking track (ping, nc, curl, dig) work the same way inside a container if they are in the image. Minimal images often lack them, so debug from a helper container attached to the same network (for example `docker run --rm -it --network evnet busybox sh`).
+All the tools from the Networking track (ping, nc, curl, dig) work the same way inside a container if they are in the image. Minimal images often lack them, so debug from a helper container attached to the same network (for example `docker run --rm -it --network manet busybox sh`).
 
 ```run
 docker rm -f web app db > /dev/null
-docker network rm evnet backnet
+docker network rm manet backnet
 docker network ls -q | wc -l
 ```
 

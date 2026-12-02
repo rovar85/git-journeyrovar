@@ -39,7 +39,7 @@ import ipaddress, itertools
 
 ORG_BLOCK = ipaddress.ip_network("10.64.0.0/12")           # the whole organisation's cloud space
 ONPREM = [ipaddress.ip_network(n) for n in ("10.1.0.0/16", "10.2.0.0/16", "192.168.0.0/16")]   # existing ranges to avoid
-REQUESTS = [("hub-prod", 20), ("hub-nonprod", 20), ("ev-prod", 18), ("ev-test", 20), ("sql-prod", 20), ("data-lake", 16), ("sandbox-1", 22), ("sandbox-2", 22)]
+REQUESTS = [("hub-prod", 20), ("hub-nonprod", 20), ("ma-prod", 18), ("ma-test", 20), ("sql-prod", 20), ("data-lake", 16), ("sandbox-1", 22), ("sandbox-2", 22)]
 
 allocated = {}
 free = [ORG_BLOCK]
@@ -104,13 +104,13 @@ cd ~/lab/cs
 cat > reach.py <<'EOF'
 # Each spoke attaches to the hub with a route table that lists the destinations it may reach.
 ROUTES = {
-    "ev-prod":   {"hub-shared", "sql-prod", "onprem"},
-    "sql-prod":  {"hub-shared", "ev-prod"},
-    "ev-test":   {"hub-shared", "sandbox-1"},       # allowed: test and sandbox may talk
-    "sandbox-1": {"hub-shared", "ev-test", "sql-prod"},    # a mistake: the sandbox can reach production SQL!
-    "hub-shared": {"ev-prod", "sql-prod", "ev-test", "sandbox-1", "onprem"},
+    "ma-prod":   {"hub-shared", "sql-prod", "onprem"},
+    "sql-prod":  {"hub-shared", "ma-prod"},
+    "ma-test":   {"hub-shared", "sandbox-1"},       # allowed: test and sandbox may talk
+    "sandbox-1": {"hub-shared", "ma-test", "sql-prod"},    # a mistake: the sandbox can reach production SQL!
+    "hub-shared": {"ma-prod", "sql-prod", "ma-test", "sandbox-1", "onprem"},
 }
-FORBIDDEN = [("sandbox-1", "sql-prod"), ("sandbox-1", "ev-prod"), ("ev-test", "sql-prod"), ("ev-test", "ev-prod")]   # policy: non-prod must never reach prod
+FORBIDDEN = [("sandbox-1", "sql-prod"), ("sandbox-1", "ma-prod"), ("ma-test", "sql-prod"), ("ma-test", "ma-prod")]   # policy: non-prod must never reach prod
 
 def can_reach(src, dst):
     """Direct routes only; a fuller model also follows transit paths through the hub and the firewall rules."""

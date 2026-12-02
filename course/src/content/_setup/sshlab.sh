@@ -10,7 +10,7 @@ for h in 1 2; do
 done
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
 cat > ~/.ssh/config <<'CFG'
-Host ev01
+Host ma01
     HostName 127.0.0.1
     Port 2222
     User student

@@ -31,19 +31,19 @@ Each instruction adds a layer. Common ones:
 
 ```setup
 docker rm -f $(docker ps -aq) 2>/dev/null
-docker rmi -f ev-web:1 ev-web:2 ev-web:3 2>/dev/null
+docker rmi -f ma-web:1 ma-web:2 ma-web:3 2>/dev/null
 docker builder prune -af > /dev/null 2>&1
-rm -rf ~/lab/ev-web
-mkdir -p ~/lab/ev-web
+rm -rf ~/lab/ma-web
+mkdir -p ~/lab/ma-web
 true
 ```
 
 ## Build a small web image
 
 ```run
-cd ~/lab/ev-web
+cd ~/lab/ma-web
 mkdir site
-echo "<h1>EV status page</h1>" > site/index.html
+echo "<h1>MA status page</h1>" > site/index.html
 cat > Dockerfile <<'EOF'
 FROM busybox:latest
 WORKDIR /www
@@ -52,17 +52,17 @@ ENV GREETING="hello"
 EXPOSE 80
 CMD ["httpd", "-f", "-p", "80", "-h", "/www"]
 EOF
-docker build -q -t ev-web:1 . | sed 's/sha256:.*/<image id>/'
-docker images ev-web --format '{{.Repository}}:{{.Tag}}'
+docker build -q -t ma-web:1 . | sed 's/sha256:.*/<image id>/'
+docker images ma-web --format '{{.Repository}}:{{.Tag}}'
 ```
 
 `docker build -t name:tag .` builds from the Dockerfile in `.` (the **build context**: all files sent to the daemon). Run it:
 
 ```run
-docker run -d --name ev-web -p 8090:80 ev-web:1 > /dev/null
+docker run -d --name ma-web -p 8090:80 ma-web:1 > /dev/null
 sleep 1
 curl -s http://localhost:8090/
-docker rm -f ev-web > /dev/null
+docker rm -f ma-web > /dev/null
 ```
 
 ## CMD versus ENTRYPOINT
@@ -70,16 +70,16 @@ docker rm -f ev-web > /dev/null
 `CMD` is a default the user can replace; `ENTRYPOINT` is the program itself and anything after the image name becomes its arguments.
 
 ```run
-cd ~/lab/ev-web
+cd ~/lab/ma-web
 cat > Dockerfile.echo <<'EOF'
 FROM busybox:latest
-ENTRYPOINT ["echo", "EV says:"]
+ENTRYPOINT ["echo", "MA says:"]
 CMD ["nothing"]
 EOF
-docker build -q -t ev-echo -f Dockerfile.echo . > /dev/null
-docker run --rm ev-echo
-docker run --rm ev-echo "restart indexing"
-docker rmi ev-echo > /dev/null
+docker build -q -t ma-echo -f Dockerfile.echo . > /dev/null
+docker run --rm ma-echo
+docker run --rm ma-echo "restart indexing"
+docker rmi ma-echo > /dev/null
 ```
 
 Use the **exec form** (JSON array `["x","y"]`) so the program is PID 1 and receives SIGTERM properly. The **shell form** (`CMD x y`) wraps it in `sh -c`, which often swallows signals.
@@ -89,7 +89,7 @@ Use the **exec form** (JSON array `["x","y"]`) so the program is PID 1 and recei
 Docker reuses a layer if the instruction and everything before it are unchanged. The moment one step changes, **it and all later steps rebuild**. So put things that change rarely (installing dependencies) **before** things that change often (your source code).
 
 ```run
-cd ~/lab/ev-web
+cd ~/lab/ma-web
 cat > Dockerfile <<'EOF'
 FROM busybox:latest
 WORKDIR /app
@@ -107,10 +107,10 @@ bstat() {
     /^#[0-9]+ CACHED/ { cached[$1]=1 }
     END { for (i=1;i<=n;i++) { id=order[i]; printf "%-7s%s\n", (cached[id] ? "CACHED" : "RAN"), substr(name[id],1,58) } }'
 }
-bstat -t ev-web:2
+bstat -t ma-web:2
 echo "=== change only the app code"
 echo 'echo "app v2"' > app.sh
-bstat -t ev-web:3
+bstat -t ma-web:3
 ```
 
 (`bstat` is a small helper that prints one line per build step: `CACHED` or `RAN`.) On the second build the `RUN` (dependency install) layer says **CACHED**; only the `COPY app.sh` step and later ones run again. If you had written `COPY . .` before `RUN`, every code edit would reinstall all dependencies. Try it yourself in the simulator:
@@ -124,7 +124,7 @@ bstat -t ev-web:3
 - **Multi-stage builds**: build in one stage, copy only the result into a tiny final image. Compilers and caches never reach production.
 
 ```run
-cd ~/lab/ev-web
+cd ~/lab/ma-web
 printf '.git\n*.log\n.env\n' > .dockerignore
 cat > Dockerfile.multi <<'EOF'
 # Stage 1: "build" (pretend this has compilers, test tools, large caches)
@@ -136,10 +136,10 @@ FROM busybox:latest
 COPY --from=build /artefact.txt /artefact.txt
 CMD ["cat", "/artefact.txt"]
 EOF
-docker build -q -t ev-multi -f Dockerfile.multi . > /dev/null
-docker run --rm ev-multi
-docker run --rm ev-multi ls /big-build-cache 2>&1 | tail -1
-docker rmi ev-multi > /dev/null
+docker build -q -t ma-multi -f Dockerfile.multi . > /dev/null
+docker run --rm ma-multi
+docker run --rm ma-multi ls /big-build-cache 2>&1 | tail -1
+docker rmi ma-multi > /dev/null
 ```
 
 The 3 MB junk file stayed in the build stage and never reached the final image.
@@ -149,11 +149,11 @@ The 3 MB junk file stayed in the build stage and never reached the final image.
 Anything you `COPY` or `RUN` into an image is in its layers forever, and `docker history` shows commands. Do not put passwords, keys or tokens in a Dockerfile. Pass them at run time, or use BuildKit **secret mounts** (`RUN --mount=type=secret,...`).
 
 ```run
-cd ~/lab/ev-web
+cd ~/lab/ma-web
 printf 'FROM busybox\nENV DB_PASSWORD=hunter2\n' > Dockerfile.leaky
-docker build -q -t ev-leaky -f Dockerfile.leaky . > /dev/null
-docker history ev-leaky --format '{{.CreatedBy}}' | grep -o 'DB_PASSWORD=[a-z0-9]*'
-docker rmi ev-leaky > /dev/null
+docker build -q -t ma-leaky -f Dockerfile.leaky . > /dev/null
+docker history ma-leaky --format '{{.CreatedBy}}' | grep -o 'DB_PASSWORD=[a-z0-9]*'
+docker rmi ma-leaky > /dev/null
 ```
 
 Anyone who can pull the image can read that. This is a real, common vulnerability.

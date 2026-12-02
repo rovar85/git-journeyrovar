@@ -75,11 +75,11 @@ echo "### 1. wrong command"
 docker run --name f1 busybox nosuchprogram 2>&1 | tail -1 | cut -c1-90
 docker inspect -f 'exit={{.State.ExitCode}}' f1
 echo "### 2. crashes on start: read the logs and exit code"
-docker run --name f2 busybox sh -c 'echo "FATAL: cannot open /etc/ev/evault.conf" >&2; exit 2'
+docker run --name f2 busybox sh -c 'echo "FATAL: cannot open /etc/ma/arcsvc.conf" >&2; exit 2'
 docker inspect -f 'exit={{.State.ExitCode}}' f2
 echo "### 3. fix by supplying the missing config"
-mkdir -p ~/lab/etc-ev && echo "ok=1" > ~/lab/etc-ev/evault.conf
-docker run --rm -v ~/lab/etc-ev:/etc/ev:ro busybox sh -c 'test -r /etc/ev/evault.conf && echo "config found, service would start"'
+mkdir -p ~/lab/etc-ma && echo "ok=1" > ~/lab/etc-ma/arcsvc.conf
+docker run --rm -v ~/lab/etc-ma:/etc/ma:ro busybox sh -c 'test -r /etc/ma/arcsvc.conf && echo "config found, service would start"'
 docker rm f1 f2 > /dev/null
 ```
 

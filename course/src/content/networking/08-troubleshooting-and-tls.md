@@ -58,39 +58,39 @@ pkill -f "[h]ttp.server 8077"
 
 ## TLS: what the padlock means
 
-**HTTPS** is HTTP inside **TLS**, which gives **encryption** (nobody on the path can read it) and **authentication** (you are really talking to that server). Authentication uses a **certificate**: a signed statement "this public key belongs to `ev01.corp.local`". The signer is a **certificate authority (CA)** that your machine already trusts. A client checks that the name matches, the dates are valid and the signature chains up to a trusted CA.
+**HTTPS** is HTTP inside **TLS**, which gives **encryption** (nobody on the path can read it) and **authentication** (you are really talking to that server). Authentication uses a **certificate**: a signed statement "this public key belongs to `ma01.corp.local`". The signer is a **certificate authority (CA)** that your machine already trusts. A client checks that the name matches, the dates are valid and the signature chains up to a trusted CA.
 
 Create a certificate yourself (self-signed: signed by itself, so nobody trusts it, but the structure is identical):
 
 ```run
-cd ~/lab && rm -f ev.key ev.crt
-openssl req -x509 -newkey rsa:2048 -nodes -keyout ev.key -out ev.crt -days 365 \
-  -subj "/CN=ev01.corp.local" -addext "subjectAltName=DNS:ev01.corp.local" 2>/dev/null
-openssl x509 -in ev.crt -noout -subject -issuer -ext subjectAltName | sed 's/^ *//'
-openssl x509 -in ev.crt -noout -dates | sed 's/=.*20/=...20/' | cut -c1-12
-stat -c '%a %n' ev.key ev.crt
+cd ~/lab && rm -f ma.key ma.crt
+openssl req -x509 -newkey rsa:2048 -nodes -keyout ma.key -out ma.crt -days 365 \
+  -subj "/CN=ma01.corp.local" -addext "subjectAltName=DNS:ma01.corp.local" 2>/dev/null
+openssl x509 -in ma.crt -noout -subject -issuer -ext subjectAltName | sed 's/^ *//'
+openssl x509 -in ma.crt -noout -dates | sed 's/=.*20/=...20/' | cut -c1-12
+stat -c '%a %n' ma.key ma.crt
 ```
 
 `subject` is who the certificate is for, `issuer` who signed it (the same here, hence self-signed), `subjectAltName` the names it is valid for, and the **expiry date** is the thing that causes many outages. Serve it and see the client's reaction:
 
 ```run
 cd ~/lab
-openssl s_server -quiet -accept 8443 -cert ev.crt -key ev.key -www > /dev/null 2>&1 &
+openssl s_server -quiet -accept 8443 -cert ma.crt -key ma.key -www > /dev/null 2>&1 &
 sleep 1
 echo "-- strict client (does not trust the signer):"
 curl -s -m 3 https://127.0.0.1:8443/ -o /dev/null -w "%{http_code}\n" 2>&1 | head -1
 curl -sS -m 3 https://127.0.0.1:8443/ -o /dev/null 2>&1 | grep -o "certificate[^,]*\|SSL certificate problem[^(]*" | head -1
-echo "-- client told to trust this certificate, but name mismatch (IP, not ev01.corp.local):"
-curl -sS -m 3 --cacert ev.crt https://127.0.0.1:8443/ -o /dev/null 2>&1 | head -1
+echo "-- client told to trust this certificate, but name mismatch (IP, not ma01.corp.local):"
+curl -sS -m 3 --cacert ma.crt https://127.0.0.1:8443/ -o /dev/null 2>&1 | head -1
 echo "-- client trusting it and using the right name:"
-curl -s -m 3 --cacert ev.crt --resolve ev01.corp.local:8443:127.0.0.1 https://ev01.corp.local:8443/ -o /dev/null -w "HTTP %{http_code}\n"
+curl -s -m 3 --cacert ma.crt --resolve ma01.corp.local:8443:127.0.0.1 https://ma01.corp.local:8443/ -o /dev/null -w "HTTP %{http_code}\n"
 pkill -f "[o]penssl s_server"
 ```
 
 Three different results from one server: untrusted issuer, name mismatch, success. Real-world TLS errors are almost always one of: **expired**, **wrong name**, **untrusted/incomplete chain**, or a **clock that is wrong**. Check with `openssl x509 -in cert.crt -noout -dates` or, against a live server, `openssl s_client -connect host:443 -servername host`.
 
 :::tip Keep your private key private
-`ev.key` is `600` for a reason. Anyone with it can impersonate the server. Never commit keys to Git; use a secrets manager (the Terraform and Jenkins tracks return to this).
+`ma.key` is `600` for a reason. Anyone with it can impersonate the server. Never commit keys to Git; use a secrets manager (the Terraform and Jenkins tracks return to this).
 :::
 
 <!-- deeper -->
@@ -99,7 +99,7 @@ Three different results from one server: untrusted issuer, name mismatch, succes
 Check the expiry date of the certificate the server actually presents:
 
 ```term
-$ echo | openssl s_client -connect ev.corp.local:443 -servername ev.corp.local 2>/dev/null | openssl x509 -noout -dates -subject -issuer
+$ echo | openssl s_client -connect ma.corp.local:443 -servername ma.corp.local 2>/dev/null | openssl x509 -noout -dates -subject -issuer
 notBefore=Jan  5 00:00:00 2025 GMT
 notAfter=Jan  5 00:00:00 2026 GMT
 ```
@@ -108,7 +108,7 @@ notAfter=Jan  5 00:00:00 2026 GMT
 
 ```run
 cd ~/lab
-openssl req -x509 -newkey rsa:2048 -nodes -keyout t.key -out t.crt -days 1 -subj "/CN=ev01.corp.local" -addext "subjectAltName=DNS:ev01.corp.local" 2>/dev/null
+openssl req -x509 -newkey rsa:2048 -nodes -keyout t.key -out t.crt -days 1 -subj "/CN=ma01.corp.local" -addext "subjectAltName=DNS:ma01.corp.local" 2>/dev/null
 echo "valid for the next 24h?  $(openssl x509 -in t.crt -noout -checkend 86400 >/dev/null && echo yes || echo 'no: expires within 24h')"
 echo "valid for the next 2 days? $(openssl x509 -in t.crt -noout -checkend 172800 >/dev/null && echo yes || echo 'no: expires within 2 days')"
 openssl x509 -in t.crt -noout -ext subjectAltName | tail -1 | sed 's/^ *//'
@@ -134,7 +134,7 @@ rm -f t.key t.crt
 :::
 
 :::try Your turn
-Users see "certificate expired" for the EV web app but the server has been fine for months. Which command checks the expiry date, and what two other TLS problems would you rule out?
+Users see "certificate expired" for the MA web app but the server has been fine for months. Which command checks the expiry date, and what two other TLS problems would you rule out?
 :::
 
 :::quiz

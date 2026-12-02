@@ -20,7 +20,7 @@ Without version control you end up with `script_final.sh`, `script_final2.sh`, `
 git config --global user.name "Rohan Student"
 git config --global user.email "student@example.com"
 git config --global init.defaultBranch main
-rm -rf ~/lab/ev-tools
+rm -rf ~/lab/ma-tools
 true
 ```
 
@@ -35,20 +35,20 @@ true
 ## Make a repository and a first commit
 
 ```run
-mkdir -p ~/lab/ev-tools && cd ~/lab/ev-tools
+mkdir -p ~/lab/ma-tools && cd ~/lab/ma-tools
 git init
 echo "#!/bin/bash" > check.sh
-echo 'echo "checking EV01"' >> check.sh
+echo 'echo "checking MA01"' >> check.sh
 git status --short
 ```
 
 `??` means "untracked": Git sees the file but is not recording it yet.
 
 ```run
-cd ~/lab/ev-tools
+cd ~/lab/ma-tools
 git add check.sh
 git status --short
-git commit -m "Add EV check script"
+git commit -m "Add MA check script"
 git log --format='%s (%an)'
 ```
 
@@ -57,7 +57,7 @@ git log --format='%s (%an)'
 ## The edit, review, commit loop
 
 ```run
-cd ~/lab/ev-tools
+cd ~/lab/ma-tools
 echo 'echo "checking SQL01"' >> check.sh
 git status --short
 git diff
@@ -66,7 +66,7 @@ git diff
 `M` is "modified". `git diff` shows what changed (lines starting with `+` were added, `-` removed). Always read your diff before committing.
 
 ```run
-cd ~/lab/ev-tools
+cd ~/lab/ma-tools
 git add check.sh
 git diff --staged --stat
 git commit -m "Also check SQL01"
@@ -94,7 +94,7 @@ A message is a note to your future self at 2am. Say **what and why**, in the imp
 Some files must never be committed: logs, build output, local settings and above all **secrets** (passwords, keys, tokens). List patterns in `.gitignore`:
 
 ```run
-cd ~/lab/ev-tools
+cd ~/lab/ma-tools
 printf '*.log\n.env\nbuild/\n' > .gitignore
 echo "DB_PASSWORD=hunter2" > .env
 echo "noise" > run.log
@@ -108,7 +108,7 @@ git status --short | wc -l
 ## Looking at the past
 
 ```run
-cd ~/lab/ev-tools
+cd ~/lab/ma-tools
 git log -p --format='--- commit: %s' -- check.sh | head -12
 git show HEAD~2:check.sh
 ```
@@ -122,7 +122,7 @@ git show HEAD~2:check.sh
 git config --global user.name "Rohan Student"; git config --global user.email "student@example.com"; git config --global init.defaultBranch main
 rm -rf ~/lab/backup-tool && mkdir ~/lab/backup-tool && cd ~/lab/backup-tool && git init -q
 printf '#!/bin/bash\necho "backup start"\n' > backup.sh && git add . && git commit -q -m "Add backup script skeleton"
-echo 'tar -czf /tmp/ev.tar.gz /opt/ev' >> backup.sh && git commit -q -am "Archive the EV folder"
+echo 'tar -czf /tmp/ma.tar.gz /opt/ma' >> backup.sh && git commit -q -am "Archive the MA folder"
 echo 'echo "backup done"' >> backup.sh && git commit -q -am "Print a completion message"
 echo "--- which commit introduced the tar line?"
 git log -S"tar -czf" --format='%s'

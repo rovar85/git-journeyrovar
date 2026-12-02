@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 A ten class classifier trains for many epochs, and the cross-entropy loss sits at about 2.3 the whole time, on training data and on validation data. Nothing crashes. What does that number tell you, and in which order do you debug?
 
+:::note In simple words
+A loss of 2.3 with ten classes is exactly what a model gets by guessing all classes equally. It is not learning anything yet, so check the data and the training loop.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -76,6 +79,9 @@ for step in range(50):
 
 The loss falls for a few steps and then swings up and down. Read the loop, name the bug, explain the mechanism, and say where the fix goes.
 
+:::note In simple words
+The code forgets to clear old gradients, so each step pushes with the sum of every past push. The steps grow and the loss swings.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -129,6 +135,9 @@ Gradient accumulation across several small batches emulates one large batch: run
 
 You are about to launch a multi-day training run on a new architecture with a new data pipeline. Design a check that runs in about 30 seconds and must pass before the run starts. List the classes of bugs it catches and the ones it does not.
 
+:::note In simple words
+Before a long run, train on one tiny batch. If the model cannot even memorise that, something in the setup is broken.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -184,6 +193,9 @@ Run it at startup on a fixed batch, assert the final loss is below the threshold
 
 After a few hundred steps at a high learning rate, a ReLU network's loss stops falling. You log the activations after each ReLU, and in two layers more than half of them are exactly zero on every batch. Explain what happened to those units, why they cannot come back on their own, and what you change.
 
+:::note In simple words
+A "dead" ReLU unit outputs zero for every input, so it never receives a learning signal and never recovers. It is not just quiet; it is stuck.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -234,6 +246,9 @@ Some zeros are normal; ReLU is meant to be sparse. Count, over a large sample, t
 
 A transformer recipe starts the learning rate at zero and ramps it linearly up to the peak during the first steps, then decays it with a cosine. A teammate wants to start at the peak to save those steps. Explain what the ramp protects, how long it should be, and how to write it down so the recipe scales to a longer run.
 
+:::note In simple words
+At the very start, the model and optimizer know almost nothing, so big steps can wreck it. Warmup starts with small steps and speeds up gradually.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -287,6 +302,9 @@ Log the gradient norm next to the learning rate at each step. In a well tuned wa
 
 A transformer with Kaiming-initialized weights trains without trouble at 20 layers and diverges at 126 layers with the same recipe. Nothing else changed. Explain why depth breaks it even with a variance preserving initialization, and what the GPT-2 style fix does.
 
+:::note In simple words
+Each residual block adds more signal on top of the old one, so the signal keeps growing with depth. Scaling down each block's output keeps it steady.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -342,6 +360,9 @@ Push random tokens through the untrained model and log the residual stream magni
 
 A team ports a vision training recipe to a transformer and keeps batch normalization. Training is unstable, and text generation with one sequence at a time produces garbage. Explain why transformers use layer normalization instead, and when you would go a step further to RMSNorm.
 
+:::note In simple words
+Batch normalisation depends on which examples share the batch, which breaks with small or single examples. Normalising each token on its own features avoids that.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -389,6 +410,9 @@ The first published explanation, internal covariate shift, has been shown to be 
 
 A run trains for hours with a smooth loss. Then, within three logging intervals, the loss jumps, becomes inf, and every value after that is NaN. The same recipe worked on a smaller model. Give your ranked list of causes, the evidence that separates them, and the changes that keep it from happening again.
 
+:::note In simple words
+A run that suddenly blows up late was usually hit by one step that was too big. Lower the peak learning rate and clip very large gradients.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -443,6 +467,9 @@ A clean run that dies late is almost always an oversized update: the peak learni
 
 You inherit a model with no known good learning rate and a compute budget of a few hours. Design the procedure that picks the peak learning rate and the schedule for the run, and say what you log to defend the choice.
 
+:::note In simple words
+Try a fast sweep of learning rates, see where the loss falls fastest, then pick a rate a bit below that and decay it smoothly over the run.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -504,6 +531,9 @@ The optimizers lesson's fallback: AdamW at 3e-4 with weight decay 0.01 for an un
 
 Take-home. Implement a learning rate schedule as one function of the step: a linear ramp from zero to a peak, a cosine decay from the peak to a floor, and a fixed floor after the last step. Deliver tests that pin the value at every boundary, prove the curve has no jumps, and show that a resumed run lands on the right value. Describe your design and your tests.
 
+:::note In simple words
+The schedule is three pieces: ramp up, smooth slow-down, then hold at a floor. Test the exact boundary steps so nothing jumps.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

@@ -2,7 +2,7 @@
 track: windows
 title: Windows Server administration with PowerShell
 short: Windows admin
-sub: Services, event logs, the registry, scheduled tasks, remoting, Active Directory and SQL Server: the daily toolbox for an EV environment.
+sub: Services, event logs, the registry, scheduled tasks, remoting, Active Directory and SQL Server: the daily toolbox for an MA environment.
 ---
 
 :::note Example (not run here)
@@ -11,14 +11,14 @@ Everything in this lesson uses Windows-only features (services, event log, regis
 
 ## Services
 
-Windows runs background programs as **services** (the Linux track's systemd units). EV has several (Indexing, Storage, Admin, Task Controller...).
+Windows runs background programs as **services** (the Linux track's systemd units). MA has several (Indexing, Storage, Admin, Task Controller...).
 
 ```powershell
-Get-Service *Enterprise* , *EV*                    # list by name pattern
-Get-Service -Name EnterpriseVaultIndexingService | Select-Object Name, Status, StartType
-Restart-Service -Name EnterpriseVaultIndexingService -WhatIf      # rehearse
-Stop-Service  -Name EnterpriseVaultIndexingService
-Set-Service   -Name EnterpriseVaultIndexingService -StartupType Automatic
+Get-Service *Enterprise* , *MA*                    # list by name pattern
+Get-Service -Name AcmeMailArchiveIndexingService | Select-Object Name, Status, StartType
+Restart-Service -Name AcmeMailArchiveIndexingService -WhatIf      # rehearse
+Stop-Service  -Name AcmeMailArchiveIndexingService
+Set-Service   -Name AcmeMailArchiveIndexingService -StartupType Automatic
 Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' }   # should be running but is not
 ```
 
@@ -41,8 +41,8 @@ Get-WinEvent -LogName Application -MaxEvents 20 |
     Where-Object { $_.LevelDisplayName -eq 'Error' } |
     Select-Object TimeCreated, ProviderName, Id, Message
 
-# Events in the last hour from the EV providers
-Get-WinEvent -FilterHashtable @{ LogName='Application'; ProviderName='Enterprise Vault'; StartTime=(Get-Date).AddHours(-1) }
+# Events in the last hour from the MA providers
+Get-WinEvent -FilterHashtable @{ LogName='Application'; ProviderName='Acme MailArchive'; StartTime=(Get-Date).AddHours(-1) }
 
 # Failed logons (needs elevation): event ID 4625 in the Security log
 Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4625 } -MaxEvents 10
@@ -68,7 +68,7 @@ These map directly to the Linux and Networking tracks: `top`, `df -h`, `vmstat`,
 The registry is a hierarchical settings store, exposed as drives `HKLM:` and `HKCU:`:
 
 ```powershell
-Get-ItemProperty 'HKLM:\SOFTWARE\KVS\Enterprise Vault\Install' | Select-Object InstallPath, Version
+Get-ItemProperty 'HKLM:\SOFTWARE\KVS\Acme MailArchive\Install' | Select-Object InstallPath, Version
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\Contoso\Tool' -Name Retries -Value 5
 New-Item -Path 'HKLM:\SOFTWARE\Contoso\Tool' -Force
 ```
@@ -78,10 +78,10 @@ Take a backup (`reg export`) before changing the registry on a production server
 ## Scheduled tasks (Windows cron)
 
 ```powershell
-$action  = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-File C:\Scripts\Check-EV.ps1'
+$action  = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-File C:\Scripts\Check-MA.ps1'
 $trigger = New-ScheduledTaskTrigger -Daily -At 02:30
-Register-ScheduledTask -TaskName 'EV nightly check' -Action $action -Trigger $trigger -User 'CORP\svc-evcheck' -Password $pw
-Get-ScheduledTask -TaskName 'EV nightly check' | Get-ScheduledTaskInfo
+Register-ScheduledTask -TaskName 'MA nightly check' -Action $action -Trigger $trigger -User 'CORP\svc-macheck' -Password $pw
+Get-ScheduledTask -TaskName 'MA nightly check' | Get-ScheduledTaskInfo
 ```
 
 Scheduled tasks need their script to be **idempotent**, write a log, and return a meaningful exit code.
@@ -92,11 +92,11 @@ Scheduled tasks need their script to be **idempotent**, write a log, and return 
 
 ```powershell
 Enable-PSRemoting -Force                                   # once, on each target
-Invoke-Command -ComputerName EV01, EV02, SQL01 -ScriptBlock {
-    Get-Service -Name 'MSSQLSERVER','EnterpriseVault*' -ErrorAction SilentlyContinue |
+Invoke-Command -ComputerName MA01, MA02, SQL01 -ScriptBlock {
+    Get-Service -Name 'MSSQLSERVER','AcmeMailArchive*' -ErrorAction SilentlyContinue |
         Select-Object Name, Status
 } | Select-Object PSComputerName, Name, Status
-Enter-PSSession -ComputerName EV01                         # interactive session (like ssh)
+Enter-PSSession -ComputerName MA01                         # interactive session (like ssh)
 ```
 
 Results come back as objects tagged with `PSComputerName`. Remoting uses Kerberos in a domain. Ansible's Windows support uses the same WinRM channel (Ansible track, lesson 6).
@@ -106,22 +106,22 @@ Results come back as objects tagged with `PSComputerName`. Remoting uses Kerbero
 ```powershell
 Import-Module ActiveDirectory
 Get-ADUser -Filter "Name -like 'svc-ev*'" -Properties LastLogonDate, PasswordLastSet | Select-Object Name, Enabled, LastLogonDate
-Get-ADGroupMember 'EV-Admins' | Select-Object Name, SamAccountName
+Get-ADGroupMember 'MA-Admins' | Select-Object Name, SamAccountName
 Search-ADAccount -LockedOut
 
 Import-Module SqlServer
 Invoke-Sqlcmd -ServerInstance SQL01 -Query "SELECT name, state_desc FROM sys.databases" | Format-Table
-Backup-SqlDatabase -ServerInstance SQL01 -Database EVDirectory -BackupFile D:\Backup\EVDirectory.bak
+Backup-SqlDatabase -ServerInstance SQL01 -Database MADirectory -BackupFile D:\Backup\MADirectory.bak
 ```
 
-For an EV estate, AD identities (service accounts, groups) and SQL databases are central: a locked service account or a database in `RECOVERY_PENDING` state explains many outages. Use **least privilege** service accounts, **group managed service accounts (gMSA)** where possible so passwords are managed automatically, and never store passwords in scripts: use `Get-Credential`, the **SecretManagement** module, or a vault.
+For an MA estate, AD identities (service accounts, groups) and SQL databases are central: a locked service account or a database in `RECOVERY_PENDING` state explains many outages. Use **least privilege** service accounts, **group managed service accounts (gMSA)** where possible so passwords are managed automatically, and never store passwords in scripts: use `Get-Credential`, the **SecretManagement** module, or a vault.
 
 ## Patching, firewall, certificates
 
 ```powershell
 Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5            # installed updates
 Get-NetFirewallRule -DisplayName 'SQL*' | Select-Object DisplayName, Enabled, Direction, Action
-New-NetFirewallRule -DisplayName 'EV Admin 8080' -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow
+New-NetFirewallRule -DisplayName 'MA Admin 8080' -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow
 Get-ChildItem Cert:\LocalMachine\My | Where-Object NotAfter -lt (Get-Date).AddDays(30) | Select-Object Subject, NotAfter    # certs expiring soon
 ```
 
@@ -136,16 +136,16 @@ Windows servers can be built and kept in a known state with code, the same philo
 - **Terraform** to create the VMs; **Packer** to build golden images; **Chocolatey** or **winget** for packages.
 
 ```yaml:win.yml (Example, not run here)
-- hosts: evservers
+- hosts: maservers
   tasks:
     - name: Ensure the indexing service starts automatically and is running
       ansible.windows.win_service:
-        name: EnterpriseVaultIndexingService
+        name: AcmeMailArchiveIndexingService
         start_mode: auto
         state: started
     - name: Open the admin port
       community.windows.win_firewall_rule:
-        name: EV Admin
+        name: MA Admin
         localport: 8080
         protocol: tcp
         action: allow
@@ -154,11 +154,11 @@ Windows servers can be built and kept in a known state with code, the same philo
         enabled: true
 ```
 
-## A health-check script you could run on EV servers
+## A health-check script you could run on MA servers
 
-```powershell:Check-EV.ps1 (Example, not run here)
+```powershell:Check-MA.ps1 (Example, not run here)
 [CmdletBinding()]
-param([string[]]$Server = @('EV01','EV02'))
+param([string[]]$Server = @('MA01','MA02'))
 $ErrorActionPreference = 'Stop'
 
 $results = Invoke-Command -ComputerName $Server -ScriptBlock {

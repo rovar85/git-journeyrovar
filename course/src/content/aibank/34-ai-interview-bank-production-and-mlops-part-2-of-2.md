@@ -17,6 +17,9 @@ Try each question first, then open the answer. The flashcards in the Study view 
 
 After a routine upgrade of the tracing SDK, the token usage panels show zero for every model, while request counts and latency panels look normal. Nothing else was deployed. Where do you look first?
 
+:::note In simple words
+After an upgrade the tracing attribute names changed, so the dashboard found nothing. Update the names.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -65,6 +68,9 @@ The capstone's tests assert that the canonical attributes are present on emitted
 
 Your service makes more than a million model calls a day. Keeping every trace now costs more than the model calls themselves. Design a retention policy that keeps the traces you will need during an incident and drops the rest.
 
+:::note In simple words
+Keep every error and expensive trace, and only a small sample of the successful ones.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -123,6 +129,9 @@ Spans go to a columnar store for queries, and raw events go to object storage fo
 
 An incident triage agent proposes a root cause for every alert. The on-call team stopped trusting it after several confident wrong answers. Which pattern from the SRE lesson raises the trust in its output, and what does the team do when the pattern says the agent is unsure?
 
+:::note In simple words
+Run two models on the same problem. If they disagree, the system admits it is unsure and asks a human.
+:::
 :::note How to answer it
 Define it in one plain sentence, explain how it works in two or three steps, give one concrete example from a real system, then name one limit or common confusion. Working level: show how it works in practice and how you have used or would use it.
 :::
@@ -173,6 +182,9 @@ Two models that share training data can agree and be wrong together. Agreement r
 
 A regression ships. One of your prompts starts to leak fake customer identifiers in about one answer in a hundred. Design the observability pipeline so that an alert reaches a person within five minutes of the first bad answer, and say what each stage adds to that clock.
 
+:::note In simple words
+Check every model output quickly for leaked secrets and alert within minutes.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -230,6 +242,9 @@ The capstone's regression probe injects a bug that leaks fake identifiers in one
 
 Your agent uses three tool servers over the MCP protocol. Two of them speak streamable HTTP, and one runs as a local subprocess over stdio. Design how a single trace id reaches all three, and say what each server has to do when it arrives.
 
+:::note In simple words
+Pass the trace ID along to every tool server so the whole request shows up as one connected trace.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -285,6 +300,9 @@ One waterfall: the agent step, the tool call, the server's work. A hang appears 
 
 Your team must choose an observability stack for a new model service. Half the team wants an all-in-one platform with evals, prompt versions and session replays. The other half wants a thin gateway that records every call and nothing more. How do you decide, and which pattern lets you avoid the choice?
 
+:::note In simple words
+Choose a monitoring stack by your framework, licence, budget and hosting needs, preferring open standards.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -363,6 +381,9 @@ A colleague opens a review that adds tracing to the agent. The branch emits this
 }
 ```
 
+:::note In simple words
+A good span has the right kind, a parent, current attribute names and the key fields. Review each.
+:::
 :::note How to answer it
 Say what the code is meant to do, walk through it line by line out loud, point to the bug or the risky line, and state the fix and a test that would have caught it. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -413,6 +434,9 @@ The GenAI conventions are still marked as in development, and they have renamed 
 
 You run a canary for a new model. The team wants a rule that stops the rollout when the canary and the baseline differ on any metric. Design the gates so that they catch a real regression and let a healthy rollout through.
 
+:::note In simple words
+Set canary alarms relative to normal levels, with some tolerance, so random noise does not stop the rollout.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -469,6 +493,9 @@ A halt is only useful when the rollback is fast. Keep the traffic share in a pol
 
 A product manager reads the experiment dashboard every morning and wants to end the test on the first day the variant looks significant. Twenty other experiments run this quarter under the same plan. What is wrong with it, and what do you offer instead?
 
+:::note In simple words
+Peeking at results every day and stopping at the first good day makes chance look like success. Decide the sample size first.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -519,6 +546,9 @@ A sample ratio mismatch check catches a broken assignment before you read any re
 
 During a provider slowdown, the provider began to return rate-limit errors. Within minutes your own service ran out of memory and crashed, although your incoming traffic had not changed. Reconstruct what happened, and fix the retry policy.
 
+:::note In simple words
+Retrying every slow call piled up waiting requests until the service ran out of memory. Limit retries and fail fast.
+:::
 :::note How to answer it
 Say what you would check first and why, narrow it down with evidence (logs, metrics, a small reproduction) instead of guessing, name the most likely cause, the fix, and how you would stop it happening again. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -582,6 +612,9 @@ The chaos lesson's first model-specific experiment injects a provider rate-limit
 
 A vendor demo shows an operations agent that repairs incidents on its own. Your director asks which actions you would let such an agent take on the model service without a person in the loop. Draw the line and defend it.
 
+:::note In simple words
+Let the agent do only small, pre-approved, reversible fixes on its own; anything else needs a human.
+:::
 :::note How to answer it
 Pick a side in your first sentence, give the two strongest reasons, say when you would choose the other option, and how you would check the decision with data. Senior level: add trade-offs, failure modes and numbers.
 :::
@@ -637,6 +670,9 @@ The architecture is a supervisor over log, metric and runbook agents, a hypothes
 
 You run a chaos experiment in production. One model provider returns rate-limit errors for part of the fleet, so that you can watch the fallback. Alerts start to fire while it runs. Design the safety plane that keeps this from turning into an incident, and explain how on-call tells an experiment failure from a natural one.
 
+:::note In simple words
+Run chaos experiments with automatic stop rules, a small blast radius and an easy rollback.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -694,6 +730,9 @@ Choose a share of the fleet small enough that the fallback capacity on the other
 
 Take-home. You receive a candidate model, a baseline model, and one week of production request logs with the latency, the token counts and the user feedback of each request. Deliver a rollout plan and a simulator that executes it: a shadow phase, a canary ramp with gates, and a rollback. Inject at least two regressions and show where the plan halts for each one. The logs hold user feedback only for the responses that users saw, so state how the simulator produces feedback for the candidate.
 
+:::note In simple words
+Practise the rollout plan in a simulator first: replay logs and check that the gates stop bad releases.
+:::
 :::note How to answer it
 Clarify the scope and what done means, explain your plan before the details, show the result and how you tested it, and list what you would improve with more time. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::
@@ -746,6 +785,9 @@ The gate evaluation code and the noise-floor measurement become the checks of th
 
 A model trained on your logs, GPU temperatures and error patterns predicts most outages ten to fifteen minutes before they happen. The team wants to ship it as a dashboard panel. Design what the system does with a prediction, and defend the design.
 
+:::note In simple words
+A prediction is useless unless it triggers an action, such as paging someone or scaling up.
+:::
 :::note How to answer it
 Restate the goal and constraints (users, scale, latency, budget), sketch the main parts and the data flow, then go deep on the riskiest part, and finish with trade-offs, how you would measure success and how it fails. Staff level: add impact across teams, cost, risk and how you would roll it out.
 :::

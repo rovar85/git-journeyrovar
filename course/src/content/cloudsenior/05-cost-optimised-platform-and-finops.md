@@ -47,8 +47,8 @@ SIZES = {"large": (2, 0.10), "xlarge": (4, 0.20), "2xlarge": (8, 0.40), "4xlarge
 def series(base, spike):                                        # two weeks of hourly CPU utilisation (% of the current size)
     return [min(100, max(1, random.gauss(base, base * 0.25) + (spike if random.random() < 0.02 else 0))) for _ in range(24 * 14)]
 
-FLEET = {"ev-index-01": ("4xlarge", series(18, 40)), "ev-index-02": ("4xlarge", series(16, 35)),
-         "ev-web-01": ("2xlarge", series(9, 30)), "sql-main": ("4xlarge", series(62, 25)), "build-agent": ("xlarge", series(55, 40))}
+FLEET = {"ma-index-01": ("4xlarge", series(18, 40)), "ma-index-02": ("4xlarge", series(16, 35)),
+         "ma-web-01": ("2xlarge", series(9, 30)), "sql-main": ("4xlarge", series(62, 25)), "build-agent": ("xlarge", series(55, 40))}
 
 def p(v, q): s = sorted(v); return s[min(len(s) - 1, int(q * len(s)))]
 total_now = total_new = 0
@@ -67,7 +67,7 @@ EOF
 python3 rightsize.py
 ```
 
-Read the output closely: `ev-index-01` can shrink, `ev-index-02` and `ev-web-01` have rare spikes that justify keeping their size (or autoscaling), and **`build-agent` is undersized** (its p99 is 88%), so its "saving" is negative. **Rightsizing goes both ways**: the goal is the right size, not the smallest one.
+Read the output closely: `ma-index-01` can shrink, `ma-index-02` and `ma-web-01` have rare spikes that justify keeping their size (or autoscaling), and **`build-agent` is undersized** (its p99 is 88%), so its "saving" is negative. **Rightsizing goes both ways**: the goal is the right size, not the smallest one.
 
 Rules that make rightsizing safe: use **percentiles over at least two weeks** (include month-end and batch cycles), consider **memory, I/O and network** (CPU alone misleads), keep **headroom**, change **in production only with SLO monitoring and a rollback**, and prefer **autoscaling** over a large fixed size for variable load. The provider's own advisor tools (from my knowledge: AWS Compute Optimizer, Azure Advisor, Google recommender) automate the data gathering; you still own the decision.
 
@@ -163,7 +163,7 @@ random.seed(12)
 # 30 days of cost lines: (day, resource, cost, owner tag or None)
 lines = []
 for day in range(30):
-    for res, base, owner in (("ev-prod-vms", 900, "ev-team"), ("archive-storage", 500, "ev-team"), ("sql", 700, "dba"), ("shared-net", 300, "platform"), ("mystery-1", 150, None)):
+    for res, base, owner in (("ma-prod-vms", 900, "ma-team"), ("archive-storage", 500, "ma-team"), ("sql", 700, "dba"), ("shared-net", 300, "platform"), ("mystery-1", 150, None)):
         lines.append((day, res, base * random.uniform(0.95, 1.05), owner))
     lines.append((day, "gpu-experiment", 1800 if day >= 24 else 80, "ml-team"))       # something starts burning money on day 24
 
@@ -190,7 +190,7 @@ Real services do this better (**per-service and per-tag anomaly detection**, bud
 
 The big numbers are often **design choices**, not discounts:
 
-- **Storage lifecycle**: move cold data to cheaper tiers automatically (for an archive like Enterprise Vault the bulk of the bytes are cold: tiering and compression matter more than VM size).
+- **Storage lifecycle**: move cold data to cheaper tiers automatically (for an archive like Acme MailArchive the bulk of the bytes are cold: tiering and compression matter more than VM size).
 - **Data transfer**: cross-region and internet egress costs add up; keep chatty services in the same zone, use private connectivity and CDNs deliberately.
 - **Right architecture for the load**: serverless for spiky, scheduled start and stop for non-production, autoscaling for variable tiers (Q2).
 - **Managed services versus self-run**: include **people cost**.

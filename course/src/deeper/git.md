@@ -5,7 +5,7 @@
 git config --global user.name "Rohan Student"; git config --global user.email "student@example.com"; git config --global init.defaultBranch main
 rm -rf ~/lab/backup-tool && mkdir ~/lab/backup-tool && cd ~/lab/backup-tool && git init -q
 printf '#!/bin/bash\necho "backup start"\n' > backup.sh && git add . && git commit -q -m "Add backup script skeleton"
-echo 'tar -czf /tmp/ev.tar.gz /opt/ev' >> backup.sh && git commit -q -am "Archive the EV folder"
+echo 'tar -czf /tmp/ev.tar.gz /opt/ev' >> backup.sh && git commit -q -am "Archive the MA folder"
 echo 'echo "backup done"' >> backup.sh && git commit -q -am "Print a completion message"
 echo "--- which commit introduced the tar line?"
 git log -S"tar -czf" --format='%s'

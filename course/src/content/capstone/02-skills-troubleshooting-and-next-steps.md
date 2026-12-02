@@ -14,7 +14,7 @@ sub: Troubleshoot an incident across every layer, check your skills, and plan th
 
 ## The scenario
 
-**09:05: "Users cannot search the EV archive."** There is no single answer, so you work down the stack, using what each track taught. The method is always the same: **symptom, hypothesis, test, narrow down, fix, verify, write it up.**
+**09:05: "Users cannot search the MA archive."** There is no single answer, so you work down the stack, using what each track taught. The method is always the same: **symptom, hypothesis, test, narrow down, fix, verify, write it up.**
 
 ## A layered runbook
 
@@ -35,23 +35,23 @@ Mistakes to avoid: changing many things at once; skipping the "what changed?" qu
 
 ### Walk through it: indexing stopped
 
-The EV indexing log (from the Linux track) says `Name resolution failed for SQL01` and aborted tasks. Reason it through, then run the first checks on the lab's own pretend server tree:
+The MA indexing log (from the Linux track) says `Name resolution failed for SQL01` and aborted tasks. Reason it through, then run the first checks on the lab's own pretend server tree:
 
-@setup evlab
+@setup malab
 
 ```run
 cd ~/lab
 echo "1) What does the log say, and when did it start?"
-grep -E "ERROR" ev/logs/indexing.log | head -3
+grep -E "ERROR" ma/logs/indexing.log | head -3
 echo
 echo "2) How often per hour (is it constant or since a change)?"
-grep ERROR ev/logs/indexing.log | awk '{print substr($2,1,2)":00"}' | sort | uniq -c
+grep ERROR ma/logs/indexing.log | awk '{print substr($2,1,2)":00"}' | sort | uniq -c
 echo
 echo "3) Name or network? Resolve it the way the application would, then test the port"
 getent hosts SQL01 || echo "   -> the name SQL01 does not resolve on this machine: a DNS or hosts-file problem, not SQL Server itself"
 echo
 echo "4) What changed? (the config file the service reads)"
-cat ev/config/evault.conf | head -4
+cat ma/config/arcsvc.conf | head -4
 ```
 
 Reading the evidence: the failures are **name resolution** errors, the name does not resolve on this machine, so the SQL service may be perfectly healthy. The next steps would be `dig` against the configured DNS server, comparing `/etc/resolv.conf` with what changed, checking whether the DNS record or the DNS server was modified, and, once DNS is fixed, restarting the indexing task and watching the queue drain in monitoring. In the post-mortem, the action items are: **alert on resolution failures, monitor DNS, and add a synthetic SQL connection check.**
@@ -74,7 +74,7 @@ Rate yourself 0 (never) to 3 (could teach it). Revisit every month.
 | **Monitoring** | write PromQL, create alerts, define SLOs | |
 | **Windows/PowerShell** | pipeline, scripting, services, event logs, remoting | |
 | **Cloud** | design a VPC, apply least-privilege IAM, plan backups and DR | |
-| **Your product knowledge** | architecture of Enterprise Vault: indexing, storage, SQL, recovery | |
+| **Your product knowledge** | architecture of Acme MailArchive: indexing, storage, SQL, recovery | |
 
 Any 0 or 1 becomes a project.
 
@@ -141,7 +141,7 @@ A runbook entry has the same shape at every layer: *command → good result → 
 
 | Layer | Command | Bad result looks like |
 |---|---|---|
-| User / DNS | `nslookup ev-search.corp.local` | no answer or wrong IP |
+| User / DNS | `nslookup ma-search.corp.local` | no answer or wrong IP |
 | Network | `ping`, `nc -zv host 443` | timeout, `refused` |
 | Firewall | `sudo ss -tlnp`, `sudo iptables -L -n` | port not listening, or dropped |
 | Server | `df -h`, `free -m`, `systemctl status` | disk 100%, service failed |
@@ -167,7 +167,7 @@ Work **from the user inward**: confirm the symptom, then walk down the layers, c
 :::
 
 :::try Your turn
-Write your own two-page runbook titled "EV search is down" using the layer table: for each layer, the exact commands you would run and what a bad result looks like.
+Write your own two-page runbook titled "MA search is down" using the layer table: for each layer, the exact commands you would run and what a bad result looks like.
 :::
 
 :::quiz
