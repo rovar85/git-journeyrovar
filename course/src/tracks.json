@@ -27,8 +27,8 @@
   "id": "git",
   "name": "Git",
   "group": "2 · Foundations",
-  "level": "Beginner · after Linux lesson 2",
-  "blurb": "Track changes, work in branches, undo mistakes and collaborate. The base of every pipeline.",
+  "level": "Beginner to advanced · after Linux lesson 2",
+  "blurb": "Track changes, work in branches, undo mistakes and collaborate; then clean up history with interactive rebase, find the commit that broke something with bisect, and understand how Git stores your work. The base of every pipeline.",
   "why": "Infrastructure, pipelines and tests all live in Git."
  },
  {
@@ -60,7 +60,7 @@
   "name": "Ansible",
   "group": "3 · Build and ship",
   "level": "Beginner to advanced · needs Linux",
-  "blurb": "Configure many machines from one description. Playbooks, idempotency, roles, secrets, and managing Windows.",
+  "blurb": "Configure many machines from one description. Playbooks, idempotency, roles, secrets, variable precedence and Jinja2, error handling, safe rolling updates and linting.",
   "why": "Make servers (including Windows servers) configured the same way every time."
  },
  {
@@ -68,7 +68,7 @@
   "name": "Terraform",
   "group": "3 · Build and ship",
   "level": "Beginner to advanced · needs Linux and Git",
-  "blurb": "Describe infrastructure as code and let Terraform build it. State, modules, workflows and testing.",
+  "blurb": "Describe infrastructure as code and let Terraform build it. State, modules, workflows and testing, validation and guard rails, importing existing resources, state surgery and debugging.",
   "why": "Create and destroy whole test labs on demand."
  },
  {
@@ -84,7 +84,7 @@
   "name": "Monitoring and observability",
   "group": "4 · Run in production",
   "level": "Intermediate · needs Linux and Docker",
-  "blurb": "Metrics, logs, traces, alerts and service-level objectives: knowing what your systems are doing.",
+  "blurb": "Metrics, logs, traces, alerts and service-level objectives: PromQL in depth, Alertmanager routing, exporters and service discovery, Loki, OpenTelemetry and burn-rate alerts, all run for real.",
   "why": "You cannot fix or improve what you cannot see."
  },
  {

@@ -3966,6 +3966,386 @@
   ],
   "key": "6c738fc97aa2cba9"
  },
+ "ansible-7": {
+  "blocks": [
+   [
+    {
+     "c": "$ rm -rf ~/lab/ans7 && mkdir -p ~/lab/ans7/group_vars ~/lab/ans7/host_vars && cd ~/lab/ans7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > inventory.ini <<'EOF'\n> [maservers]\n> ma01 ansible_host=127.0.0.1 ansible_port=2222\n> [sqlservers]\n> sql01 ansible_host=127.0.0.1 ansible_port=2223\n> [prod:children]\n> maservers\n> sqlservers\n> [all:vars]\n> ansible_user=student\n> ansible_ssh_private_key_file=~/sshlab/client_key\n> ansible_ssh_common_args=-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf '[defaults]\\ninventory = inventory.ini\\ninterpreter_python = auto_silent\\nretry_files_enabled = False\\nstdout_callback = default\\n[ssh_connection]\\npipelining = True\\n' > ansible.cfg",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'log_level: info\\nmax_retries: 3\\n' > group_vars/all.yml",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'log_level: warn\\n' > group_vars/prod.yml",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'max_retries: 5\\n' > group_vars/maservers.yml",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'max_retries: 9\\n' > host_vars/ma01.yml",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-inventory --graph",
+     "o": "@all:\n  |--@ungrouped:\n  |--@prod:\n  |  |--@maservers:\n  |  |  |--ma01\n  |  |--@sqlservers:\n  |  |  |--sql01",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-inventory --host ma01 | grep -E '\"(log_level|max_retries)\"'",
+     "o": "    \"log_level\": \"warn\",\n    \"max_retries\": 9",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-inventory --host sql01 | grep -E '\"(log_level|max_retries)\"'",
+     "o": "    \"log_level\": \"warn\",\n    \"max_retries\": 3",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > show.yml <<'EOF'\n> - hosts: ma01\n>   gather_facts: false\n>   vars:\n>     log_level: debug\n>   tasks:\n>     - ansible.builtin.debug:\n>         msg: \"max_retries={{ max_retries }} log_level={{ log_level }}\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook show.yml | grep -o 'max_retries=[^\"]*'",
+     "o": "max_retries=9 log_level=debug",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook show.yml -e max_retries=1 -e log_level=error | grep -o 'max_retries=[^\"]*'",
+     "o": "max_retries=1 log_level=error",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > filters.yml <<'EOF'\n> - hosts: localhost\n>   connection: local\n>   gather_facts: false\n>   vars:\n>     services:\n>       - {name: indexing, port: 8081, enabled: true}\n>       - {name: storage, port: 8082, enabled: true}\n>       - {name: legacy-export, port: 8099, enabled: false}\n>     base_cfg: {max_retries: 3, timeout: 30}\n>     prod_cfg: {timeout: 60, tls: true}\n>   tasks:\n>     - ansible.builtin.debug:\n>         msg:\n>           - \"enabled: {{ services | selectattr('enabled') | map(attribute='name') | join(', ') }}\"\n>           - \"ports: {{ services | map(attribute='port') | sort | join(' ') }}\"\n>           - \"merged: {{ base_cfg | combine(prod_cfg) }}\"\n>           - \"owner: {{ owner | default('platform-team') }}\"\n>           - \"hostname: {{ 'MA01.corp.example.com' | lower | regex_replace('\\\\..*$', '') }}\"\n>           - \"count: {{ services | length }}\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook filters.yml | sed -n '/\"msg\"/,/\\]/p' | sed 's/^ *//'",
+     "o": "\"msg\": [\n\"enabled: indexing, storage\",\n\"ports: 8081 8082 8099\",\n\"merged: {'max_retries': 3, 'timeout': 60, 'tls': True}\",\n\"owner: platform-team\",\n\"hostname: ma01\",\n\"count: 3\"\n]",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"ssh-ed25519 AAAAexample ops@laptop\" > ops_key.pub",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > lookups.yml <<'EOF'\n> - hosts: localhost\n>   connection: local\n>   gather_facts: false\n>   tasks:\n>     - ansible.builtin.debug:\n>         msg:\n>           - \"key: {{ lookup('ansible.builtin.file', 'ops_key.pub') | truncate(24) }}\"\n>           - \"build: {{ lookup('ansible.builtin.env', 'BUILD_ID') | default('local', true) }}\"\n>           - \"git user: {{ lookup('ansible.builtin.pipe', 'git config user.name') }}\"\n>           - \"same password twice: {{ lookup('ansible.builtin.password', 'pw.txt length=16') == lookup('ansible.builtin.password', 'pw.txt length=16') }}\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ BUILD_ID=build-42 ansible-playbook lookups.yml | sed -n '/\"msg\"/,/\\]/p' | sed 's/^ *//'",
+     "o": "\"msg\": [\n\"key: ssh-ed25519...\",\n\"build: build-42\",\n\"git user: Rohan Student\",\n\"same password twice: True\"\n]",
+     "x": 0
+    },
+    {
+     "c": "$ wc -c < pw.txt",
+     "o": "17",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > cross.yml <<'EOF'\n> - hosts: sqlservers\n>   gather_facts: false\n>   tasks:\n>     - name: Find the database port on the database host\n>       ansible.builtin.shell: echo 5432\n>       register: port_check\n>       changed_when: false\n>     - ansible.builtin.set_fact:\n>         db_port: \"{{ port_check.stdout | int }}\"\n> \n> - hosts: maservers\n>   gather_facts: false\n>   tasks:\n>     - name: Build the connection string from the other host's facts\n>       ansible.builtin.debug:\n>         msg: \"db = {{ groups['sqlservers'] | first }}:{{ hostvars[groups['sqlservers'] | first]['db_port'] }}\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook cross.yml | grep '\"msg\"'",
+     "o": "    \"msg\": \"db = sql01:5432\"",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > dbg.yml <<'EOF'\n> - hosts: ma01\n>   gather_facts: false\n>   tasks:\n>     - ansible.builtin.debug:\n>         var: group_names\n>     - ansible.builtin.debug:\n>         var: max_retries\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook dbg.yml | grep -A4 '\"group_names\"\\|\"max_retries\"' | grep -v '^--' | sed 's/^ *//'",
+     "o": "\"group_names\": [\n\"maservers\",\n\"prod\"\n]\n}\n\"max_retries\": 9\n}\n\nPLAY RECAP *********************************************************************\nma01                       : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   ",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > worked.yml <<'EOF'\n> - hosts: localhost\n>   connection: local\n>   gather_facts: false\n>   vars:\n>     users:\n>       - {name: asha, admin: true}\n>       - {name: ben, admin: false}\n>       - {name: chen, admin: true}\n>     nobody: []\n>   tasks:\n>     - ansible.builtin.debug:\n>         msg:\n>           - \"{{ users | selectattr('admin') | map(attribute='name') | sort | join(', ') | default('none', true) }}\"\n>           - \"{{ nobody | selectattr('admin') | map(attribute='name') | join(', ') | default('none', true) }}\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook worked.yml | sed -n '/\"msg\"/,/\\]/p' | sed 's/^ *//'",
+     "o": "\"msg\": [\n\"asha, chen\",\n\"none\"\n]",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "cbb8726b0490262d"
+ },
+ "ansible-8": {
+  "blocks": [
+   [
+    {
+     "c": "$ rm -rf ~/lab/ans8 && mkdir -p ~/lab/ans8 && cd ~/lab/ans8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > inventory.ini <<'EOF'\n> [maservers]\n> ma01 ansible_host=127.0.0.1 ansible_port=2222\n> ma02 ansible_host=127.0.0.1 ansible_port=2223\n> [all:vars]\n> ansible_user=student\n> ansible_ssh_private_key_file=~/sshlab/client_key\n> ansible_ssh_common_args=-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf '[defaults]\\ninventory = inventory.ini\\ninterpreter_python = auto_silent\\nretry_files_enabled = False\\n[ssh_connection]\\npipelining = True\\n' > ansible.cfg",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ mkdir -p /tmp/lab-hosts/ma01 /tmp/lab-hosts/ma02",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'status=OK\\nqueue=12\\n' > /tmp/lab-hosts/ma01/health.txt",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'status=ERROR disk full\\nqueue=980\\n' > /tmp/lab-hosts/ma02/health.txt",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > check.yml <<'EOF'\n> - hosts: maservers\n>   gather_facts: false\n>   tasks:\n>     - name: Read the health file (reading never changes anything)\n>       ansible.builtin.command: cat /tmp/lab-hosts/{{ inventory_hostname }}/health.txt\n>       register: health\n>       changed_when: false\n>       failed_when: \"'ERROR' in health.stdout or (health.stdout | regex_findall('queue=(\\\\d+)') | first | int) > 500\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook check.yml | grep -E '^(ok|fatal|changed):|ok=' | sed 's/=> {.*//' | sed 's/ \\+/ /g'",
+     "o": "ok: [ma01]\nfatal: [ma02]: FAILED! \nma01 : ok=1 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 \nma02 : ok=0 changed=0 unreachable=0 failed=1 skipped=0 rescued=0 ignored=0 ",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > deploy.yml <<'EOF'\n> - hosts: maservers\n>   gather_facts: false\n>   tasks:\n>     - name: Deploy a new config, roll back if the check fails\n>       block:\n>         - name: Keep a copy of the current config\n>           ansible.builtin.copy:\n>             src: \"/tmp/lab-hosts/{{ inventory_hostname }}/health.txt\"\n>             dest: \"/tmp/lab-hosts/{{ inventory_hostname }}/health.bak\"\n>             remote_src: true\n>         - name: Write the new version marker\n>           ansible.builtin.lineinfile:\n>             path: \"/tmp/lab-hosts/{{ inventory_hostname }}/health.txt\"\n>             line: \"version=2\"\n>         - name: Check the service after the change\n>           ansible.builtin.command: grep -q 'status=OK' /tmp/lab-hosts/{{ inventory_hostname }}/health.txt\n>           changed_when: false\n>       rescue:\n>         - name: Put the old config back\n>           ansible.builtin.copy:\n>             src: \"/tmp/lab-hosts/{{ inventory_hostname }}/health.bak\"\n>             dest: \"/tmp/lab-hosts/{{ inventory_hostname }}/health.txt\"\n>             remote_src: true\n>         - name: Say what happened\n>           ansible.builtin.debug:\n>             msg: \"rolled back on {{ inventory_hostname }}: {{ ansible_failed_task.name }}\"\n>       always:\n>         - name: Record that a deployment was attempted\n>           ansible.builtin.lineinfile:\n>             path: /tmp/lab-hosts/deploy.log\n>             line: \"{{ inventory_hostname }} attempted\"\n>             create: true\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook deploy.yml | grep -E '\"msg\": \"rolled|ok=' | sed 's/^ *//' | sed 's/ \\+/ /g'",
+     "o": "\"msg\": \"rolled back on ma02: Check the service after the change\"\nma01 : ok=4 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 \nma02 : ok=5 changed=2 unreachable=0 failed=0 skipped=0 rescued=1 ignored=0 ",
+     "x": 0
+    },
+    {
+     "c": "$ grep -c version=2 /tmp/lab-hosts/ma01/health.txt /tmp/lab-hosts/ma02/health.txt",
+     "o": "/tmp/lab-hosts/ma01/health.txt:1\n/tmp/lab-hosts/ma02/health.txt:0",
+     "x": 0
+    },
+    {
+     "c": "$ sort /tmp/lab-hosts/deploy.log",
+     "o": "ma01 attempted\nma02 attempted",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > guard.yml <<'EOF'\n> - hosts: maservers\n>   gather_facts: false\n>   vars:\n>     target_env: \"{{ env | default('unset') }}\"\n>   tasks:\n>     - ansible.builtin.assert:\n>         that:\n>           - target_env in ['staging', 'prod']\n>           - ansible_play_hosts_all | length <= 10\n>         fail_msg: \"Refusing to run: env must be staging or prod (got {{ target_env }})\"\n>         success_msg: \"Preconditions OK for {{ target_env }}\"\n>       run_once: true\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook guard.yml 2>&1 | grep -o '\"msg\": \"[^\"]*\"' | head -1",
+     "o": "\"msg\": \"Refusing to run: env must be staging or prod (got unset)\"",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook guard.yml -e env=staging | grep -o '\"msg\": \"[^\"]*\"'",
+     "o": "\"msg\": \"Preconditions OK for staging\"",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'status=OK\\nqueue=12\\n' > /tmp/lab-hosts/ma01/health.txt",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'status=ERROR disk full\\nqueue=980\\n' > /tmp/lab-hosts/ma02/health.txt",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > rolling.yml <<'EOF'\n> - hosts: maservers\n>   gather_facts: false\n>   serial: 1\n>   max_fail_percentage: 0\n>   order: reverse_inventory\n>   tasks:\n>     - name: Take this server out of the load balancer (runs on the controller)\n>       ansible.builtin.lineinfile:\n>         path: /tmp/lab-hosts/lb-pool.txt\n>         line: \"{{ inventory_hostname }}\"\n>         state: absent\n>         create: true\n>       delegate_to: localhost\n>     - name: Upgrade and check\n>       ansible.builtin.command: grep -q 'status=OK' /tmp/lab-hosts/{{ inventory_hostname }}/health.txt\n>       changed_when: false\n>     - name: Put it back in the pool\n>       ansible.builtin.lineinfile:\n>         path: /tmp/lab-hosts/lb-pool.txt\n>         line: \"{{ inventory_hostname }}\"\n>       delegate_to: localhost\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'ma01\\nma02\\n' > /tmp/lab-hosts/lb-pool.txt",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook rolling.yml | grep -E '^PLAY|^(fatal|ok|changed):|NO MORE HOSTS' | sed 's/=> {.*//' | sed 's/ \\+/ /g; s/\\*//g'",
+     "o": "PLAY [maservers] \nchanged: [ma02 -> localhost]\nfatal: [ma02]: FAILED! \nNO MORE HOSTS LEFT \nNO MORE HOSTS LEFT \nPLAY RECAP ",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- load balancer pool afterwards:\"; cat /tmp/lab-hosts/lb-pool.txt",
+     "o": "--- load balancer pool afterwards:\nma01",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ rm -f /tmp/lab-hosts/ma01/ready",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > wait.yml <<'EOF'\n> - hosts: ma01\n>   gather_facts: false\n>   tasks:\n>     - name: Start a slow \"service\" that becomes ready after 3 seconds\n>       ansible.builtin.shell: (sleep 3; echo ok > /tmp/lab-hosts/ma01/ready) > /dev/null 2>&1 &\n>       changed_when: true\n>     - name: Wait until it reports ready\n>       ansible.builtin.command: cat /tmp/lab-hosts/ma01/ready\n>       register: ready\n>       until: ready.rc == 0\n>       retries: 10\n>       delay: 1\n>       changed_when: false\n>     - name: Wait for the lab SSH port to be open\n>       ansible.builtin.wait_for:\n>         host: 127.0.0.1\n>         port: 2222\n>         timeout: 10\n>     - ansible.builtin.debug:\n>         msg: \"ready after {{ ready.attempts }} attempts\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook wait.yml > wait.out",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"checks that found it not ready yet: $(grep -c 'FAILED - RETRYING' wait.out)\"",
+     "o": "checks that found it not ready yet: 3",
+     "x": 0
+    },
+    {
+     "c": "$ grep -o '\"msg\": \"[^\"]*\"' wait.out",
+     "o": "\"msg\": \"ready after 4 attempts\"",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > sloppy.yml <<'EOF'\n> - hosts: maservers\n>   tasks:\n>     - shell: mkdir -p /tmp/lab-hosts/x\n>     - copy: src=check.yml dest=/tmp/lab-hosts/x/check.yml mode=644\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-lint --nocolor -q sloppy.yml 2>&1 | grep -oE '^[a-z-]+\\[[a-z-]+\\]|^[a-z-]+:' | sort | uniq -c",
+     "o": "      1 command-instead-of-shell:\n      2 fqcn[action-core]\n      2 name[missing]\n      1 name[play]\n      1 no-changed-when:\n      1 no-free-form:",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ans8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > worked.yml <<'EOF'\n> - hosts: maservers\n>   gather_facts: false\n>   serial: 2\n>   max_fail_percentage: 50\n>   tasks:\n>     - name: Migrate\n>       ansible.builtin.shell: \"echo 'WARN: 3 rows skipped'\"\n>       register: mig\n>       changed_when: \"'WARN' in mig.stdout or 'migrated' in mig.stdout\"\n>       failed_when: mig.rc != 0 or 'FATAL' in mig.stdout\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ansible-playbook worked.yml | grep -E 'ok=' | sed 's/ \\+/ /g'",
+     "o": "ma01 : ok=1 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 \nma02 : ok=1 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0 ",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "ef1c3c5382464180"
+ },
  "aws-1": {
   "blocks": [
    [
@@ -10423,6 +10803,707 @@
    ]
   ],
   "key": "a09588c696cd8230"
+ },
+ "git-7": {
+  "blocks": [
+   [
+    {
+     "c": "$ cd ~/lab/ma-rewrite",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q -c feature/timeouts",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"timeout = 30\" >> arcsvc.conf && git commit -qam \"add timout\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"set -x\" > debug.sh && git add debug.sh && git commit -qm \"wip debug\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/timeout = 30/timeout = 45/' arcsvc.conf && git commit -qam \"fix value\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"# timeout is in seconds\" >> arcsvc.conf && git commit -qam \"comment\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git log --format='%s' main..HEAD",
+     "o": "comment\nfix value\nwip debug\nadd timout",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-rewrite",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ GIT_SEQUENCE_EDITOR=\"sed -n '/^[a-z]/p' \" git rebase -i main 2>&1 | head -4",
+     "o": "pick 99cf395 add timout\npick 0d5da30 wip debug\npick 1ff0310 fix value\npick 1c6c04d comment",
+     "x": 0
+    },
+    {
+     "c": "$ git rebase --abort 2>/dev/null; git log --format='%s' main..HEAD | head -1",
+     "o": "comment",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-rewrite",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ export GIT_SEQUENCE_EDITOR=\"sed -i -e 's/^pick \\(.*\\) wip debug/drop \\1 wip debug/' -e 's/^pick \\(.*\\) fix value/fixup \\1 fix value/' -e 's/^pick \\(.*\\) comment/fixup \\1 comment/'\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git rebase -q -i main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ unset GIT_SEQUENCE_EDITOR",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -q --amend -m \"Add a 45 second timeout to MailArchive\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git log --format='%s' main..HEAD",
+     "o": "Add a 45 second timeout to MailArchive",
+     "x": 0
+    },
+    {
+     "c": "$ cat arcsvc.conf",
+     "o": "server_name = MA01\nretries = 3\ntimeout = 45\n# timeout is in seconds",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-rewrite",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"max_threads = 8\" >> arcsvc.conf && git commit -qam \"Add a thread limit\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ target=$(git log --format='%h %s' | grep \"45 second\" | cut -d' ' -f1)",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/timeout = 45/timeout = 60/' arcsvc.conf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -q --fixup=\"$target\" -a",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git log --format='%s' main..HEAD",
+     "o": "fixup! Add a 45 second timeout to MailArchive\nAdd a thread limit\nAdd a 45 second timeout to MailArchive",
+     "x": 0
+    },
+    {
+     "c": "$ GIT_SEQUENCE_EDITOR=true git rebase -q -i --autosquash main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- after autosquash:\"",
+     "o": "--- after autosquash:",
+     "x": 0
+    },
+    {
+     "c": "$ git log --format='%s' main..HEAD",
+     "o": "Add a thread limit\nAdd a 45 second timeout to MailArchive",
+     "x": 0
+    },
+    {
+     "c": "$ grep timeout arcsvc.conf | head -1",
+     "o": "timeout = 60",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-rewrite",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/retries = 3/retries = 5/' arcsvc.conf && git commit -qam \"Raise retries on main\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q feature/timeouts",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git rebase main > /dev/null 2>&1 || echo \"rebase paused: conflict\"",
+     "o": "rebase paused: conflict",
+     "x": 0
+    },
+    {
+     "c": "$ git status --short",
+     "o": "UU arcsvc.conf",
+     "x": 0
+    },
+    {
+     "c": "$ grep -A4 '<<<<<<<' arcsvc.conf | sed 's/ [0-9a-f]\\{7,\\}.*//'",
+     "o": "<<<<<<< HEAD\nretries = 5\n=======\nretries = 3\ntimeout = 60",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-rewrite",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i '/^<<<<<<<\\|^=======\\|^>>>>>>>/d; /retries = 3/d' arcsvc.conf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git add arcsvc.conf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ GIT_EDITOR=true git rebase --continue 2>&1 | grep -o 'Successfully rebased.*'",
+     "o": "Successfully rebased and updated refs/heads/feature/timeouts.",
+     "x": 0
+    },
+    {
+     "c": "$ git log --format='%s' main~1..HEAD",
+     "o": "Add a thread limit\nAdd a 45 second timeout to MailArchive\nRaise retries on main",
+     "x": 0
+    },
+    {
+     "c": "$ cat arcsvc.conf",
+     "o": "server_name = MA01\nretries = 5\ntimeout = 60\n# timeout is in seconds\nmax_threads = 8",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-rewrite",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q -c release/1.0 main~1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"log_level = warn\" > logging.conf && git add logging.conf && git commit -qm \"Quieter logs: log_level warn\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ fix=$(git log -1 --format=%h)",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q release/1.0",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git cherry-pick -x \"$fix\" > /dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git log -1 --format='%s%n%b' | sed 's/[0-9a-f]\\{40\\}/<commit id>/'",
+     "o": "Quieter logs: log_level warn\n(cherry picked from commit <commit id>)",
+     "x": 0
+    },
+    {
+     "c": "$ cat logging.conf",
+     "o": "log_level = warn",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab && rm -rf lease-remote.git lease-me lease-colleague",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git init -q --bare lease-remote.git",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git clone -q lease-remote.git lease-me 2>/dev/null && cd lease-me",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo one > notes.txt && git add . && git commit -qm \"one\" && git push -q origin HEAD:main 2>/dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q -c feature && echo two >> notes.txt && git commit -qam \"two\" && git push -q -u origin feature 2>/dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cd ~/lab && git clone -q -b feature lease-remote.git lease-colleague 2>/dev/null && cd lease-colleague",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"colleague's line\" >> notes.txt && git commit -qam \"Colleague adds a line\" && git push -q 2>/dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cd ~/lab/lease-me",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -q --amend -m \"two (reworded)\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- with lease:\"",
+     "o": "--- with lease:",
+     "x": 0
+    },
+    {
+     "c": "$ git push --force-with-lease 2>&1 | grep -E 'rejected|stale' | sed 's/ *->.*//'",
+     "o": " ! [rejected]        feature",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- what plain --force would have done:\"",
+     "o": "--- what plain --force would have done:",
+     "x": 0
+    },
+    {
+     "c": "$ git push -q --force 2>/dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git log --format='%s' origin/feature",
+     "o": "two (reworded)\none",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ git config --global user.name \"Rohan Student\"; git config --global user.email \"student@example.com\"; git config --global init.defaultBranch main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ rm -rf ~/lab/rw2 && mkdir ~/lab/rw2 && cd ~/lab/rw2 && git init -q",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo base > f.txt && git add . && git commit -qm \"base\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git switch -q -c work",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo a >> f.txt && git commit -qam \"a\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"a!\" >> f.txt && git commit -qam \"fix a\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo b >> f.txt && git commit -qam \"b\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo scratch > scratch.txt && git add scratch.txt && git commit -qm \"wip\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ GIT_SEQUENCE_EDITOR=\"sed -i -e 's/^pick \\(.*\\) fix a/fixup \\1 fix a/' -e 's/^pick \\(.*\\) wip/drop \\1 wip/'\" git rebase -q -i main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git log --format='%s' main..HEAD",
+     "o": "b\na",
+     "x": 0
+    },
+    {
+     "c": "$ cat f.txt",
+     "o": "base\na\na!\nb",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- the old branch tip is still in the reflog:\"",
+     "o": "--- the old branch tip is still in the reflog:",
+     "x": 0
+    },
+    {
+     "c": "$ git reflog --format='%gs' | grep -m1 \"rebase (start)\"",
+     "o": "rebase (start): checkout main",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "65891156a4bcae61"
+ },
+ "git-8": {
+  "blocks": [
+   [
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ./check.sh",
+     "o": "FAIL: retries=2",
+     "x": 1
+    },
+    {
+     "c": "$ git log --oneline v1.0..HEAD | wc -l",
+     "o": "40",
+     "x": 0
+    },
+    {
+     "c": "$ git checkout -q v1.0 && ./check.sh && git checkout -q main",
+     "o": "ok: retries=5",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect start HEAD v1.0 > /dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ steps=0",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ while true; do\n>   steps=$((steps+1))\n>   if ./check.sh > /dev/null; then out=$(git bisect good); else out=$(git bisect bad); fi\n>   echo \"$out\" | grep -q \"is the first bad commit\" && break\n> done",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"checks needed: $steps\"",
+     "o": "checks needed: 5",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect view --format='%s' 2>/dev/null | head -1 || true",
+     "o": "Tuning change 27",
+     "x": 0
+    },
+    {
+     "c": "$ git show -s --format='first bad commit: %s' refs/bisect/bad",
+     "o": "first bad commit: Tuning change 27",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect reset > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect start HEAD v1.0 > /dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect run ./check.sh > /dev/null 2>&1 && echo \"bisect run finished\"",
+     "o": "bisect run finished",
+     "x": 0
+    },
+    {
+     "c": "$ git show -s --format='%s' refs/bisect/bad",
+     "o": "Tuning change 27",
+     "x": 0
+    },
+    {
+     "c": "$ git show refs/bisect/bad -- arcsvc.conf | grep '^[-+]retries'",
+     "o": "-retries = 5\n+retries = 2",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect reset > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git blame -s --abbrev=7 arcsvc.conf | sed -n '1,2p' | sed 's/^^\\{0,1\\}[0-9a-f]\\{7,8\\} /<commit> /'",
+     "o": "<commit>  1) server_name = MA01\n<commit>  2) retries = 2",
+     "x": 0
+    },
+    {
+     "c": "$ git log -1 --format='%s by %an' $(git blame -L2,2 --porcelain arcsvc.conf | head -1 | cut -d' ' -f1)",
+     "o": "Tuning change 27 by Rohan Student",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git log -S'retries = 2' --format='%s'",
+     "o": "Tuning change 27",
+     "x": 0
+    },
+    {
+     "c": "$ git log -G'retries = [0-9]' --format='%s' | head -3",
+     "o": "Tuning change 27\nv1.0: MailArchive config and health check",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git cat-file -t HEAD",
+     "o": "commit",
+     "x": 0
+    },
+    {
+     "c": "$ git cat-file -p HEAD | sed 's/[0-9a-f]\\{40\\}/<id>/' | sed '/^author\\|^committer/s/ [0-9]* [+-][0-9]*$//'",
+     "o": "tree <id>\nparent <id>\nauthor Rohan Student <student@lab.com>\ncommitter Rohan Student <student@lab.com>\n\nTuning change 40",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- the tree of that commit:\"",
+     "o": "--- the tree of that commit:",
+     "x": 0
+    },
+    {
+     "c": "$ git cat-file -p 'HEAD^{tree}' | sed 's/[0-9a-f]\\{40\\}/<id>/'",
+     "o": "100644 blob <id>\tarcsvc.conf\n100755 blob <id>\tcheck.sh",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- a branch is a file with one commit id:\"",
+     "o": "--- a branch is a file with one commit id:",
+     "x": 0
+    },
+    {
+     "c": "$ cat .git/refs/heads/main | wc -c",
+     "o": "41",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"same content\" > a.txt; echo \"same content\" > b.txt",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git hash-object a.txt b.txt | uniq | wc -l",
+     "o": "1",
+     "x": 0
+    },
+    {
+     "c": "$ git count-objects -v | grep -E '^count|^size:'",
+     "o": "count: 124\nsize: 496",
+     "x": 0
+    },
+    {
+     "c": "$ rm a.txt b.txt",
+     "o": "",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ rm -rf ~/lab/ma-hotfix",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git worktree add -q -b hotfix/retries ~/lab/ma-hotfix main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cd ~/lab/ma-hotfix",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/retries = 2/retries = 5/' arcsvc.conf && ./check.sh && git commit -qam \"Restore safe retries\"",
+     "o": "ok: retries=5",
+     "x": 0
+    },
+    {
+     "c": "$ cd ~/lab/ma-bisect",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git worktree list | sed 's/ \\+[0-9a-f]\\{7,\\} / <id> /' | sed \"s#$HOME#~#\"",
+     "o": "~/lab/ma-bisect <id> [main]\n~/lab/ma-hotfix <id> [hotfix/retries]",
+     "x": 0
+    },
+    {
+     "c": "$ git log --format='%s' -1 hotfix/retries",
+     "o": "Restore safe retries",
+     "x": 0
+    },
+    {
+     "c": "$ git worktree remove ~/lab/ma-hotfix",
+     "o": "",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ git config --global user.name \"Rohan Student\"; git config --global user.email \"student@example.com\"; git config --global init.defaultBranch main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ rm -rf ~/lab/bis2 && mkdir ~/lab/bis2 && cd ~/lab/bis2 && git init -q",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf '#!/bin/bash\\ngrep -q \"enabled=yes\" app.conf\\n' > health.sh && chmod +x health.sh",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"enabled=yes\" > app.conf && git add . && git commit -qm \"start\" && git tag good",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ for i in $(seq 1 30); do echo \"line $i\" >> app.conf; [ $i -eq 19 ] && sed -i 's/enabled=yes/enabled=no/' app.conf; git commit -qam \"change $i\"; done",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect start HEAD good > /dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect run ./health.sh > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git show -s --format='bad commit: %s' refs/bisect/bad",
+     "o": "bad commit: change 19",
+     "x": 0
+    },
+    {
+     "c": "$ git show refs/bisect/bad -- app.conf | grep '^[-+]enabled'",
+     "o": "-enabled=yes\n+enabled=no",
+     "x": 0
+    },
+    {
+     "c": "$ git bisect reset > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "898710e131c6c9ea"
  },
  "jenkins-1": {
   "blocks": [
@@ -18552,6 +19633,1070 @@
   ],
   "key": "c02c2dc424c301e6"
  },
+ "monitoring-5": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/mon5 && cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > shop.py <<'EOF'\n> import random, threading, time\n> from prometheus_client import Counter, Gauge, Histogram, Info, start_http_server\n> \n> REQS = Counter(\"shop_requests_total\", \"Requests served\", [\"route\", \"status\"])\n> DUR = Histogram(\"shop_request_duration_seconds\", \"Request duration\", [\"route\"],\n>                 buckets=[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0])\n> QUEUE = Gauge(\"shop_queue_depth\", \"Orders waiting to be processed\")\n> Info(\"shop_build\", \"Build information\").info({\"version\": \"2.4.1\", \"commit\": \"a1b2c3d\"})\n> ROUTES = {\"/\": (0.005, 0.03, 0.001), \"/search\": (0.02, 0.12, 0.01), \"/checkout\": (0.05, 0.6, 0.08)}\n> \n> def traffic():\n>     random.seed(7)\n>     while True:\n>         route = random.choices(list(ROUTES), weights=[6, 3, 1])[0]\n>         lo, hi, err = ROUTES[route]\n>         DUR.labels(route).observe(random.uniform(lo, hi))\n>         REQS.labels(route, \"500\" if random.random() < err else \"200\").inc()\n>         QUEUE.set(random.randint(0, 40))\n>         time.sleep(0.01)\n> \n> start_http_server(9201, addr=\"127.0.0.1\")\n> threading.Thread(target=traffic, daemon=True).start()\n> while True: time.sleep(60)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > prometheus.yml <<'EOF'\n> global:\n>   scrape_interval: 1s\n>   evaluation_interval: 1s\n> scrape_configs:\n>   - job_name: shop\n>     static_configs:\n>       - targets: [\"127.0.0.1:9201\"]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 shop.py > /dev/null 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ prom_start prometheus.yml",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 20",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ targets",
+     "o": "shop up ",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s http://127.0.0.1:9201/metrics | grep -E '^shop_(requests_total|build_info|queue_depth)' | head -6",
+     "o": "shop_requests_total{route=\"/\",status=\"200\"} 1196.0\nshop_requests_total{route=\"/search\",status=\"200\"} 591.0\nshop_requests_total{route=\"/checkout\",status=\"200\"} 191.0\nshop_requests_total{route=\"/checkout\",status=\"500\"} 19.0\nshop_requests_total{route=\"/search\",status=\"500\"} 2.0\nshop_queue_depth 22.0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- requests per second, all routes:\"; promq 'sum(rate(shop_requests_total[10s]))'",
+     "o": "--- requests per second, all routes:\n(no labels)  97.444",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- by route:\"; promq 'sum by (route) (rate(shop_requests_total[10s]))'",
+     "o": "--- by route:\nroute=/  59.556\nroute=/checkout  8.778\nroute=/search  29.111",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- the same with without(): job and instance are kept\"; promq 'count by (job, instance, route) (sum without (status) (rate(shop_requests_total[10s])))' | sed 's/  1$//'",
+     "o": "--- the same with without(): job and instance are kept\nroute=/  1.0\nroute=/checkout  1.0\nroute=/search  1.0",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- requests in the last 15 seconds:\"; promq 'round(sum(increase(shop_requests_total[15s])))'",
+     "o": "--- requests in the last 15 seconds:\n(no labels)  1463.0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'sum by (route) (rate(shop_requests_total{status=~\"5..\"}[30s])) / sum by (route) (rate(shop_requests_total[30s]))' ",
+     "o": "route=/checkout  0.077\nroute=/search  0.002",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- correct: p95 per route\"",
+     "o": "--- correct: p95 per route",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'histogram_quantile(0.95, sum by (le, route) (rate(shop_request_duration_seconds_bucket[30s])))'",
+     "o": "route=/  0.044\nroute=/checkout  0.895\nroute=/search  0.209",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- mistake 1: le dropped by the aggregation\"",
+     "o": "--- mistake 1: le dropped by the aggregation",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'histogram_quantile(0.95, sum by (route) (rate(shop_request_duration_seconds_bucket[30s])))'",
+     "o": "(no data)",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- mistake 2: averaging percentiles across routes\"",
+     "o": "--- mistake 2: averaging percentiles across routes",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'avg(histogram_quantile(0.95, sum by (le, route) (rate(shop_request_duration_seconds_bucket[30s]))))'",
+     "o": "(no labels)  0.382",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- the real p95 over all traffic\"",
+     "o": "--- the real p95 over all traffic",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'histogram_quantile(0.95, sum by (le) (rate(shop_request_duration_seconds_bucket[30s])))'",
+     "o": "(no labels)  0.306",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- request rate labelled with the running version:\"",
+     "o": "--- request rate labelled with the running version:",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'sum by (instance) (rate(shop_requests_total[30s])) * on (instance) group_left (version) shop_build_info' | sed 's/  .*//'",
+     "o": "version=2.4.1",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- is anything serving /refund at all? (absent returns 1 when no series exist)\"",
+     "o": "--- is anything serving /refund at all? (absent returns 1 when no series exist)",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'absent(shop_requests_total{route=\"/refund\"})'",
+     "o": "route=/refund  1.0",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- the two busiest routes:\"",
+     "o": "--- the two busiest routes:",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'topk(2, sum by (route) (rate(shop_requests_total[10s])))'",
+     "o": "route=/  59.556\nroute=/search  29.111",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- compared with 10 seconds ago (offset):\"",
+     "o": "--- compared with 10 seconds ago (offset):",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'sum(rate(shop_requests_total[10s])) / sum(rate(shop_requests_total[10s] offset 10s))'",
+     "o": "(no labels)  1.875",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'count({__name__=~\"shop_.*\"})' | awk '{print \"series before:\", $NF}'",
+     "o": "series before: 45.0",
+     "x": 0
+    },
+    {
+     "c": "$ cat > leak.py <<'EOF'\n> import time\n> from prometheus_client import Counter, start_http_server\n> LOGINS = Counter(\"shop_logins_total\", \"Logins\", [\"user_id\"])\n> for uid in range(2000):\n>     LOGINS.labels(str(uid)).inc()\n> start_http_server(9202, addr=\"127.0.0.1\")\n> while True: time.sleep(60)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 leak.py > /dev/null 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat >> prometheus.yml <<'EOF'\n>   - job_name: leak\n>     static_configs:\n>       - targets: [\"127.0.0.1:9202\"]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -X POST $PROM/-/reload",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'count({__name__=~\"shop_.*\"})' | awk '{print \"series after: \", $NF}'",
+     "o": "series after:  4047.0",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'topk(3, count by (__name__) ({__name__=~\"shop_.*\"}))' | sed 's/__name__=//'",
+     "o": "shop_logins_created  2000.0\nshop_logins_total  2000.0\nshop_request_duration_seconds_bucket  24.0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > rules.yml <<'EOF'\n> groups:\n>   - name: shop\n>     rules:\n>       - record: route:shop_requests:rate5m\n>         expr: sum by (route) (rate(shop_requests_total[5m]))\n>       - alert: ShopCheckoutErrors\n>         expr: |\n>           sum(rate(shop_requests_total{route=\"/checkout\",status=~\"5..\"}[5m]))\n>             / sum(rate(shop_requests_total{route=\"/checkout\"}[5m])) > 0.05\n>         for: 10m\n>         labels:\n>           severity: page\n>         annotations:\n>           summary: \"Checkout errors above 5% for 10 minutes\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > rules_test.yml <<'EOF'\n> rule_files: [rules.yml]\n> evaluation_interval: 1m\n> tests:\n>   - interval: 1m\n>     input_series:\n>       # 100 requests a minute; errors jump from 1 to 10 a minute after 30 minutes\n>       - series: 'shop_requests_total{route=\"/checkout\",status=\"200\"}'\n>         values: '0+99x30 3060+90x29'\n>       - series: 'shop_requests_total{route=\"/checkout\",status=\"500\"}'\n>         values: '0+1x30 40+10x29'\n>     alert_rule_test:\n>       - eval_time: 25m\n>         alertname: ShopCheckoutErrors\n>         exp_alerts: []\n>       - eval_time: 38m\n>         alertname: ShopCheckoutErrors\n>         exp_alerts: []\n>       - eval_time: 50m\n>         alertname: ShopCheckoutErrors\n>         exp_alerts:\n>           - exp_labels: {severity: page}\n>             exp_annotations: {summary: \"Checkout errors above 5% for 10 minutes\"}\n>     promql_expr_test:\n>       - expr: route:shop_requests:rate5m\n>         eval_time: 20m\n>         exp_samples:\n>           - labels: 'route:shop_requests:rate5m{route=\"/checkout\"}'\n>             value: 1.6666666666666665\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promtool check rules rules.yml",
+     "o": "Checking rules.yml\n  SUCCESS: 2 rules found",
+     "x": 0
+    },
+    {
+     "c": "$ promtool test rules rules_test.yml",
+     "o": "  SUCCESS",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed 's#route=\"/checkout\",status#route=\"/check-out\",status#' rules.yml > rules.yml.tmp && mv rules.yml.tmp rules.yml",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promtool test rules rules_test.yml 2>&1 | grep -E 'FAILED|alertname|exp:|got:' | head -4 | cut -c1-110",
+     "o": "  FAILED:\n    alertname: ShopCheckoutErrors, time: 50m, \n        exp:[\n              Labels:{alertname=\"ShopCheckoutErrors\", severity=\"page\"}",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > down.yml <<'EOF'\n> groups:\n>   - name: availability\n>     rules:\n>       - alert: ShopDown\n>         expr: up{job=\"shop\"} == 0 or absent(up{job=\"shop\"})\n>         for: 2m\n>         labels: {severity: page}\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > down_test.yml <<'EOF'\n> rule_files: [down.yml]\n> evaluation_interval: 1m\n> tests:\n>   - interval: 1m\n>     input_series:\n>       - series: 'up{job=\"shop\",instance=\"a\"}'\n>         values: '1 1 1 0 0 0 0'\n>     alert_rule_test:\n>       - {eval_time: 4m, alertname: ShopDown, exp_alerts: []}\n>       - eval_time: 6m\n>         alertname: ShopDown\n>         exp_alerts:\n>           - exp_labels: {severity: page, job: shop, instance: a}\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promtool test rules down_test.yml",
+     "o": "  SUCCESS",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "2160716d89d74f19"
+ },
+ "monitoring-6": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/mon6 && cd ~/lab/mon6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > receiver.py <<'EOF'\n> import http.server, json\n> class H(http.server.BaseHTTPRequestHandler):\n>     def do_POST(self):\n>         msg = json.loads(self.rfile.read(int(self.headers[\"Content-Length\"])))\n>         names = sorted({a[\"labels\"].get(\"instance\", a[\"labels\"][\"alertname\"]) for a in msg[\"alerts\"]})\n>         line = f'to={self.path[1:]:<9} status={msg[\"status\"]:<8} group={dict(msg[\"groupLabels\"])} alerts={len(msg[\"alerts\"])} {\",\".join(names)}'\n>         open(\"notifications.log\", \"a\").write(line + \"\\n\")\n>         self.send_response(200); self.end_headers()\n>     def log_message(self, *a): pass\n> http.server.HTTPServer((\"127.0.0.1\", 9210), H).serve_forever()\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > alertmanager.yml <<'EOF'\n> route:\n>   receiver: ops-tickets            # default: anything not matched below\n>   group_by: [alertname, cluster]\n>   group_wait: 2s                   # production: 30s\n>   group_interval: 5s               # production: 5m\n>   repeat_interval: 1h              # production: 4h or more\n>   routes:\n>     - matchers: [severity=\"page\"]\n>       receiver: oncall-pager\n>       routes:\n>         - matchers: [team=\"database\"]\n>           receiver: db-pager\n>     - matchers: [team=\"database\"]\n>       receiver: db-tickets\n> \n> inhibit_rules:\n>   - source_matchers: [alertname=\"ClusterDown\"]\n>     target_matchers: [severity=~\"warning|page\"]\n>     equal: [cluster]\n> \n> receivers:\n>   - name: ops-tickets\n>     webhook_configs: [{url: \"http://127.0.0.1:9210/ops-tix\"}]\n>   - name: oncall-pager\n>     webhook_configs: [{url: \"http://127.0.0.1:9210/pager\"}]\n>   - name: db-pager\n>     webhook_configs: [{url: \"http://127.0.0.1:9210/db-pager\"}]\n>   - name: db-tickets\n>     webhook_configs: [{url: \"http://127.0.0.1:9210/db-tix\"}]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool check-config alertmanager.yml",
+     "o": "Checking 'alertmanager.yml'  SUCCESS\nFound:\n - global config\n - route\n - 1 inhibit rules\n - 4 receivers\n - 0 templates",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool config routes show --config.file=alertmanager.yml",
+     "o": "Routing tree:\n.\n\u2514\u2500\u2500 default-route  receiver: ops-tickets\n    \u251c\u2500\u2500 {severity=\"page\"}  receiver: oncall-pager\n    \u2502   \u2514\u2500\u2500 {team=\"database\"}  receiver: db-pager\n    \u2514\u2500\u2500 {team=\"database\"}  receiver: db-tickets",
+     "x": 0
+    },
+    {
+     "c": "$ for labels in \"alertname=DiskFull severity=warning\" \"alertname=ApiDown severity=page\" \"alertname=ReplicaLag severity=page team=database\" \"alertname=SlowQuery severity=warning team=database\"; do\n>   printf '%-52s -> ' \"$labels\"; amtool config routes test --config.file=alertmanager.yml $labels\n> done",
+     "o": "alertname=DiskFull severity=warning                  -> ops-tickets\nalertname=ApiDown severity=page                      -> oncall-pager\nalertname=ReplicaLag severity=page team=database     -> db-pager\nalertname=SlowQuery severity=warning team=database   -> db-tickets",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ rm -f notifications.log",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 receiver.py > /dev/null 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ alertmanager --config.file=alertmanager.yml --storage.path=$HOME/lab/mon6/am-data --web.listen-address=127.0.0.1:9193 --cluster.listen-address= > am.log 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ for i in $(seq 1 30); do curl -s $AM/-/ready | grep -qi ok && break; sleep 0.5; done",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ for h in ma01 ma02 ma03 ma04 ma05; do\n>   amtool --alertmanager.url=$AM alert add alertname=DiskFull severity=warning cluster=pune instance=$h\n> done",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 4",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat notifications.log",
+     "o": "to=ops-tix   status=firing   group={'alertname': 'DiskFull', 'cluster': 'pune'} alerts=5 ma01,ma02,ma03,ma04,ma05",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM alert query | sed 's/  \\+/  /g'",
+     "o": "Alertname  Starts At  Summary  State  \nDiskFull  2026-12-02 14:43:20 UTC  active  \nDiskFull  2026-12-02 14:43:20 UTC  active  \nDiskFull  2026-12-02 14:43:20 UTC  active  \nDiskFull  2026-12-02 14:43:20 UTC  active  \nDiskFull  2026-12-02 14:43:20 UTC  active  ",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM alert add alertname=DiskFull severity=warning cluster=pune instance=ma06",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ tail -1 notifications.log",
+     "o": "to=ops-tix   status=firing   group={'alertname': 'DiskFull', 'cluster': 'pune'} alerts=6 ma01,ma02,ma03,ma04,ma05,ma06",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ id=$(amtool --alertmanager.url=$AM silence add cluster=mumbai --duration=2h --author=asha --comment=\"Mumbai storage maintenance, change CHG-1042\")",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM silence query | awk 'NR==1 || /mumbai/ {print $2, $3, $4, $5, $6}' | sed 's/  */ /g'",
+     "o": "Matchers Ends At Created By\ncluster=\"mumbai\" 2026-12-02 16:43:31 UTC asha",
+     "x": 0
+    },
+    {
+     "c": "$ before=$(wc -l < notifications.log)",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM alert add alertname=DiskFull severity=warning cluster=mumbai instance=mu01",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 4",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"new notifications for the silenced cluster: $(( $(wc -l < notifications.log) - before ))\"",
+     "o": "new notifications for the silenced cluster: 0",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM alert query --silenced -o extended | grep -c 'instance=\"mu01\"' | awk '{print \"alerts present but silenced:\", $1}'",
+     "o": "alerts present but silenced: 1",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM silence expire \"$id\" && echo \"silence expired early: maintenance finished\"",
+     "o": "silence expired early: maintenance finished",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 4",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ tail -1 notifications.log",
+     "o": "to=ops-tix   status=firing   group={'alertname': 'DiskFull', 'cluster': 'mumbai'} alerts=1 mu01",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ before=$(wc -l < notifications.log)",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM alert add alertname=ClusterDown severity=critical cluster=delhi",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 3",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM alert add alertname=ApiDown severity=page cluster=delhi instance=api1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM alert add alertname=ApiDown severity=page cluster=chennai instance=api9",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 4",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ tail -n +$((before + 1)) notifications.log",
+     "o": "to=ops-tix   status=firing   group={'alertname': 'ClusterDown', 'cluster': 'delhi'} alerts=1 ClusterDown\nto=pager     status=firing   group={'alertname': 'ApiDown', 'cluster': 'chennai'} alerts=1 api9",
+     "x": 0
+    },
+    {
+     "c": "$ amtool --alertmanager.url=$AM alert query --inhibited -o extended | grep ApiDown | grep -o 'cluster=\"[a-z]*\"' | sed 's/^/inhibited ApiDown, /'",
+     "o": "inhibited ApiDown, cluster=\"delhi\"",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > worked.yml <<'EOF'\n> route:\n>   receiver: ops-tickets\n>   group_by: [alertname, cluster]\n>   routes:\n>     - matchers: [team=\"payments\"]\n>       receiver: payments-tix\n>       routes:\n>         - matchers: [severity=\"page\"]\n>           receiver: payments-pager\n> receivers:\n>   - name: ops-tickets\n>   - name: payments-tix\n>   - name: payments-pager\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ amtool check-config worked.yml | grep -E 'SUCCESS|Found'",
+     "o": "Checking 'worked.yml'  SUCCESS\nFound:",
+     "x": 0
+    },
+    {
+     "c": "$ for labels in \"team=payments severity=page\" \"team=payments severity=warning\" \"team=search severity=page\"; do\n>   printf '%-32s -> ' \"$labels\"; amtool config routes test --config.file=worked.yml $labels\n> done",
+     "o": "team=payments severity=page      -> payments-pager\nteam=payments severity=warning   -> payments-tix\nteam=search severity=page        -> ops-tickets",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "9d59078281d1b55c"
+ },
+ "monitoring-7": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/mon7/textfile && cd ~/lab/mon7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ node_exporter --web.listen-address=127.0.0.1:9195 --collector.textfile.directory=$HOME/lab/mon7/textfile > node.log 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s 127.0.0.1:9195/metrics | grep -c '^node_' | awk '{print \"node_ metric lines:\", $1}'",
+     "o": "node_ metric lines: 604",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s 127.0.0.1:9195/metrics | grep -E '^node_(cpu_seconds_total\\{cpu=\"0\"|memory_MemAvailable_bytes|load1 )' | head -5",
+     "o": "node_cpu_seconds_total{cpu=\"0\",mode=\"idle\"} 1239.99\nnode_cpu_seconds_total{cpu=\"0\",mode=\"iowait\"} 1.6\nnode_cpu_seconds_total{cpu=\"0\",mode=\"irq\"} 0\nnode_cpu_seconds_total{cpu=\"0\",mode=\"nice\"} 0\nnode_cpu_seconds_total{cpu=\"0\",mode=\"softirq\"} 7.74",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > prometheus.yml <<'EOF'\n> global: {scrape_interval: 1s, evaluation_interval: 1s}\n> scrape_configs:\n>   - job_name: node\n>     static_configs: [{targets: [\"127.0.0.1:9195\"]}]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ prom_start prometheus.yml",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- CPU busy (fraction):\";  promq 'round(1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5s])), 0.01)'",
+     "o": "--- CPU busy (fraction):\n(no labels)  0.3",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- CPUs and load:\";        promq 'count(count by (cpu) (node_cpu_seconds_total))'; promq 'node_load1'",
+     "o": "--- CPUs and load:\n(no labels)  4.0\n__name__=node_load1  0.07",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- memory used (fraction):\"; promq 'round(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes, 0.01)'",
+     "o": "--- memory used (fraction):\n(no labels)  0.04",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- root filesystem (fraction used):\"",
+     "o": "--- root filesystem (fraction used):",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'round(1 - node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"}, 0.01)' | sed 's/device=[^,]*,//'",
+     "o": "fstype=ext4,mountpoint=/  0.9",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > backup.sh <<'EOF'\n> #!/bin/bash\n> # pretend backup: on success, record when it finished and how big it was\n> size=$((RANDOM * 1000))\n> tmp=$(mktemp ~/lab/mon7/textfile/.backup.XXXX)\n> cat > \"$tmp\" <<PROM\n> # HELP ma_backup_last_success_timestamp_seconds When the MailArchive backup last succeeded.\n> # TYPE ma_backup_last_success_timestamp_seconds gauge\n> ma_backup_last_success_timestamp_seconds $(date +%s)\n> # TYPE ma_backup_size_bytes gauge\n> ma_backup_size_bytes $size\n> PROM\n> mv \"$tmp\" ~/lab/mon7/textfile/backup.prom   # rename is atomic: the exporter never reads half a file\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ chmod +x backup.sh && ./backup.sh",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 3",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- seconds since the last successful backup:\"",
+     "o": "--- seconds since the last successful backup:",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'round(time() - ma_backup_last_success_timestamp_seconds)'",
+     "o": "(no labels)  4.0",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- the alert expression (26 hours, so one late run is not a page):\"",
+     "o": "--- the alert expression (26 hours, so one late run is not a page):",
+     "x": 0
+    },
+    {
+     "c": "$ promq '(time() - ma_backup_last_success_timestamp_seconds) > 26 * 3600'",
+     "o": "(no data)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ openssl req -x509 -newkey rsa:2048 -nodes -keyout site.key -out site.crt -days 10 -subj \"/CN=127.0.0.1\" -addext \"subjectAltName=IP:127.0.0.1\" 2>/dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > site.py <<'EOF'\n> import http.server, ssl, sys\n> class H(http.server.BaseHTTPRequestHandler):\n>     def do_GET(self):\n>         code = 200 if self.path in (\"/\", \"/health\") else 404\n>         self.send_response(code); self.end_headers(); self.wfile.write(b\"MailArchive portal\\n\")\n>     def log_message(self, *a): pass\n> s = http.server.HTTPServer((\"127.0.0.1\", 9443), H)\n> ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.load_cert_chain(\"site.crt\", \"site.key\")\n> s.socket = ctx.wrap_socket(s.socket, server_side=True)\n> s.serve_forever()\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 site.py > /dev/null 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > blackbox.yml <<'EOF'\n> modules:\n>   https_2xx:\n>     prober: http\n>     timeout: 5s\n>     http:\n>       valid_status_codes: []        # empty means any 2xx\n>       tls_config:\n>         ca_file: /home/student/lab/mon7/site.crt\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ blackbox_exporter --config.file=blackbox.yml --web.listen-address=127.0.0.1:9196 > bb.log 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 2",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s '127.0.0.1:9196/probe?module=https_2xx&target=https://127.0.0.1:9443/health' | grep -E '^probe_(success|http_status_code|ssl_earliest_cert_expiry) '",
+     "o": "probe_http_status_code 200\nprobe_ssl_earliest_cert_expiry 1.797086765e+09\nprobe_success 1",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s '127.0.0.1:9196/probe?module=https_2xx&target=https://127.0.0.1:9443/missing' | grep -E '^probe_(success|http_status_code) '",
+     "o": "probe_http_status_code 404\nprobe_success 0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat >> prometheus.yml <<'EOF'\n>   - job_name: blackbox\n>     metrics_path: /probe\n>     params: {module: [https_2xx]}\n>     static_configs:\n>       - targets: [\"https://127.0.0.1:9443/health\", \"https://127.0.0.1:9443/missing\"]\n>     relabel_configs:\n>       - source_labels: [__address__]\n>         target_label: __param_target      # the URL becomes ?target=...\n>       - source_labels: [__param_target]\n>         target_label: instance            # keep the URL as the instance label\n>       - target_label: __address__\n>         replacement: 127.0.0.1:9196       # but actually scrape the exporter\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -X POST $PROM/-/reload; sleep 4",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'label_replace(probe_success, \"url\", \"$1\", \"instance\", \"(.*)\")' | sed 's/__name__=probe_success,//'",
+     "o": "url=https://127.0.0.1:9443/health  1.0\nurl=https://127.0.0.1:9443/missing  0.0",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- days until the certificate expires:\"",
+     "o": "--- days until the certificate expires:",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'round((min(probe_ssl_earliest_cert_expiry) - time()) / 86400)'",
+     "o": "(no labels)  10.0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > targets.json <<'EOF'\n> [{\"targets\": [\"127.0.0.1:9195\"], \"labels\": {\"env\": \"prod\", \"role\": \"mailarchive\"}}]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > prom-sd.yml <<'EOF'\n> global: {scrape_interval: 1s}\n> scrape_configs:\n>   - job_name: nodes\n>     file_sd_configs:\n>       - files: [/home/student/lab/mon7/targets.json]\n>         refresh_interval: 2s\n>     metric_relabel_configs:\n>       - source_labels: [__name__]\n>         regex: node_scrape_collector_.*   # drop exporter self-metrics we never use\n>         action: drop\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -X POST $PROM/-/quit > /dev/null; sleep 2",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ prom_start prom-sd.yml; sleep 6",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ targets",
+     "o": "nodes up ",
+     "x": 0
+    },
+    {
+     "c": "$ echo '[{\"targets\": [\"127.0.0.1:9195\"], \"labels\": {\"env\": \"prod\", \"role\": \"mailarchive\"}}, {\"targets\": [\"127.0.0.1:9299\"], \"labels\": {\"env\": \"staging\", \"role\": \"mailarchive\"}}]' > targets.json",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 5",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ targets",
+     "o": "nodes up \nnodes down Get \"http://127.0.0.1:9299/metrics\": dial tcp 127.0.0.1:9299",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'count by (env) (up{job=\"nodes\"})'",
+     "o": "env=prod  1.0\nenv=staging  1.0",
+     "x": 0
+    },
+    {
+     "c": "$ promq 'count({__name__=~\"node_scrape_collector_.*\"}) or vector(0)'",
+     "o": "(no labels)  0.0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon7",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > probe-rules.yml <<'EOF'\n> groups:\n>   - name: probes\n>     rules:\n>       - alert: EndpointDown\n>         expr: probe_success == 0\n>         for: 2m\n>         labels: {severity: page}\n>         annotations: {summary: \"{{ $labels.instance }} is failing its probe\"}\n>       - alert: CertificateExpiresSoon\n>         expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 21\n>         labels: {severity: ticket}\n>         annotations: {summary: \"Certificate for {{ $labels.instance }} expires in {{ $value | humanize }} days\"}\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promtool check rules probe-rules.yml",
+     "o": "Checking probe-rules.yml\n  SUCCESS: 2 rules found",
+     "x": 0
+    },
+    {
+     "c": "$ cat > prom-rules.yml <<'EOF'\n> global: {scrape_interval: 1s, evaluation_interval: 1s}\n> rule_files: [/home/student/lab/mon7/probe-rules.yml]\n> scrape_configs:\n>   - job_name: blackbox\n>     metrics_path: /probe\n>     params: {module: [https_2xx]}\n>     static_configs: [{targets: [\"https://127.0.0.1:9443/health\"]}]\n>     relabel_configs:\n>       - {source_labels: [__address__], target_label: __param_target}\n>       - {source_labels: [__param_target], target_label: instance}\n>       - {target_label: __address__, replacement: 127.0.0.1:9196}\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s -X POST $PROM/-/quit > /dev/null; sleep 2",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ prom_start prom-rules.yml; sleep 10",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s $PROM/api/v1/alerts | python3 -c 'import sys,json; [print(a[\"labels\"][\"alertname\"], a[\"state\"]) for a in json.load(sys.stdin)[\"data\"][\"alerts\"]]'",
+     "o": "CertificateExpiresSoon firing",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "cef4c6a8b30213b1"
+ },
+ "monitoring-8": {
+  "blocks": [
+   [
+    {
+     "c": "$ mkdir -p ~/lab/mon8 && cd ~/lab/mon8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > loki.yml <<'EOF'\n> auth_enabled: false\n> server:\n>   http_listen_address: 127.0.0.1\n>   http_listen_port: 9197\n>   grpc_listen_address: 127.0.0.1\n>   grpc_listen_port: 9198\n>   log_level: warn\n> common:\n>   instance_addr: 127.0.0.1\n>   path_prefix: /home/student/lab/mon8/loki\n>   storage:\n>     filesystem:\n>       chunks_directory: /home/student/lab/mon8/loki/chunks\n>       rules_directory: /home/student/lab/mon8/loki/rules\n>   replication_factor: 1\n>   ring: {kvstore: {store: inmemory}}\n> schema_config:\n>   configs:\n>     - {from: 2024-01-01, store: tsdb, object_store: filesystem, schema: v13, index: {prefix: index_, period: 24h}}\n> analytics: {reporting_enabled: false}\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ rm -rf loki",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ loki -config.file=loki.yml > loki.log 2>&1 &",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ for i in $(seq 1 90); do [ \"$(curl -s 127.0.0.1:9197/ready)\" = \"ready\" ] && break; sleep 1; done",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s 127.0.0.1:9197/ready; echo",
+     "o": "ready",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > ship_logs.py <<'EOF'\n> import json, random, time, urllib.request\n> random.seed(11)\n> now = time.time_ns()\n> streams = {}\n> for i in range(400):\n>     ts = now - (400 - i) * 500_000_000                  # one line every 0.5 s over the last 200 s\n>     route = random.choice([\"/\", \"/search\", \"/checkout\"])\n>     bad = route == \"/checkout\" and random.random() < 0.15\n>     level = \"error\" if bad else random.choice([\"info\"] * 9 + [\"warn\"])\n>     ms = random.randint(300, 1800) if route == \"/checkout\" else random.randint(5, 120)\n>     trace = \"%032x\" % random.getrandbits(128)\n>     msg = \"payment provider timeout\" if bad else \"request served\"\n>     line = f'level={level} route={route} status={500 if bad else 200} duration_ms={ms} trace_id={trace} msg=\"{msg}\"'\n>     streams.setdefault(level, []).append([str(ts), line])\n> body = {\"streams\": [{\"stream\": {\"app\": \"shop\", \"env\": \"prod\", \"level\": lvl}, \"values\": v} for lvl, v in streams.items()]}\n> req = urllib.request.Request(\"http://127.0.0.1:9197/loki/api/v1/push\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\"})\n> print(\"push status:\", urllib.request.urlopen(req).status, \"| lines:\", sum(len(v) for v in streams.values()))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 ship_logs.py",
+     "o": "push status: 204 | lines: 400",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 2",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ export LOKI_ADDR=http://127.0.0.1:9197",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ logcli labels --quiet",
+     "o": "app\nenv\nlevel\nservice_name",
+     "x": 0
+    },
+    {
+     "c": "$ logcli labels --quiet level",
+     "o": "error\ninfo\nwarn",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ export LOKI_ADDR=http://127.0.0.1:9197",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- errors containing 'timeout', newest 3:\"",
+     "o": "--- errors containing 'timeout', newest 3:",
+     "x": 0
+    },
+    {
+     "c": "$ logcli query --quiet --limit=3 --since=10m '{app=\"shop\", level=\"error\"} |= \"timeout\"' | cut -c22- | cut -c1-90",
+     "o": "{} level=error route=/checkout status=500 duration_ms=1481 trace_id=636e2f4c52d8c0253a2bca\n{} level=error route=/checkout status=500 duration_ms=1427 trace_id=9f7f2c7cd3be77dba829b1\n{} level=error route=/checkout status=500 duration_ms=1411 trace_id=1049ed296a62cae19ce15b",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- slow checkouts, reformatted:\"",
+     "o": "--- slow checkouts, reformatted:",
+     "x": 0
+    },
+    {
+     "c": "$ logcli query --quiet --limit=3 --since=10m '{app=\"shop\"} | logfmt | route=\"/checkout\" | duration_ms > 1500 | line_format \"{{.route}} took {{.duration_ms}} ms (status {{.status}})\"' | cut -c22-",
+     "o": "{duration_ms=\"1712\", trace_id=\"aa5b19ba6fa971807405f5f8be801d3d\"} /checkout took 1712 ms (status 200)\n{duration_ms=\"1778\", trace_id=\"245a12afc3ef7a9a687ee2669e25b02e\"} /checkout took 1778 ms (status 200)\n{duration_ms=\"1691\", trace_id=\"284524020c77ac902385e825fd2276c6\"} /checkout took 1691 ms (status 200)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ export LOKI_ADDR=http://127.0.0.1:9197",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- log lines per level in the last 10 minutes:\"",
+     "o": "--- log lines per level in the last 10 minutes:",
+     "x": 0
+    },
+    {
+     "c": "$ logcli instant-query --quiet 'sum by (level) (count_over_time({app=\"shop\"}[10m]))' | python3 -c 'import sys,json; [print(r[\"metric\"][\"level\"], r[\"value\"][1]) for r in sorted(json.load(sys.stdin), key=lambda r: r[\"metric\"][\"level\"])]'",
+     "o": "error 22\ninfo 347\nwarn 31",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- error ratio of /checkout from the logs:\"",
+     "o": "--- error ratio of /checkout from the logs:",
+     "x": 0
+    },
+    {
+     "c": "$ logcli instant-query --quiet 'sum(count_over_time({app=\"shop\"} | logfmt | route=\"/checkout\" | status=\"500\" [10m])) / sum(count_over_time({app=\"shop\"} | logfmt | route=\"/checkout\" [10m]))' | python3 -c 'import sys,json; print(round(float(json.load(sys.stdin)[0][\"value\"][1]), 3))'",
+     "o": "0.179",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- p95 checkout duration from a parsed field (ms):\"",
+     "o": "--- p95 checkout duration from a parsed field (ms):",
+     "x": 0
+    },
+    {
+     "c": "$ logcli instant-query --quiet 'quantile_over_time(0.95, {app=\"shop\"} | logfmt | route=\"/checkout\" | unwrap duration_ms [10m]) by (app)' | python3 -c 'import sys,json; print(round(float(json.load(sys.stdin)[0][\"value\"][1])))'",
+     "o": "1734",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > traced.py <<'EOF'\n> import json, time\n> from opentelemetry import trace\n> from opentelemetry.sdk.trace import TracerProvider\n> from opentelemetry.sdk.trace.export import SimpleSpanProcessor, SpanExporter, SpanExportResult\n> from opentelemetry.sdk.resources import Resource\n> from opentelemetry.propagate import inject, extract\n> from opentelemetry.trace import Status, StatusCode\n> \n> class Collect(SpanExporter):                      # keep finished spans so we can print a summary\n>     spans = []\n>     def export(self, spans): Collect.spans.extend(spans); return SpanExportResult.SUCCESS\n> \n> def tracer_for(service):\n>     p = TracerProvider(resource=Resource.create({\"service.name\": service}))\n>     p.add_span_processor(SimpleSpanProcessor(Collect()))\n>     return p.get_tracer(service)\n> \n> shop, payments = tracer_for(\"shop\"), tracer_for(\"payments\")\n> \n> def payments_service(headers):                    # a second service: continues the trace from the headers\n>     ctx = extract(headers)\n>     with payments.start_as_current_span(\"POST /charge\", context=ctx, kind=trace.SpanKind.SERVER) as s:\n>         s.set_attribute(\"payment.provider\", \"acme-pay\")\n>         time.sleep(0.12)\n>         s.set_status(Status(StatusCode.ERROR, \"provider timeout\"))\n>         return 504\n> \n> with shop.start_as_current_span(\"POST /checkout\", kind=trace.SpanKind.SERVER) as root:\n>     root.set_attribute(\"http.route\", \"/checkout\")\n>     with shop.start_as_current_span(\"SELECT cart\"):\n>         time.sleep(0.02)\n>     with shop.start_as_current_span(\"call payments\", kind=trace.SpanKind.CLIENT):\n>         headers = {}\n>         inject(headers)                           # adds the W3C 'traceparent' header\n>         print(\"traceparent sent:\", headers[\"traceparent\"][:3] + \"<trace id>-<span id>\" + headers[\"traceparent\"][-3:])\n>         code = payments_service(headers)\n>     root.set_attribute(\"http.status_code\", 500)\n>     root.set_status(Status(StatusCode.ERROR))\n> \n> spans = sorted(Collect.spans, key=lambda s: s.start_time)\n> t0 = spans[0].start_time\n> ids = {s.context.span_id: s.name for s in spans}\n> print(\"trace ids in this request:\", len({s.context.trace_id for s in spans}))\n> for s in spans:\n>     parent = ids.get(s.parent.span_id, \"-\") if s.parent else \"-\"\n>     print(f'{s.resource.attributes[\"service.name\"]:<9} {s.name:<15} parent={parent:<15} start=+{(s.start_time - t0) // 10**7 * 10:>3}ms  dur={(s.end_time - s.start_time) // 10**7 * 10:>3}ms  status={s.status.status_code.name}')\n> open(\"trace_id.txt\", \"w\").write(\"%032x\" % spans[0].context.trace_id)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 traced.py",
+     "o": "traceparent sent: 00-<trace id>-<span id>-03\ntrace ids in this request: 1\nshop      POST /checkout  parent=-               start=+  0ms  dur=140ms  status=ERROR\nshop      SELECT cart     parent=POST /checkout  start=+  0ms  dur= 20ms  status=UNSET\nshop      call payments   parent=POST /checkout  start=+ 20ms  dur=120ms  status=UNSET\npayments  POST /charge    parent=call payments   start=+ 20ms  dur=120ms  status=ERROR",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ export LOKI_ADDR=http://127.0.0.1:9197",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ tid=$(cat trace_id.txt)",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 - \"$tid\" <<'EOF'\n> import json, sys, time, urllib.request\n> tid = sys.argv[1]; now = time.time_ns()\n> lines = [f'level=info route=/checkout trace_id={tid} msg=\"cart loaded items=3\"',\n>          f'level=error route=/checkout trace_id={tid} msg=\"payments returned 504 provider timeout\"']\n> body = {\"streams\": [{\"stream\": {\"app\": \"shop\", \"env\": \"prod\", \"level\": \"trace-demo\"}, \"values\": [[str(now + i), l] for i, l in enumerate(lines)]}]}\n> urllib.request.urlopen(urllib.request.Request(\"http://127.0.0.1:9197/loki/api/v1/push\", json.dumps(body).encode(), {\"Content-Type\": \"application/json\"}))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sleep 2",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ logcli query --quiet --forward --since=5m \"{app=\\\"shop\\\"} |= \\\"$tid\\\"\" | cut -c22- | sed \"s/$tid/<this trace>/\"",
+     "o": "{} level=info route=/checkout trace_id=<this trace> msg=\"cart loaded items=3\"\n{} level=error route=/checkout trace_id=<this trace> msg=\"payments returned 504 provider timeout\"",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > slo-rules.yml <<'EOF'\n> groups:\n>   - name: checkout-slo\n>     rules:\n>       # error ratio of checkout over several windows (recorded once, reused by both alerts)\n>       - record: slo:checkout_errors:ratio_rate5m\n>         expr: sum(rate(shop_requests_total{route=\"/checkout\",status=~\"5..\"}[5m])) / sum(rate(shop_requests_total{route=\"/checkout\"}[5m]))\n>       - record: slo:checkout_errors:ratio_rate30m\n>         expr: sum(rate(shop_requests_total{route=\"/checkout\",status=~\"5..\"}[30m])) / sum(rate(shop_requests_total{route=\"/checkout\"}[30m]))\n>       - record: slo:checkout_errors:ratio_rate1h\n>         expr: sum(rate(shop_requests_total{route=\"/checkout\",status=~\"5..\"}[1h])) / sum(rate(shop_requests_total{route=\"/checkout\"}[1h]))\n>       - record: slo:checkout_errors:ratio_rate6h\n>         expr: sum(rate(shop_requests_total{route=\"/checkout\",status=~\"5..\"}[6h])) / sum(rate(shop_requests_total{route=\"/checkout\"}[6h]))\n>       # SLO 99.9%  ->  budget 0.001\n>       - alert: CheckoutErrorBudgetFastBurn\n>         expr: slo:checkout_errors:ratio_rate1h > (14.4 * 0.001) and slo:checkout_errors:ratio_rate5m > (14.4 * 0.001)\n>         labels: {severity: page}\n>         annotations: {summary: \"Checkout is burning its 30-day error budget at over 14x\"}\n>       - alert: CheckoutErrorBudgetSlowBurn\n>         expr: slo:checkout_errors:ratio_rate6h > (6 * 0.001) and slo:checkout_errors:ratio_rate30m > (6 * 0.001)\n>         labels: {severity: ticket}\n>         annotations: {summary: \"Checkout is burning its 30-day error budget at over 6x\"}\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promtool check rules slo-rules.yml",
+     "o": "Checking slo-rules.yml\n  SUCCESS: 6 rules found",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/mon8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > slo-test.yml <<'EOF'\n> rule_files: [slo-rules.yml]\n> evaluation_interval: 1m\n> tests:\n>   - name: \"outage: 20% errors starting at 2h\"\n>     interval: 1m\n>     input_series:\n>       - series: 'shop_requests_total{route=\"/checkout\",status=\"200\"}'\n>         values: '0+1000x120 120000+800x60'\n>       - series: 'shop_requests_total{route=\"/checkout\",status=\"500\"}'\n>         values: '0+0x120 0+200x60'\n>     alert_rule_test:\n>       - {eval_time: 2h, alertname: CheckoutErrorBudgetFastBurn, exp_alerts: []}\n>       - eval_time: 2h10m\n>         alertname: CheckoutErrorBudgetFastBurn\n>         exp_alerts: [{exp_labels: {severity: page}, exp_annotations: {summary: \"Checkout is burning its 30-day error budget at over 14x\"}}]\n>   - name: \"slow leak: 1% errors for hours\"\n>     interval: 1m\n>     input_series:\n>       - series: 'shop_requests_total{route=\"/checkout\",status=\"200\"}'\n>         values: '0+990x480'\n>       - series: 'shop_requests_total{route=\"/checkout\",status=\"500\"}'\n>         values: '0+10x480'\n>     alert_rule_test:\n>       - {eval_time: 7h, alertname: CheckoutErrorBudgetFastBurn, exp_alerts: []}\n>       - eval_time: 7h\n>         alertname: CheckoutErrorBudgetSlowBurn\n>         exp_alerts: [{exp_labels: {severity: ticket}, exp_annotations: {summary: \"Checkout is burning its 30-day error budget at over 6x\"}}]\n>   - name: \"blip: errors for 2 minutes only\"\n>     interval: 1m\n>     input_series:\n>       - series: 'shop_requests_total{route=\"/checkout\",status=\"200\"}'\n>         values: '0+1000x180'\n>       - series: 'shop_requests_total{route=\"/checkout\",status=\"500\"}'\n>         values: '0+0x100 0+300x2 600+0x78'\n>     alert_rule_test:\n>       - {eval_time: 1h50m, alertname: CheckoutErrorBudgetFastBurn, exp_alerts: []}\n>       - {eval_time: 1h50m, alertname: CheckoutErrorBudgetSlowBurn, exp_alerts: []}\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ promtool test rules slo-test.yml",
+     "o": "  SUCCESS",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ python3 - <<'EOF'\n> slo, error_ratio, days = 0.995, 0.035, 30\n> budget = 1 - slo\n> burn = error_ratio / budget\n> print(f\"budget: {budget:.3%} of requests may fail\")\n> print(f\"burn rate: {burn:.1f}\")\n> print(f\"budget exhausted after: {days / burn * 24:.0f} hours\")\n> print(\"fast-burn page (14.4)?\", \"yes\" if burn > 14.4 else \"no\", \"| slow-burn alert (6)?\", \"yes\" if burn > 6 else \"no\")\n> EOF",
+     "o": "budget: 0.500% of requests may fail\nburn rate: 7.0\nbudget exhausted after: 103 hours\nfast-burn page (14.4)? no | slow-burn alert (6)? yes",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "fbb3a73681c7a45d"
+ },
  "networking-1": {
   "blocks": [
    [
@@ -26045,6 +28190,548 @@
    ]
   ],
   "key": "c0c303828efb78e4"
+ },
+ "terraform-8": {
+  "blocks": [
+   [
+    {
+     "c": "$ cd ~/lab/tf8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > variables.tf <<'EOF'\n> variable \"environment\" {\n>   type        = string\n>   description = \"Where this MailArchive stack runs\"\n>   validation {\n>     condition     = contains([\"dev\", \"staging\", \"prod\"], var.environment)\n>     error_message = \"environment must be dev, staging or prod.\"\n>   }\n> }\n> \n> variable \"server_name\" {\n>   type = string\n>   validation {\n>     condition     = can(regex(\"^ma[0-9]{2}$\", var.server_name))\n>     error_message = \"server_name must look like ma01: 'ma' and two digits, lower case.\"\n>   }\n> }\n> \n> variable \"retention_days\" {\n>   type    = number\n>   default = 30\n>   validation {\n>     condition     = var.retention_days >= 7 && var.retention_days <= 3650\n>     error_message = \"retention_days must be between 7 and 3650.\"\n>   }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > main.tf <<'EOF'\n> resource \"terraform_data\" \"archive\" {\n>   input = \"${var.server_name}-${var.environment}-${var.retention_days}d\"\n> }\n> output \"archive\" { value = terraform_data.archive.output }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform plan -no-color -var environment=test -var server_name=MA1 -var retention_days=2 2>&1 | grep -E 'must (be|look)' | sed 's/^\u2502 *//'",
+     "o": "environment must be dev, staging or prod.\nserver_name must look like ma01: 'ma' and two digits, lower case.\nretention_days must be between 7 and 3650.",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf8",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -var environment=prod -var server_name=ma01 | grep -E 'archive = |Apply complete'",
+     "o": "  + archive = (known after apply)\nApply complete! Resources: 1 added, 0 changed, 0 destroyed.\narchive = \"ma01-prod-30d\"",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf8 && mkdir -p objects && cd objects",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > main.tf <<'EOF'\n> variable \"servers\" {\n>   type = map(object({\n>     size     = string\n>     disk_gb  = optional(number, 100)\n>     backup   = optional(bool, true)\n>   }))\n>   validation {\n>     condition     = alltrue([for name, s in var.servers : contains([\"small\", \"medium\", \"large\"], s.size)])\n>     error_message = \"Every server size must be small, medium or large.\"\n>   }\n> }\n> output \"normalised\" { value = var.servers }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color -var 'servers={ma01={size=\"large\"}, ma02={size=\"small\", disk_gb=500, backup=false}}' | sed -n '/^Outputs:/,$p' | sed '1,2d'",
+     "o": "normalised = tomap({\n  \"ma01\" = {\n    \"backup\" = true\n    \"disk_gb\" = 100\n    \"size\" = \"large\"\n  }\n  \"ma02\" = {\n    \"backup\" = false\n    \"disk_gb\" = 500\n    \"size\" = \"small\"\n  }\n})",
+     "x": 0
+    },
+    {
+     "c": "$ terraform plan -var 'servers={ma03={size=\"huge\"}}' 2>&1 | grep -o 'Every server size must be[^.]*'",
+     "o": "Every server size must be small, medium or large",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf8 && mkdir -p conditions && cd conditions",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > main.tf <<'EOF'\n> variable \"environment\" { type = string }\n> variable \"replicas\"    { type = number }\n> \n> locals {\n>   min_replicas = { dev = 1, staging = 2, prod = 3 }\n> }\n> \n> resource \"terraform_data\" \"deployment\" {\n>   input = { env = var.environment, replicas = var.replicas }\n>   lifecycle {\n>     precondition {\n>       condition     = var.replicas >= local.min_replicas[var.environment]\n>       error_message = \"${var.environment} needs at least ${local.min_replicas[var.environment]} replicas; got ${var.replicas}.\"\n>     }\n>     postcondition {\n>       condition     = self.output.replicas == var.replicas\n>       error_message = \"The deployment did not record the requested replica count.\"\n>     }\n>   }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform plan -var environment=prod -var replicas=1 2>&1 | grep -oE 'Resource precondition failed|prod needs at least[^.]*'",
+     "o": "Resource precondition failed\nprod needs at least 3 replicas; got 1",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -var environment=dev -var replicas=1 | grep 'Apply complete'",
+     "o": "Apply complete! Resources: 1 added, 0 changed, 0 destroyed.",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf8 && mkdir -p checks && cd checks",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > main.tf <<'EOF'\n> variable \"cert_days_left\" { default = 12 }\n> \n> check \"certificate_not_expiring\" {\n>   assert {\n>     condition     = var.cert_days_left > 30\n>     error_message = \"The MailArchive TLS certificate expires in ${var.cert_days_left} days: renew it.\"\n>   }\n> }\n> \n> resource \"terraform_data\" \"web\" { input = \"web\" }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve 2>&1 | grep -E 'Warning: Check block assertion failed|expires in|Apply complete' | sed 's/^\u2502 //'",
+     "o": "Warning: Check block assertion failed\nThe MailArchive TLS certificate expires in 12 days: renew it.\nApply complete! Resources: 1 added, 0 changed, 0 destroyed.",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf8 && mkdir -p secrets && cd secrets",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > main.tf <<'EOF'\n> variable \"db_password\" {\n>   type      = string\n>   sensitive = true\n> }\n> resource \"terraform_data\" \"db\" {\n>   input = { user = \"masvc\", password = var.db_password }\n> }\n> output \"connection\" {\n>   value     = \"postgres://masvc:${var.db_password}@sql01:5432/archive\"\n>   sensitive = true\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ TF_VAR_db_password='S3cr3t-lab-only' terraform apply -auto-approve | grep -E 'password|connection'",
+     "o": "          + password = (sensitive value)\n  + connection = (sensitive value)\nconnection = <sensitive>",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- but the state file stores it in plain text:\"",
+     "o": "--- but the state file stores it in plain text:",
+     "x": 0
+    },
+    {
+     "c": "$ grep -c 'S3cr3t-lab-only' terraform.tfstate",
+     "o": "3",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- and anyone who can run terraform output can read it:\"",
+     "o": "--- and anyone who can run terraform output can read it:",
+     "x": 0
+    },
+    {
+     "c": "$ terraform output -raw connection; echo",
+     "o": "postgres://masvc:S3cr3t-lab-only@sql01:5432/archive",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf8 && mkdir -p dyn && cd dyn",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > main.tf <<'EOF'\n> variable \"ingress_ports\" {\n>   default = { https = 443, smtp = 587, imap = 993 }\n> }\n> output \"rules\" {\n>   value = [for name, port in var.ingress_ports : \"${name}: tcp ${port} from 10.0.0.0/8\"]\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | sed -n '/^Outputs:/,$p' | sed '1,2d'",
+     "o": "rules = [\n  \"https: tcp 443 from 10.0.0.0/8\",\n  \"imap: tcp 993 from 10.0.0.0/8\",\n  \"smtp: tcp 587 from 10.0.0.0/8\",\n]",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf8 && mkdir -p worked && cd worked",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > main.tf <<'EOF'\n> variable \"cidr\" {\n>   type = string\n>   validation {\n>     condition     = can(cidrhost(var.cidr, 0)) && can(regex(\"/(1[6-9]|2[0-4])$\", var.cidr))\n>     error_message = \"cidr must be an IPv4 network from /16 to /24, for example 10.20.0.0/16.\"\n>   }\n> }\n> output \"first_host\" { value = cidrhost(var.cidr, 1) }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ for c in 10.20.0.0/16 10.20.0.0/28 not-a-cidr; do\n>   printf '%-14s ' \"$c\"\n>   terraform apply -auto-approve -var \"cidr=$c\" 2>&1 | grep -oE 'first_host = \"[^\"]*\"|cidr must be an IPv4 network' | head -1\n> done",
+     "o": "10.20.0.0/16   first_host = \"10.20.0.1\"\n10.20.0.0/28   cidr must be an IPv4 network\nnot-a-cidr     cidr must be an IPv4 network",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "858ec64d8f880602"
+ },
+ "terraform-9": {
+  "blocks": [
+   [
+    {
+     "c": "$ cd ~/lab/tf9",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > import.tf <<'EOF'\n> import {\n>   to = random_integer.archive_port\n>   id = \"8443,8000,8999\"\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform plan -generate-config-out=generated.tf -no-color 2>&1 | grep -E 'will be imported|Plan:'",
+     "o": "  # random_integer.archive_port will be imported\nPlan: 1 to import, 0 to add, 0 to change, 0 to destroy.",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- generated configuration:\"",
+     "o": "--- generated configuration:",
+     "x": 0
+    },
+    {
+     "c": "$ grep -v '^#' generated.tf | sed '/^$/d'",
+     "o": "resource \"random_integer\" \"archive_port\" {\n  keepers = null\n  max     = 8999\n  min     = 8000\n  seed    = null\n}",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | grep -E 'Importing|Apply complete'",
+     "o": "random_integer.archive_port: Importing... [id=8443,8000,8999]\nApply complete! Resources: 1 imported, 0 added, 0 changed, 0 destroyed.",
+     "x": 0
+    },
+    {
+     "c": "$ terraform state list",
+     "o": "random_integer.archive_port",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf9",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ rm import.tf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/resource \"random_integer\" \"archive_port\"/resource \"random_integer\" \"mailarchive_port\"/' generated.tf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > moved.tf <<'EOF'\n> moved {\n>   from = random_integer.archive_port\n>   to   = random_integer.mailarchive_port\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform plan -no-color | grep -E 'has moved to|Plan:|No changes'",
+     "o": "  # random_integer.archive_port has moved to random_integer.mailarchive_port\nPlan: 0 to add, 0 to change, 0 to destroy.",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color > /dev/null && terraform state list",
+     "o": "random_integer.mailarchive_port",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf9",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > files.tf <<'EOF'\n> resource \"local_file\" \"motd\" {\n>   filename = \"${path.module}/motd.txt\"\n>   content  = \"MailArchive lab server\\n\"\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | grep 'Apply complete'",
+     "o": "Apply complete! Resources: 1 added, 0 changed, 0 destroyed.",
+     "x": 0
+    },
+    {
+     "c": "$ rm files.tf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > removed.tf <<'EOF'\n> removed {\n>   from = local_file.motd\n>   lifecycle {\n>     destroy = false\n>   }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform plan -no-color | grep -E 'will no longer be managed|Plan:'",
+     "o": " # local_file.motd will no longer be managed by Terraform, but will not be destroyed\nPlan: 0 to add, 0 to change, 0 to destroy.\nWarning: Some objects will no longer be managed by Terraform",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | grep 'Apply complete'",
+     "o": "Apply complete! Resources: 0 added, 0 changed, 0 destroyed.",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- the file still exists, Terraform no longer tracks it:\"",
+     "o": "--- the file still exists, Terraform no longer tracks it:",
+     "x": 0
+    },
+    {
+     "c": "$ cat motd.txt; terraform state list",
+     "o": "MailArchive lab server\nrandom_integer.mailarchive_port",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf9",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ rm removed.tf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > token.tf <<'EOF'\n> resource \"random_string\" \"session_salt\" {\n>   length  = 12\n>   special = false\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color > /dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ before=$(terraform state show -no-color random_string.session_salt | grep ' result ' | awk '{print $3}')",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color -replace=random_string.session_salt | grep -E 'replaced|Apply complete' | sed 's/^ *# //'",
+     "o": "random_string.session_salt will be replaced, as requested\nApply complete! Resources: 1 added, 0 changed, 1 destroyed.",
+     "x": 0
+    },
+    {
+     "c": "$ after=$(terraform state show -no-color random_string.session_salt | grep ' result ' | awk '{print $3}')",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ [ \"$before\" != \"$after\" ] && echo \"salt changed: the object was rebuilt\"",
+     "o": "salt changed: the object was rebuilt",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf9",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > files.tf <<'EOF'\n> resource \"local_file\" \"config\" {\n>   filename = \"${path.module}/arcsvc.conf\"\n>   content  = \"retries = 3\\n\"\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | grep 'Apply complete'",
+     "o": "Apply complete! Resources: 1 added, 0 changed, 0 destroyed.",
+     "x": 0
+    },
+    {
+     "c": "$ rm arcsvc.conf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"--- someone deleted the file by hand; what does Terraform see?\"",
+     "o": "--- someone deleted the file by hand; what does Terraform see?",
+     "x": 0
+    },
+    {
+     "c": "$ terraform plan -refresh-only -no-color | grep -E 'has been deleted|changed outside of Terraform' | sed 's/^ *//'",
+     "o": "Note: Objects have changed outside of Terraform\n# local_file.config has been deleted",
+     "x": 0
+    },
+    {
+     "c": "$ terraform plan -no-color | grep -E 'will be created|Plan:'",
+     "o": "  # local_file.config will be created\nPlan: 1 to add, 0 to change, 0 to destroy.",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | grep 'Apply complete'; cat arcsvc.conf",
+     "o": "Apply complete! Resources: 1 added, 0 changed, 0 destroyed.\nretries = 3",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf9",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ TF_LOG=DEBUG TF_LOG_PATH=tf-debug.log terraform plan -no-color > /dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ grep -c '' tf-debug.log | awk '{print \"debug log lines:\", $1}'",
+     "o": "debug log lines: 143",
+     "x": 0
+    },
+    {
+     "c": "$ grep -oE '\\[(DEBUG|INFO|TRACE|WARN)\\]' tf-debug.log | sort | uniq -c",
+     "o": "    116 [DEBUG]\n     26 [INFO]",
+     "x": 0
+    },
+    {
+     "c": "$ echo 'random_integer.mailarchive_port.result' | terraform console",
+     "o": "8443",
+     "x": 0
+    },
+    {
+     "c": "$ echo 'length(random_string.session_salt.result)' | terraform console",
+     "o": "12",
+     "x": 0
+    },
+    {
+     "c": "$ echo 'join(\",\", [for p in [80, 443, 8443] : p if p > 100])' | terraform console",
+     "o": "\"443,8443\"",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/tf9 && mkdir -p lint && cd lint",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > main.tf <<'EOF'\n> terraform {\n>   required_providers {\n>     random = { source = \"hashicorp/random\" }\n>   }\n> }\n> variable \"unused_region\" {}\n> variable \"name\" {\n>     default = \"ma01\"\n> }\n> resource \"random_pet\" \"x\" {\n>   prefix = \"${var.name}\"\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform fmt -check -no-color; echo \"fmt exit code: $?\"",
+     "o": "main.tf\nfmt exit code: 3",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1; terraform validate -no-color | head -1",
+     "o": "Success! The configuration is valid.",
+     "x": 0
+    },
+    {
+     "c": "$ tflint --no-color --format compact 2>&1 | sed 's/^main.tf:[0-9]*:[0-9]*: //' | sed 's/ (terraform_[a-z_]*)//' | sort",
+     "o": "\n6 issue(s) found:\nWarning - Interpolation-only expressions are deprecated in Terraform v0.12.14\nWarning - Missing version constraint for provider \"random\" in `required_providers`\nWarning - `name` variable has no type\nWarning - `unused_region` variable has no type\nWarning - terraform \"required_version\" attribute is required\nWarning - variable \"unused_region\" is declared but not used",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab && rm -rf tf9w && mkdir tf9w && cd tf9w",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cp ../tf9/versions.tf .",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'import {\\n  to = random_integer.port\\n  id = \"8123,8000,8999\"\\n}\\nresource \"random_integer\" \"port\" {\\n  min = 8000\\n  max = 8999\\n}\\n' > main.tf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform init > /dev/null 2>&1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | grep -E 'Apply complete'",
+     "o": "Apply complete! Resources: 1 imported, 0 added, 0 changed, 0 destroyed.",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i '1,4d; s/\"port\"/\"archive_port\"/' main.tf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'moved {\\n  from = random_integer.port\\n  to   = random_integer.archive_port\\n}\\n' >> main.tf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | grep -E 'Apply complete'",
+     "o": "Apply complete! Resources: 0 added, 0 changed, 0 destroyed.",
+     "x": 0
+    },
+    {
+     "c": "$ terraform state show -no-color random_integer.archive_port | grep ' result '",
+     "o": "    result = 8123",
+     "x": 0
+    },
+    {
+     "c": "$ printf 'removed {\\n  from = random_integer.archive_port\\n  lifecycle {\\n    destroy = false\\n  }\\n}\\n' > main.tf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ terraform apply -auto-approve -no-color | grep -E 'Apply complete'",
+     "o": "Apply complete! Resources: 0 added, 0 changed, 0 destroyed.",
+     "x": 0
+    },
+    {
+     "c": "$ terraform state list | wc -l | awk '{print \"objects still managed here:\", $1}'",
+     "o": "objects still managed here: 0",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "f40eb5bd2acabf7e"
  },
  "windows-1": {
   "blocks": [

@@ -76,6 +76,8 @@ M["git"] = dict(
   H("Review and teamwork", "Pull requests, small commits, good messages, protected branches.", 3, 5),
   H("Undo and rescue", "restore, reset, revert, reflog: pick the one that does not destroy shared history.", 4),
   H("GitHub and CI", "SSH keys, pull requests, branch protection, a GitHub Actions workflow that blocks a failing change.", 6),
+  H("Clean up before review", "rebase -i to squash, reword, reorder and drop; --fixup with --autosquash; cherry-pick -x; push with --force-with-lease.", 7),
+  H("Find and understand", "bisect (run) finds the bad commit in log2(n) steps; blame and log -S explain a line; objects, refs and worktrees.", 8),
  ],
  tips=[
   "reflog is the safety net: git reflog lists where HEAD has been, so almost any lost commit can be found and restored.",
@@ -83,11 +85,15 @@ M["git"] = dict(
   "git log --oneline --graph --all --decorate is the map; alias it.",
   "git add -p and git commit -v make small, reviewable commits (review your own diff first).",
   "git stash is for interruptions; git switch -c for experiments; both beat 'copy the folder'.",
+  "Rewrite only your own unshared commits; push the result with --force-with-lease, never plain --force.",
+  "When a test breaks and you do not know why, git bisect run ./test.sh finds the commit while you get coffee.",
  ],
  docs=[D("GitHub branching strategy for multi-account environments (TechOps Examples)", "https://www.techopsexamples.com/p/github-branching-strategy-for-multi-account-environments"), D("Learn Git Branching", "https://learngitbranching.js.org"), D("Git Exercises", "https://gitexercises.fracz.com"), D("Git reference manual", "https://git-scm.com/docs"), D("Pro Git book", "https://git-scm.com/book/en/v2"), D("git-reflog", "https://git-scm.com/docs/git-reflog")],
  round2=["Create a conflict deliberately, resolve it, then do it again with rebase. Explain the difference in the resulting graph.",
          "Recover a deleted branch and a commit lost by git reset --hard, using only reflog.",
          "Split one big messy change into three clean commits with add -p.",
+         "Turn a ten-commit branch with typos and debug commits into three clean commits with one interactive rebase, then prove nothing changed with git diff ORIG_HEAD.",
+         "Plant a bug 70 commits back and find it with git bisect run; then walk HEAD to tree to blob with git cat-file -p.",
          "Explain fetch vs pull vs push by drawing the four places and the arrows."],
 )
 
@@ -184,6 +190,8 @@ M["ansible"] = dict(
   H("Roles", "Reusable, structured bundles of tasks, defaults, templates.", 4),
   H("Vault and secrets", "Encrypt sensitive vars; keep keys out of Git.", 5),
   H("Real-world use", "Tags, limits, serial rollouts, testing, running from CI.", 6),
+  H("Variables in depth", "Full precedence order, ansible-inventory --host to check it, Jinja2 filters, lookups, hostvars and set_fact.", 7),
+  H("Failure and rollout control", "failed_when/changed_when, block/rescue/always, assert, serial with max_fail_percentage, delegate_to, until and wait_for, ansible-lint.", 8),
  ],
  tips=[
   "Use --check --diff before changing anything real; idempotent playbooks report changed=0 on the second run.",
@@ -191,12 +199,16 @@ M["ansible"] = dict(
   "Prefer modules over shell/command; if you must, add creates/changed_when so it stays idempotent.",
   "-vvv shows the SSH command and the module arguments: the answer to 'why did it do that'.",
   "Limit blast radius with --limit host and serial: 1 for rolling changes.",
+  "When a value surprises you, ansible-inventory --host NAME shows what that host really sees before anything runs.",
+  "ignore_errors hides failures; failed_when states the rule and block/rescue recovers properly.",
  ],
  docs=[D("Ansible ping-pong architecture (TechOps Examples)", "https://www.techopsexamples.com/p/ansible-ping-pong-architecture"), D("Ansible roles directory structure (TechOps Examples)", "https://www.techopsexamples.com/p/ansible-roles-directory-structure-breakdown"), D("Dynamic inventory in Ansible (TechOps Examples)", "https://www.techopsexamples.com/p/how-to-set-up-dynamic-inventory-in-ansible"), D("Playbook guide", "https://docs.ansible.com/ansible/latest/playbook_guide/index.html"), D("Builtin modules", "https://docs.ansible.com/ansible/latest/collections/ansible/builtin/index.html"), D("Vault guide", "https://docs.ansible.com/ansible/latest/vault_guide/index.html")],
  round2=["Take a manual server setup you know and turn it into a role with defaults, a template and a handler.",
          "Run it twice and prove idempotency; then change one variable and read the diff.",
          "Encrypt a secret with vault and use it in a template without printing it.",
-         "Break the connection (wrong user, key, become) and diagnose from the error."],
+         "Break the connection (wrong user, key, become) and diagnose from the error.",
+         "Define one variable at five precedence levels, predict each host's value, and prove it with ansible-inventory --host.",
+         "Write a serial: 1 rollout that removes each host from a pool on the controller, fails on the second host, and leaves the first one serving."],
 )
 
 M["terraform"] = dict(
@@ -211,9 +223,13 @@ M["terraform"] = dict(
   H("State", "The map from code to real objects: remote backend, locking, import, moved, drift.", 4),
   H("Modules", "Reusable units with inputs and outputs; version and test them.", 5),
   H("Workflow and cloud patterns", "fmt/validate/test, CI plan on PR, apply the saved plan, multi-environment layouts.", 6, 7),
+  H("Guard rails", "Variable validation, preconditions and postconditions, check blocks that warn, sensitive values (still plain text in state), dynamic blocks.", 8),
+  H("State surgery and debugging", "import blocks with generated config, moved, removed, -replace, refresh-only drift, TF_LOG, console, tflint.", 9),
  ],
  tips=[
   "terraform plan -out=tfplan then terraform apply tfplan: apply exactly what was reviewed.",
+  "sensitive = true hides values from output only; the state file still holds them, so protect the backend.",
+  "To stop managing something, use a removed block with destroy = false, never just delete the resource block.",
   "terraform console evaluates expressions; terraform state list/show tells you what Terraform believes exists.",
   "Read replacement warnings ('must be replaced', 'forces replacement') before typing yes, every time.",
   "Never edit state by hand; use terraform state mv/rm, moved blocks and import blocks.",
@@ -223,7 +239,9 @@ M["terraform"] = dict(
  round2=["Draw code, state and reality on paper and mark what each command reads and writes.",
          "Cause drift, a replacement, a dependency error and a state lock, and fix each (see the scenarios track).",
          "Turn a copy-pasted configuration into a module with validated inputs and a test.",
-         "Explain what happens if two people run apply at once, and how to prevent it."],
+         "Explain what happens if two people run apply at once, and how to prevent it.",
+         "Import a hand-made object, rename it with moved, then hand it over with removed, proving its value never changed.",
+         "Write validation, a precondition and a check block for one module, and trigger each one on purpose."],
 )
 
 M["kubernetes"] = dict(
@@ -268,10 +286,17 @@ M["monitoring"] = dict(
   H("Visualise", "Dashboards answer 'is it healthy' with the golden signals: latency, traffic, errors, saturation.", 1, 4),
   H("Alert", "Rules fire on symptoms users feel; routing, grouping and silences decide who is paged.", 3),
   H("Logs and traces", "Logs explain why; traces show where in the request path.", 4),
-  H("SLOs", "Targets, error budgets and burn-rate alerts turn monitoring into decisions.", 4),
+  H("SLOs", "Targets, error budgets and burn-rate alerts turn monitoring into decisions.", 4, 8),
+  H("PromQL that holds up", "rate/irate/increase, by and without, histogram_quantile by le, joins with group_left, absent, cardinality, promtool test rules.", 5),
+  H("Alertmanager", "Routing tree, group_by and timers, silences, inhibition with equal; amtool config routes test.", 6),
+  H("Exporters and discovery", "node_exporter and USE, textfile last-success timestamps, blackbox probes and cert expiry, file_sd, relabeling, Kubernetes equivalents.", 7),
+  H("Logs and traces in practice", "Loki and LogQL, OpenTelemetry spans and traceparent, trace ID in every log line, multi-window burn-rate alerts.", 8),
  ],
  tips=[
   "Use rate() on counters, never raw counters; histogram_quantile(0.99, sum by (le) (rate(x_bucket[5m]))) for p99.",
+  "A dead service sends no data, so rate-based alerts stay silent: also alert on up == 0 and absent().",
+  "Batch jobs: alert on the age of the last success, not on failures.",
+  "Test alert rules with promtool test rules and routing with amtool config routes test, in CI.",
   "Alert on symptoms (error rate, latency) not causes (CPU high); keep causes for dashboards.",
   "Labels multiply series: never put user IDs, URLs or timestamps in labels (cardinality).",
   "up == 0 is the first query when a target seems missing; the Targets page tells you why.",
@@ -281,7 +306,9 @@ M["monitoring"] = dict(
  round2=["Write the four golden-signal queries for a service you know, from memory.",
          "Compute an error budget and a burn-rate alert for a 99.9% SLO.",
          "Find and fix a high-cardinality label in a metric.",
-         "Take an alert that fires too often and decide: tune, delete or turn into a ticket."],
+         "Take an alert that fires too often and decide: tune, delete or turn into a ticket.",
+         "Write a routing tree with a database team, a pager and an inhibit rule, and prove every path with amtool.",
+         "Follow one failing request from a burn-rate alert to its trace to its log lines."],
 )
 
 M["windows"] = dict(

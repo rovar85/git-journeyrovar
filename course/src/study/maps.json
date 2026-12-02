@@ -278,6 +278,20 @@
     "lessons": [
      6
     ]
+   },
+   {
+    "label": "Clean up before review",
+    "text": "rebase -i to squash, reword, reorder and drop; --fixup with --autosquash; cherry-pick -x; push with --force-with-lease.",
+    "lessons": [
+     7
+    ]
+   },
+   {
+    "label": "Find and understand",
+    "text": "bisect (run) finds the bad commit in log2(n) steps; blame and log -S explain a line; objects, refs and worktrees.",
+    "lessons": [
+     8
+    ]
    }
   ],
   "tips": [
@@ -285,7 +299,9 @@
    "Never rewrite history others have pulled. On shared branches use git revert, not reset or force-push.",
    "git log --oneline --graph --all --decorate is the map; alias it.",
    "git add -p and git commit -v make small, reviewable commits (review your own diff first).",
-   "git stash is for interruptions; git switch -c for experiments; both beat 'copy the folder'."
+   "git stash is for interruptions; git switch -c for experiments; both beat 'copy the folder'.",
+   "Rewrite only your own unshared commits; push the result with --force-with-lease, never plain --force.",
+   "When a test breaks and you do not know why, git bisect run ./test.sh finds the commit while you get coffee."
   ],
   "docs": [
    {
@@ -317,6 +333,8 @@
    "Create a conflict deliberately, resolve it, then do it again with rebase. Explain the difference in the resulting graph.",
    "Recover a deleted branch and a commit lost by git reset --hard, using only reflog.",
    "Split one big messy change into three clean commits with add -p.",
+   "Turn a ten-commit branch with typos and debug commits into three clean commits with one interactive rebase, then prove nothing changed with git diff ORIG_HEAD.",
+   "Plant a bug 70 commits back and find it with git bisect run; then walk HEAD to tree to blob with git cat-file -p.",
    "Explain fetch vs pull vs push by drawing the four places and the arrows."
   ]
  },
@@ -689,6 +707,20 @@
     "lessons": [
      6
     ]
+   },
+   {
+    "label": "Variables in depth",
+    "text": "Full precedence order, ansible-inventory --host to check it, Jinja2 filters, lookups, hostvars and set_fact.",
+    "lessons": [
+     7
+    ]
+   },
+   {
+    "label": "Failure and rollout control",
+    "text": "failed_when/changed_when, block/rescue/always, assert, serial with max_fail_percentage, delegate_to, until and wait_for, ansible-lint.",
+    "lessons": [
+     8
+    ]
    }
   ],
   "tips": [
@@ -696,7 +728,9 @@
    "ansible-doc MODULE shows module options and examples offline; you rarely need a browser.",
    "Prefer modules over shell/command; if you must, add creates/changed_when so it stays idempotent.",
    "-vvv shows the SSH command and the module arguments: the answer to 'why did it do that'.",
-   "Limit blast radius with --limit host and serial: 1 for rolling changes."
+   "Limit blast radius with --limit host and serial: 1 for rolling changes.",
+   "When a value surprises you, ansible-inventory --host NAME shows what that host really sees before anything runs.",
+   "ignore_errors hides failures; failed_when states the rule and block/rescue recovers properly."
   ],
   "docs": [
    {
@@ -728,7 +762,9 @@
    "Take a manual server setup you know and turn it into a role with defaults, a template and a handler.",
    "Run it twice and prove idempotency; then change one variable and read the diff.",
    "Encrypt a secret with vault and use it in a template without printing it.",
-   "Break the connection (wrong user, key, become) and diagnose from the error."
+   "Break the connection (wrong user, key, become) and diagnose from the error.",
+   "Define one variable at five precedence levels, predict each host's value, and prove it with ansible-inventory --host.",
+   "Write a serial: 1 rollout that removes each host from a pool on the controller, fails on the second host, and leaves the first one serving."
   ]
  },
  "terraform": {
@@ -794,10 +830,26 @@
      6,
      7
     ]
+   },
+   {
+    "label": "Guard rails",
+    "text": "Variable validation, preconditions and postconditions, check blocks that warn, sensitive values (still plain text in state), dynamic blocks.",
+    "lessons": [
+     8
+    ]
+   },
+   {
+    "label": "State surgery and debugging",
+    "text": "import blocks with generated config, moved, removed, -replace, refresh-only drift, TF_LOG, console, tflint.",
+    "lessons": [
+     9
+    ]
    }
   ],
   "tips": [
    "terraform plan -out=tfplan then terraform apply tfplan: apply exactly what was reviewed.",
+   "sensitive = true hides values from output only; the state file still holds them, so protect the backend.",
+   "To stop managing something, use a removed block with destroy = false, never just delete the resource block.",
    "terraform console evaluates expressions; terraform state list/show tells you what Terraform believes exists.",
    "Read replacement warnings ('must be replaced', 'forces replacement') before typing yes, every time.",
    "Never edit state by hand; use terraform state mv/rm, moved blocks and import blocks.",
@@ -841,7 +893,9 @@
    "Draw code, state and reality on paper and mark what each command reads and writes.",
    "Cause drift, a replacement, a dependency error and a state lock, and fix each (see the scenarios track).",
    "Turn a copy-pasted configuration into a module with validated inputs and a test.",
-   "Explain what happens if two people run apply at once, and how to prevent it."
+   "Explain what happens if two people run apply at once, and how to prevent it.",
+   "Import a hand-made object, rename it with moved, then hand it over with removed, proving its value never changed.",
+   "Write validation, a precondition and a check block for one module, and trigger each one on purpose."
   ]
  },
  "kubernetes": {
@@ -1066,12 +1120,44 @@
     "label": "SLOs",
     "text": "Targets, error budgets and burn-rate alerts turn monitoring into decisions.",
     "lessons": [
-     4
+     4,
+     8
+    ]
+   },
+   {
+    "label": "PromQL that holds up",
+    "text": "rate/irate/increase, by and without, histogram_quantile by le, joins with group_left, absent, cardinality, promtool test rules.",
+    "lessons": [
+     5
+    ]
+   },
+   {
+    "label": "Alertmanager",
+    "text": "Routing tree, group_by and timers, silences, inhibition with equal; amtool config routes test.",
+    "lessons": [
+     6
+    ]
+   },
+   {
+    "label": "Exporters and discovery",
+    "text": "node_exporter and USE, textfile last-success timestamps, blackbox probes and cert expiry, file_sd, relabeling, Kubernetes equivalents.",
+    "lessons": [
+     7
+    ]
+   },
+   {
+    "label": "Logs and traces in practice",
+    "text": "Loki and LogQL, OpenTelemetry spans and traceparent, trace ID in every log line, multi-window burn-rate alerts.",
+    "lessons": [
+     8
     ]
    }
   ],
   "tips": [
    "Use rate() on counters, never raw counters; histogram_quantile(0.99, sum by (le) (rate(x_bucket[5m]))) for p99.",
+   "A dead service sends no data, so rate-based alerts stay silent: also alert on up == 0 and absent().",
+   "Batch jobs: alert on the age of the last success, not on failures.",
+   "Test alert rules with promtool test rules and routing with amtool config routes test, in CI.",
    "Alert on symptoms (error rate, latency) not causes (CPU high); keep causes for dashboards.",
    "Labels multiply series: never put user IDs, URLs or timestamps in labels (cardinality).",
    "up == 0 is the first query when a target seems missing; the Targets page tells you why.",
@@ -1103,7 +1189,9 @@
    "Write the four golden-signal queries for a service you know, from memory.",
    "Compute an error budget and a burn-rate alert for a 99.9% SLO.",
    "Find and fix a high-cardinality label in a metric.",
-   "Take an alert that fires too often and decide: tune, delete or turn into a ticket."
+   "Take an alert that fires too often and decide: tune, delete or turn into a ticket.",
+   "Write a routing tree with a database team, a pager and an inhibit rule, and prove every path with amtool.",
+   "Follow one failing request from a burn-rate alert to its trace to its log lines."
   ]
  },
  "windows": {

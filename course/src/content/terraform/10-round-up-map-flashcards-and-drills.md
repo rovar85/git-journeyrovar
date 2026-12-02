@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 7 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 9 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -34,6 +34,8 @@ Terraform compares code, state and reality. Everything you learn hangs from that
 6. **State**: The map from code to real objects: remote backend, locking, import, moved, drift. Lessons: [4](#terraform-4).
 7. **Modules**: Reusable units with inputs and outputs; version and test them. Lessons: [5](#terraform-5).
 8. **Workflow and cloud patterns**: fmt/validate/test, CI plan on PR, apply the saved plan, multi-environment layouts. Lessons: [6](#terraform-6), [7](#terraform-7).
+9. **Guard rails**: Variable validation, preconditions and postconditions, check blocks that warn, sensitive values (still plain text in state), dynamic blocks. Lessons: [8](#terraform-8).
+10. **State surgery and debugging**: import blocks with generated config, moved, removed, -replace, refresh-only drift, TF_LOG, console, tflint. Lessons: [9](#terraform-9).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/terraform), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 
@@ -46,6 +48,8 @@ Cards are generated from the track's quiz questions, recap sentences (with the k
 ## 4. Tips nobody tells you
 
 - terraform plan -out=tfplan then terraform apply tfplan: apply exactly what was reviewed.
+- sensitive = true hides values from output only; the state file still holds them, so protect the backend.
+- To stop managing something, use a removed block with destroy = false, never just delete the resource block.
 - terraform console evaluates expressions; terraform state list/show tells you what Terraform believes exists.
 - Read replacement warnings ('must be replaced', 'forces replacement') before typing yes, every time.
 - Never edit state by hand; use terraform state mv/rm, moved blocks and import blocks.
@@ -70,6 +74,8 @@ When documentation links to eight more resources, you usually need one to three 
 - Cause drift, a replacement, a dependency error and a state lock, and fix each (see the scenarios track).
 - Turn a copy-pasted configuration into a module with validated inputs and a test.
 - Explain what happens if two people run apply at once, and how to prevent it.
+- Import a hand-made object, rename it with moved, then hand it over with removed, proving its value never changed.
+- Write validation, a precondition and a check block for one module, and trigger each one on purpose.
 
 :::try Your turn
 1. Without opening the lessons, write the map for this track on one page. Then compare it with section 2 and mark the hops you forgot.

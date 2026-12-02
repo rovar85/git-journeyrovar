@@ -107,3 +107,51 @@ flags: -File script.ps1: run a script; -Command '...': run a command; -NoProfile
 ## jobs | Linux
 what: Lists the background jobs of this shell.
 when: Seeing what you started with & or paused with Ctrl+Z.
+
+## promtool | Monitoring
+what: Prometheus's companion command: checks configuration and rule files, runs unit tests for rules, and analyses storage.
+when: In CI before deploying rules: promtool check rules rules.yml and promtool test rules tests.yml.
+
+## alertmanager | Monitoring
+what: Receives alerts from Prometheus and routes, groups, deduplicates, inhibits and silences them before notifying people.
+when: Between Prometheus and Slack, email or the pager; one cluster of Alertmanagers serves many Prometheus servers.
+
+## amtool | Monitoring
+what: Command line for Alertmanager: validate config, test routing, list alerts, add and expire silences.
+when: amtool check-config and amtool config routes test in CI; amtool silence add during maintenance.
+
+## node_exporter | Monitoring
+what: Exporter that publishes Linux machine metrics: CPU, memory, disks, filesystems, network, plus .prom files from a textfile directory.
+when: On every server (a DaemonSet on Kubernetes) to answer USE-method questions.
+
+## blackbox_exporter | Monitoring
+what: Exporter that probes endpoints from outside over HTTP, TCP, ICMP or DNS and reports success, timings and TLS certificate expiry.
+when: To check that users can actually reach a service, and to warn weeks before a certificate expires.
+
+## loki | Monitoring
+what: Log store that indexes only a few labels per stream and keeps the text compressed; queried with LogQL.
+when: Central logging alongside Prometheus and Grafana, with low-cardinality labels such as app and env.
+
+## logcli | Monitoring
+what: Command line for Loki: list labels, run log queries and LogQL metric queries.
+when: logcli query '{app="shop"} |= "timeout"' from a terminal or a script.
+
+## tflint | Terraform
+what: Linter for Terraform: finds valid-but-wrong code such as unused variables, missing types or version pins, and provider-specific mistakes.
+when: In CI next to terraform fmt -check and terraform validate, before plan.
+
+## ansible-lint | Ansible
+what: Linter for playbooks and roles: missing task names, shell where a module exists, unquoted file modes, deprecated syntax.
+when: In CI and pre-commit hooks before any playbook runs.
+
+## git bisect | Git
+what: Binary search through history for the commit that introduced a bug; bisect run automates it with a test script.
+when: Something worked at a known tag and fails now, and you do not know which commit broke it.
+
+## git cherry-pick | Git
+what: Applies the change of one existing commit as a new commit on the current branch; -x records the original.
+when: Copying a single fix from main to a release branch.
+
+## git worktree | Git
+what: Adds a second working folder attached to the same repository, checked out on another branch.
+when: An urgent fix is needed while you are mid-way through other work, without stashing or cloning again.

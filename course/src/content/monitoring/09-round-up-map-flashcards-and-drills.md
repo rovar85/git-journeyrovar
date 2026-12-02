@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 4 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 8 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -32,7 +32,11 @@ Follow a measurement from instrumentation to an alert someone acts on.
 4. **Visualise**: Dashboards answer 'is it healthy' with the golden signals: latency, traffic, errors, saturation. Lessons: [1](#monitoring-1), [4](#monitoring-4).
 5. **Alert**: Rules fire on symptoms users feel; routing, grouping and silences decide who is paged. Lessons: [3](#monitoring-3).
 6. **Logs and traces**: Logs explain why; traces show where in the request path. Lessons: [4](#monitoring-4).
-7. **SLOs**: Targets, error budgets and burn-rate alerts turn monitoring into decisions. Lessons: [4](#monitoring-4).
+7. **SLOs**: Targets, error budgets and burn-rate alerts turn monitoring into decisions. Lessons: [4](#monitoring-4), [8](#monitoring-8).
+8. **PromQL that holds up**: rate/irate/increase, by and without, histogram_quantile by le, joins with group_left, absent, cardinality, promtool test rules. Lessons: [5](#monitoring-5).
+9. **Alertmanager**: Routing tree, group_by and timers, silences, inhibition with equal; amtool config routes test. Lessons: [6](#monitoring-6).
+10. **Exporters and discovery**: node_exporter and USE, textfile last-success timestamps, blackbox probes and cert expiry, file_sd, relabeling, Kubernetes equivalents. Lessons: [7](#monitoring-7).
+11. **Logs and traces in practice**: Loki and LogQL, OpenTelemetry spans and traceparent, trace ID in every log line, multi-window burn-rate alerts. Lessons: [8](#monitoring-8).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/monitoring), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 
@@ -45,6 +49,9 @@ Cards are generated from the track's quiz questions, recap sentences (with the k
 ## 4. Tips nobody tells you
 
 - Use rate() on counters, never raw counters; histogram_quantile(0.99, sum by (le) (rate(x_bucket[5m]))) for p99.
+- A dead service sends no data, so rate-based alerts stay silent: also alert on up == 0 and absent().
+- Batch jobs: alert on the age of the last success, not on failures.
+- Test alert rules with promtool test rules and routing with amtool config routes test, in CI.
 - Alert on symptoms (error rate, latency) not causes (CPU high); keep causes for dashboards.
 - Labels multiply series: never put user IDs, URLs or timestamps in labels (cardinality).
 - up == 0 is the first query when a target seems missing; the Targets page tells you why.
@@ -66,6 +73,8 @@ When documentation links to eight more resources, you usually need one to three 
 - Compute an error budget and a burn-rate alert for a 99.9% SLO.
 - Find and fix a high-cardinality label in a metric.
 - Take an alert that fires too often and decide: tune, delete or turn into a ticket.
+- Write a routing tree with a database team, a pager and an inhibit rule, and prove every path with amtool.
+- Follow one failing request from a burn-rate alert to its trace to its log lines.
 
 :::try Your turn
 1. Without opening the lessons, write the map for this track on one page. Then compare it with section 2 and mark the hops you forgot.
