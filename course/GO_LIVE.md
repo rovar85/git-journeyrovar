@@ -30,7 +30,9 @@ Follow the phases in order. Everything up to phase 4 costs ₹0. Each step says 
 
 ### Phase 3. Ads with your existing AdSense account
 
-**Find your AdSense IDs in the masalaspin folder.** This session could not read that folder (your PC does not offer it to cloud sessions). In PowerShell on your PC, run:
+**Publisher ID: done.** `ca-pub-3438637420878205` is saved as `adsense_client` in `site.config.json`; the build writes `ads.txt` from it once `mode` is `ads` or `hybrid`. You still need a new ad unit (slot) for this site, step 3 below.
+
+(Original note, kept for reference.) **Find your AdSense IDs in the masalaspin folder.** This session could not read that folder (your PC does not offer it to cloud sessions). In PowerShell on your PC, run:
 
 ```
 Get-ChildItem -Path $HOME -Recurse -Directory -Filter masalaspin -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Select-String -Pattern 'ca-pub-\d{10,20}','data-ad-slot="\d+"' -AllMatches } | ForEach-Object { $_.Matches.Value } | Sort-Object -Unique
