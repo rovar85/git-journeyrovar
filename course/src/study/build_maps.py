@@ -163,6 +163,8 @@ M["jenkins"] = dict(
   H("Deploy", "Promote the same artefact through environments with approvals and checks.", 4),
   H("Credentials and security", "Credentials store, least privilege, folders and roles, script approval.", 5),
   H("Operations", "Backups, plugins, upgrades, monitoring the CI itself, and when alternatives fit better.", 6),
+  H("Advanced declarative pipelines", "Parallel and matrix branches, when conditions, input approval inside a timeout, post conditions, retry and timeout, stash and unstash, credentials binding, JUnit test reports.", 7),
+  H("Shared libraries and pipeline testing", "A library repo with vars/, src/ and resources/, registered with Configuration as Code, loaded with @Library at a version tag; lint, Replay and unit tests with fake steps.", 8),
  ],
  tips=[
   "Keep the pipeline in Git (Jenkinsfile) and treat it like code: review it, test it, version it.",
@@ -170,12 +172,18 @@ M["jenkins"] = dict(
   "Never echo secrets: use the credentials binding, and know that masking is not a security boundary.",
   "Use the 'Replay' feature and the Pipeline Syntax snippet generator instead of guessing step syntax.",
   "A flaky test is a bug in the test or the code: fix or quarantine with a ticket, do not just re-run.",
+  "Wrap every input step in a timeout, and put junit in post { always } so failing tests still publish a report.",
+  "Secrets in sh steps go in single quotes so the shell expands them; Jenkins warns about Groovy interpolation, and masking is no security boundary.",
+  "Pin shared libraries to version tags (@Library('lib@v2.1') _); a branch name means every merge changes every pipeline.",
+  "Lint a Jenkinsfile with the pipeline-model-converter/validate endpoint before pushing; commit what you tried with Replay.",
  ],
  docs=[D("GitHub Actions workflow for Terraform workspaces (TechOps Examples)", "https://www.techopsexamples.com/p/github-actions-workflow-for-terraform-workspaces"), D("GitHub Actions optimization techniques (TechOps Examples)", "https://www.techopsexamples.com/p/github-actions-optimization-techniques"), D("Pipeline syntax reference", "https://www.jenkins.io/doc/book/pipeline/syntax/"), D("Using a Jenkinsfile", "https://www.jenkins.io/doc/book/pipeline/jenkinsfile/"), D("Securing Jenkins", "https://www.jenkins.io/doc/book/security/")],
  round2=["Write a Jenkinsfile from memory: checkout, build, test, publish report, deploy with an approval, post-failure notify.",
          "Make a build fail in each stage on purpose and read the log to find the cause quickly.",
          "Explain where each secret lives and who can read it.",
-         "List what you would back up and monitor on the Jenkins server."],
+         "List what you would back up and monitor on the Jenkins server.",
+         "Build a pipeline with parallel checks, a matrix, an approval that times out and post conditions for every outcome; run each outcome once on purpose.",
+         "Move two repeated steps into a shared library with a src/ class, register it with Configuration as Code, release v1.0 and v2.0 (breaking), and unit test both steps with fake sh and echo."],
 )
 
 M["ansible"] = dict(

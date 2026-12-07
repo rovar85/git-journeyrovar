@@ -52,7 +52,7 @@
   "name": "Jenkins and CI/CD",
   "group": "3 · Build and ship",
   "level": "Beginner to advanced · needs Git and Docker",
-  "blurb": "Automate build, test and delivery. Pipelines as code, agents, credentials, test reports and scaling.",
+  "blurb": "Automate build, test and delivery. Pipelines as code, agents, credentials, test reports and scaling, then advanced declarative pipelines (parallel, matrix, when, approvals with timeouts, retry, stash, credentials binding, JUnit) and shared libraries with versioning and pipeline testing.",
   "why": "Run your regression suite automatically on every change."
  },
  {

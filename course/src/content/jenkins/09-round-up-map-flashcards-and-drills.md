@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 6 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 8 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -34,6 +34,8 @@ A pipeline is a conveyor belt. Each Jenkins topic is a station on it.
 6. **Deploy**: Promote the same artefact through environments with approvals and checks. Lessons: [4](#jenkins-4).
 7. **Credentials and security**: Credentials store, least privilege, folders and roles, script approval. Lessons: [5](#jenkins-5).
 8. **Operations**: Backups, plugins, upgrades, monitoring the CI itself, and when alternatives fit better. Lessons: [6](#jenkins-6).
+9. **Advanced declarative pipelines**: Parallel and matrix branches, when conditions, input approval inside a timeout, post conditions, retry and timeout, stash and unstash, credentials binding, JUnit test reports. Lessons: [7](#jenkins-7).
+10. **Shared libraries and pipeline testing**: A library repo with vars/, src/ and resources/, registered with Configuration as Code, loaded with @Library at a version tag; lint, Replay and unit tests with fake steps. Lessons: [8](#jenkins-8).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/jenkins), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 
@@ -50,6 +52,10 @@ Cards are generated from the track's quiz questions, recap sentences (with the k
 - Never echo secrets: use the credentials binding, and know that masking is not a security boundary.
 - Use the 'Replay' feature and the Pipeline Syntax snippet generator instead of guessing step syntax.
 - A flaky test is a bug in the test or the code: fix or quarantine with a ticket, do not just re-run.
+- Wrap every input step in a timeout, and put junit in post { always } so failing tests still publish a report.
+- Secrets in sh steps go in single quotes so the shell expands them; Jenkins warns about Groovy interpolation, and masking is no security boundary.
+- Pin shared libraries to version tags (@Library('lib@v2.1') _); a branch name means every merge changes every pipeline.
+- Lint a Jenkinsfile with the pipeline-model-converter/validate endpoint before pushing; commit what you tried with Replay.
 
 ## 5. Read only these pages
 
@@ -67,6 +73,8 @@ When documentation links to eight more resources, you usually need one to three 
 - Make a build fail in each stage on purpose and read the log to find the cause quickly.
 - Explain where each secret lives and who can read it.
 - List what you would back up and monitor on the Jenkins server.
+- Build a pipeline with parallel checks, a matrix, an approval that times out and post conditions for every outcome; run each outcome once on purpose.
+- Move two repeated steps into a shared library with a src/ class, register it with Configuration as Code, release v1.0 and v2.0 (breaking), and unit test both steps with fake sh and echo.
 
 :::try Your turn
 1. Without opening the lessons, write the map for this track on one page. Then compare it with section 2 and mark the hops you forgot.

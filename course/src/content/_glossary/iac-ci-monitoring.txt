@@ -95,6 +95,51 @@ when: Any Jenkins API call that changes something.
 what: Lab helper: waits until the latest build of a Jenkins job finishes and prints its result.
 when: Scripting "start a build, then check the result".
 
+## jenkins_start | Lab helper
+what: Lab helper for the native Jenkins lessons: starts the Jenkins LTS war with Java on 127.0.0.1:8086, applying the Configuration as Code files in ~/lab/casc, and waits until it answers.
+when: At the start of a lesson that needs a running Jenkins controller.
+
+## jjob | Lab helper
+what: Lab helper: creates or replaces a Pipeline job from a Jenkinsfile through the Jenkins REST API (POST config.xml).
+when: Loading a pipeline into Jenkins from the command line.
+
+## jstart | Lab helper
+what: Lab helper: starts a build (with optional NAME=value parameters) without waiting, and prints its build number.
+when: Starting a build you need to interact with, for example to answer an input step.
+
+## jbuild | Lab helper
+what: Lab helper: starts a build (with optional NAME=value parameters), waits for it to finish and prints the result.
+when: Running a pipeline and checking whether it passed.
+
+## jinput | Lab helper
+what: Lab helper: waits until a build is paused at the input step with the given id, then proceeds or aborts it, as the buttons in the UI do.
+when: Approving or rejecting a pipeline approval gate from the command line.
+
+## jlog | Lab helper
+what: Lab helper: prints a build's console log without the [Pipeline] bookkeeping lines.
+when: Reading what a build did.
+flags: jrawlog: the full log unchanged
+
+## jstages | Lab helper
+what: Lab helper: lists the stages of a build with their result, including stages skipped by when or by an earlier failure.
+when: Seeing at a glance which stage failed, like the stage view in the UI.
+
+## jtests | Lab helper
+what: Lab helper: prints the JUnit test summary Jenkins recorded for a build.
+when: Checking which tests passed or failed without opening the browser.
+
+## jnext | Lab helper
+what: Lab helper: prints the number the next build of a job will get.
+when: Knowing which build to wait for or read.
+
+## git_serve | Lab helper
+what: Lab helper: runs git daemon so the bare repositories in ~/lab/git can be cloned from git://127.0.0.1:9418/NAME.git.
+when: Giving Jenkins a real Git server to clone from in the lab.
+
+## groovy | Groovy
+what: Runs a Groovy script. In the shared library lesson it is a small function that runs the Groovy runtime shipped inside the Jenkins war, with the library's src/ folder on the class path.
+when: Unit testing shared library code without Jenkins.
+
 ## promq | Lab helper
 what: Lab helper for the monitoring lessons: runs one PromQL query against Prometheus and prints the result.
 when: Trying PromQL expressions from the command line.

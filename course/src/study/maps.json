@@ -609,6 +609,20 @@
     "lessons": [
      6
     ]
+   },
+   {
+    "label": "Advanced declarative pipelines",
+    "text": "Parallel and matrix branches, when conditions, input approval inside a timeout, post conditions, retry and timeout, stash and unstash, credentials binding, JUnit test reports.",
+    "lessons": [
+     7
+    ]
+   },
+   {
+    "label": "Shared libraries and pipeline testing",
+    "text": "A library repo with vars/, src/ and resources/, registered with Configuration as Code, loaded with @Library at a version tag; lint, Replay and unit tests with fake steps.",
+    "lessons": [
+     8
+    ]
    }
   ],
   "tips": [
@@ -616,7 +630,11 @@
    "Build once, deploy many: the artefact tested in staging must be the one promoted to production.",
    "Never echo secrets: use the credentials binding, and know that masking is not a security boundary.",
    "Use the 'Replay' feature and the Pipeline Syntax snippet generator instead of guessing step syntax.",
-   "A flaky test is a bug in the test or the code: fix or quarantine with a ticket, do not just re-run."
+   "A flaky test is a bug in the test or the code: fix or quarantine with a ticket, do not just re-run.",
+   "Wrap every input step in a timeout, and put junit in post { always } so failing tests still publish a report.",
+   "Secrets in sh steps go in single quotes so the shell expands them; Jenkins warns about Groovy interpolation, and masking is no security boundary.",
+   "Pin shared libraries to version tags (@Library('lib@v2.1') _); a branch name means every merge changes every pipeline.",
+   "Lint a Jenkinsfile with the pipeline-model-converter/validate endpoint before pushing; commit what you tried with Replay."
   ],
   "docs": [
    {
@@ -644,7 +662,9 @@
    "Write a Jenkinsfile from memory: checkout, build, test, publish report, deploy with an approval, post-failure notify.",
    "Make a build fail in each stage on purpose and read the log to find the cause quickly.",
    "Explain where each secret lives and who can read it.",
-   "List what you would back up and monitor on the Jenkins server."
+   "List what you would back up and monitor on the Jenkins server.",
+   "Build a pipeline with parallel checks, a matrix, an approval that times out and post conditions for every outcome; run each outcome once on purpose.",
+   "Move two repeated steps into a shared library with a src/ class, register it with Configuration as Code, release v1.0 and v2.0 (breaking), and unit test both steps with fake sh and echo."
   ]
  },
  "ansible": {

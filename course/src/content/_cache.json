@@ -12811,6 +12811,888 @@
   ],
   "key": "f10f985039421791"
  },
+ "jenkins-7": {
+  "blocks": [
+   [
+    {
+     "c": "$ cat > ~/lab/casc/10-credentials.yaml <<'EOF'\n> credentials:\n>   system:\n>     domainCredentials:\n>       - credentials:\n>           - usernamePassword:\n>               scope: GLOBAL\n>               id: ma-sql\n>               description: \"arcsvc login for SQL01\"\n>               username: arcsvc\n>               password: \"${MA_SQL_PASSWORD}\"\n>           - string:\n>               scope: GLOBAL\n>               id: ma-deploy-token\n>               description: \"token for the MailArchive deploy API\"\n>               secret: \"${MA_DEPLOY_TOKEN}\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ export MA_SQL_PASSWORD='Arc-Sql-2026!' MA_DEPLOY_TOKEN='ma-tok-7f3e9a'",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jenkins_start",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -sI $JENKINS/ | grep -i '^x-jenkins:'",
+     "o": "X-Jenkins: 2.580.3",
+     "x": 0
+    },
+    {
+     "c": "$ curl -sg \"$JENKINS/pluginManager/api/json?depth=1&tree=plugins[shortName,version]\" | python3 -c '\n> import sys, json\n> wanted = [\"workflow-aggregator\", \"pipeline-model-definition\", \"junit\", \"credentials-binding\", \"pipeline-input-step\", \"configuration-as-code\", \"git\"]\n> have = {p[\"shortName\"]: p[\"version\"] for p in json.load(sys.stdin)[\"plugins\"]}\n> for w in wanted: print(w.ljust(28), have.get(w, \"missing\"))\n> print(len(have), \"plugins in total, including dependencies\")'",
+     "o": "workflow-aggregator          608.v67378e9d3db_1\npipeline-model-definition    2.2293.v6e7193cec599\njunit                        1458.1460.vd53b_087eeb_2c\ncredentials-binding          728.v902a_273b_8947\npipeline-input-step          568.v0c9db_2652741\nconfiguration-as-code        2153.v419360f1db_66\ngit                          5.11.0\n72 plugins in total, including dependencies",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s \"$JENKINS/credentials/store/system/domain/_/api/json?depth=1\" | python3 -c '\n> import sys, json\n> for c in json.load(sys.stdin)[\"credentials\"]: print(\"credential:\", c[\"id\"], \"-\", c[\"description\"])'",
+     "o": "credential: ma-sql - arcsvc login for SQL01\ncredential: ma-deploy-token - token for the MailArchive deploy API",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ mkdir -p ~/lab/src/arcsvc && cd ~/lab/src/arcsvc && git init -q -b main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git config user.name \"MA Dev\"; git config user.email \"dev@acme.example\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ mkdir -p arcsvc tests",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > arcsvc.conf <<'EOF'\n> # Acme MailArchive service settings\n> server_name = MA01\n> sql_server = SQL01\n> max_index_threads = 4\n> log_level = info\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ touch arcsvc/__init__.py",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > arcsvc/config.py <<'EOF'\n> \"\"\"Read and check arcsvc.conf: 'key = value' lines, '#' starts a comment.\"\"\"\n> REQUIRED = [\"server_name\", \"sql_server\", \"max_index_threads\", \"log_level\"]\n> LEVELS = {\"debug\", \"info\", \"warn\", \"error\"}\n> \n> def parse(text):\n>     cfg = {}\n>     for line in text.splitlines():\n>         line = line.split(\"#\", 1)[0].strip()\n>         if line:\n>             key, _, value = line.partition(\"=\")\n>             cfg[key.strip()] = value.strip()\n>     return cfg\n> \n> def problems(cfg):\n>     found = [f\"missing {key}\" for key in REQUIRED if key not in cfg]\n>     if cfg.get(\"log_level\", \"info\") not in LEVELS:\n>         found.append(f\"bad log_level: {cfg['log_level']}\")\n>     threads = cfg.get(\"max_index_threads\", \"1\")\n>     if not threads.isdigit() or not 1 <= int(threads) <= 16:\n>         found.append(f\"max_index_threads must be 1 to 16, not {threads}\")\n>     return found\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > arcsvc/check.py <<'EOF'\n> import sys\n> from arcsvc.config import parse, problems\n> cfg = parse(open(sys.argv[1]).read())\n> errors = problems(cfg)\n> for e in errors: print(f\"{sys.argv[1]}: {e}\")\n> print(f\"{sys.argv[1]}: {'ok' if not errors else 'NOT ok'} (server {cfg.get('server_name', '?')})\")\n> sys.exit(1 if errors else 0)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > tests/test_config.py <<'EOF'\n> from arcsvc.config import parse, problems\n> \n> GOOD = \"server_name = MA01\\nsql_server = SQL01\\nmax_index_threads = 4\\nlog_level = info\\n\"\n> \n> def test_comments_are_ignored():\n>     assert parse(\"# hello\\nlog_level = info  # inline\\n\") == {\"log_level\": \"info\"}\n> \n> def test_complete_config_has_no_problems():\n>     assert problems(parse(GOOD)) == []\n> \n> def test_missing_key_is_reported():\n>     assert problems(parse(\"server_name = MA01\\n\")) == [\"missing sql_server\", \"missing max_index_threads\", \"missing log_level\"]\n> \n> def test_thread_limit():\n>     assert problems(parse(GOOD.replace(\"= 4\", \"= 64\"))) == [\"max_index_threads must be 1 to 16, not 64\"]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > deploy.sh <<'EOF'\n> #!/bin/bash\n> # Pretend deployment: unpack the package into ~/lab/servers/SERVER and set the server name.\n> set -eu\n> server=$1; pkg=$(ls dist/arcsvc-*.tar.gz)\n> mkdir -p ~/lab/servers/$server && tar xzf \"$pkg\" -C ~/lab/servers/$server\n> sed -i \"s/^server_name = .*/server_name = $server/\" ~/lab/servers/$server/arcsvc.conf\n> echo \"$server: installed $(basename \"$pkg\") (SQL login: ${SQL_USR:-none})\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ chmod +x deploy.sh",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git add -A && git commit -q -m \"arcsvc config checker, tests and deploy script\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git clone -q --bare . ~/lab/git/arcsvc.git && git remote add origin ~/lab/git/arcsvc.git",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git_serve",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git ls-remote git://127.0.0.1:9418/arcsvc.git",
+     "o": "0201dc587bc105540da761e261fb9e52e190eb2e\tHEAD\n0201dc587bc105540da761e261fb9e52e190eb2e\trefs/heads/main",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ mkdir -p ~/lab/pipelines && cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > ci.groovy <<'EOF'\n> pipeline {\n>     agent any\n>     options {\n>         timeout(time: 10, unit: 'MINUTES')            // the whole build may take at most 10 minutes\n>         buildDiscarder(logRotator(numToKeepStr: '20'))\n>     }\n>     environment {\n>         VERSION = \"1.4.${BUILD_NUMBER}\"\n>     }\n>     stages {\n>         stage('Checkout') {\n>             steps { git url: 'git://127.0.0.1:9418/arcsvc.git', branch: 'main' }\n>         }\n>         stage('Checks') {\n>             parallel {\n>                 stage('Lint') {\n>                     steps { sh 'python3 -m py_compile arcsvc/*.py && echo \"lint: all modules compile\"' }\n>                 }\n>                 stage('Unit tests') {\n>                     steps { sh 'python3 -m pytest -q -p no:cacheprovider --junitxml=reports/unit.xml tests/' }\n>                     post { always { junit 'reports/unit.xml' } }\n>                 }\n>                 stage('Config check') {\n>                     steps { sh 'python3 -m arcsvc.check arcsvc.conf' }\n>                 }\n>             }\n>         }\n>         stage('Package') {\n>             steps {\n>                 sh 'rm -rf dist && mkdir dist && tar czf dist/arcsvc-$VERSION.tar.gz arcsvc arcsvc.conf && ls dist'\n>                 stash name: 'pkg', includes: 'dist/*.tar.gz'\n>             }\n>         }\n>         stage('Deliver') {\n>             steps {\n>                 dir('delivery') {\n>                     deleteDir()                      // start from an empty folder\n>                     unstash 'pkg'\n>                     sh 'find . -type f'\n>                 }\n>             }\n>         }\n>     }\n>     post {\n>         success { echo \"arcsvc ${VERSION}: all stages passed\" }\n>         failure { echo \"arcsvc ${VERSION} FAILED: tell the MailArchive team\" }\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-ci ci.groovy",
+     "o": "created job ma-ci: 200",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-ci",
+     "o": "ma-ci #1: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jstages ma-ci",
+     "o": "Checkout                     SUCCESS\nChecks                       (group)\nLint                         SUCCESS\nUnit tests                   SUCCESS\nConfig check                 SUCCESS\nPackage                      SUCCESS\nDeliver                      SUCCESS\nDeclarative: Post Actions    SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jtests ma-ci",
+     "o": "passed 4, failed 0, skipped 0\n  PASSED   tests.test_config.test_comments_are_ignored\n  PASSED   tests.test_config.test_complete_config_has_no_problems\n  PASSED   tests.test_config.test_missing_key_is_reported\n  PASSED   tests.test_config.test_thread_limit",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ jlog ma-ci | grep -E '^(\\+ |lint|\\.|4 passed|arcsvc\\.conf|Stashed|Recording|dist|\\./dist|arcsvc 1)'",
+     "o": "+ python3 -m py_compile arcsvc/__init__.py arcsvc/check.py arcsvc/config.py\n+ echo lint: all modules compile\nlint: all modules compile\n+ python3 -m pytest -q -p no:cacheprovider --junitxml=reports/unit.xml tests/\n+ python3 -m arcsvc.check arcsvc.conf\narcsvc.conf: ok (server MA01)\n....                                                                     [100%]\n4 passed in 0.01s\nRecording test results\n+ rm -rf dist\n+ mkdir dist\n+ tar czf dist/arcsvc-1.4.1.tar.gz arcsvc arcsvc.conf\n+ ls dist\nStashed 1 file(s)\n+ find . -type f\n./dist/arcsvc-1.4.1.tar.gz\narcsvc 1.4.1: all stages passed",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/src/arcsvc",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/<= 16/<= 32/; s/1 to 16/1 to 32/' arcsvc/config.py",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -qam \"Allow up to 32 index threads\" && git push -q origin main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-ci",
+     "o": "ma-ci #2: FAILURE",
+     "x": 0
+    },
+    {
+     "c": "$ jstages ma-ci",
+     "o": "Checkout                     SUCCESS\nChecks                       (group)\nLint                         SUCCESS\nUnit tests                   FAILED\nConfig check                 SUCCESS\nPackage                      SKIPPED (earlier failure)\nDeliver                      SKIPPED (earlier failure)\nDeclarative: Post Actions    SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jtests ma-ci",
+     "o": "passed 3, failed 1, skipped 0\n  PASSED   tests.test_config.test_comments_are_ignored\n  PASSED   tests.test_config.test_complete_config_has_no_problems\n  PASSED   tests.test_config.test_missing_key_is_reported\n  FAILED   tests.test_config.test_thread_limit",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-ci | grep -E '^(FAILED|E  |Finished|arcsvc 1)' | cut -c1-110",
+     "o": "E       AssertionError: assert ['max_index_t...o 32, not 64'] == ['max_index_t...o 16, not 64']\nE         \nE         At index 0 diff: 'max_index_threads must be 1 to 32, not 64' != 'max_index_threads must be 1 to 16, \nE         \nE         Full diff:\nE           [\nE         -     'max_index_threads must be 1 to 16, not 64',\nE         ?                                     ^^\nE         +     'max_index_threads must be 1 to 32, not 64',\nE         ?                                     ^^\nE           ]\nFAILED tests/test_config.py::test_thread_limit - AssertionError: assert ['max_index_t...o 32, not 64'] == ['ma\narcsvc 1.4.2 FAILED: tell the MailArchive team\nFinished: FAILURE",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/src/arcsvc",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/= 64\"/= 99\"/; s/not 64/not 99/; s/1 to 16/1 to 32/' tests/test_config.py",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -qam \"Update the thread limit test\" && git push -q origin main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-ci",
+     "o": "ma-ci #3: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jtests ma-ci | head -1",
+     "o": "passed 4, failed 0, skipped 0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 - <<'EOF'\n> ci = open(\"ci.groovy\").read()\n> ci = ci.replace(\"    agent any\\n\", \"\"\"    agent any\n>     parameters {\n>         choice(name: 'TARGET', choices: ['test', 'prod'], description: 'test = MA03, prod = MA01 and MA02')\n>     }\n> \"\"\", 1)\n> deploy = \"\"\"        stage('Deploy to test') {\n>             when { expression { params.TARGET == 'test' } }\n>             environment { SQL = credentials('ma-sql') }\n>             steps {\n>                 dir('delivery') { sh '../deploy.sh MA03' }\n>             }\n>         }\n>         stage('Approval') {\n>             when { environment name: 'TARGET', value: 'prod' }\n>             steps {\n>                 timeout(time: 20, unit: 'SECONDS') {\n>                     input id: 'Approve', message: \"Deploy arcsvc ${VERSION} to MA01 and MA02?\", ok: 'Deploy'\n>                 }\n>             }\n>         }\n>         stage('Deploy to production') {\n>             when { environment name: 'TARGET', value: 'prod' }\n>             environment { SQL = credentials('ma-sql') }\n>             steps {\n>                 dir('delivery') {\n>                     sh '../deploy.sh MA01 && ../deploy.sh MA02'\n>                 }\n>                 withCredentials([string(credentialsId: 'ma-deploy-token', variable: 'TOKEN')]) {\n>                     sh 'echo \"calling the deploy API with token $TOKEN and SQL password $SQL_PSW\"'\n>                 }\n>             }\n>         }\n>     }\n>     post {\n>         always  { echo \"deploy to ${params.TARGET} finished: ${currentBuild.currentResult}\" }\n>         aborted { echo 'Nobody approved in time: production was not touched' }\"\"\"\n> ci = ci.replace(\"    }\\n    post {\", deploy, 1)\n> open(\"ci.groovy\", \"w\").write(ci)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -n '/Deploy to test/,/aborted/p' ci.groovy | head -12",
+     "o": "        stage('Deploy to test') {\n            when { expression { params.TARGET == 'test' } }\n            environment { SQL = credentials('ma-sql') }\n            steps {\n                dir('delivery') { sh '../deploy.sh MA03' }\n            }\n        }\n        stage('Approval') {\n            when { environment name: 'TARGET', value: 'prod' }\n            steps {\n                timeout(time: 20, unit: 'SECONDS') {\n                    input id: 'Approve', message: \"Deploy arcsvc ${VERSION} to MA01 and MA02?\", ok: 'Deploy'",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-ci ci.groovy",
+     "o": "updated job ma-ci: 200",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-ci",
+     "o": "ma-ci #4: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-ci TARGET=test",
+     "o": "ma-ci #5: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jstages ma-ci",
+     "o": "Checkout                     SUCCESS\nChecks                       (group)\nLint                         SUCCESS\nUnit tests                   SUCCESS\nConfig check                 SUCCESS\nPackage                      SUCCESS\nDeliver                      SUCCESS\nDeploy to test               SUCCESS\nApproval                     SKIPPED (when was false)\nDeploy to production         SKIPPED (when was false)\nDeclarative: Post Actions    SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-ci | grep -E '^(MA03|deploy to)'",
+     "o": "MA03: installed arcsvc-1.4.5.tar.gz (SQL login: arcsvc)\ndeploy to test finished: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ cat ~/lab/servers/MA03/arcsvc.conf | grep server_name",
+     "o": "server_name = MA03",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ n=$(jstart ma-ci TARGET=prod)",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ until curl -s \"$JENKINS/job/ma-ci/$n/wfapi/pendingInputActions\" | grep -q Approve; do sleep 1; done",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s \"$JENKINS/job/ma-ci/$n/wfapi/pendingInputActions\" | python3 -c 'import sys,json; [print(\"waiting for:\", a[\"message\"]) for a in json.load(sys.stdin)]'",
+     "o": "waiting for: Deploy arcsvc 1.4.6 to MA01 and MA02?",
+     "x": 0
+    },
+    {
+     "c": "$ jinput ma-ci $n Approve proceed",
+     "o": "200",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"ma-ci #$n: $(jwait ma-ci $n)\"",
+     "o": "ma-ci #6: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-ci $n | grep -E '^(Deploy arcsvc|Deploy or|MA0|calling|deploy to)'",
+     "o": "Deploy arcsvc 1.4.6 to MA01 and MA02?\nDeploy or Abort\nMA01: installed arcsvc-1.4.6.tar.gz (SQL login: arcsvc)\nMA02: installed arcsvc-1.4.6.tar.gz (SQL login: arcsvc)\ncalling the deploy API with token **** and SQL password ****\ndeploy to prod finished: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ grep -H server_name ~/lab/servers/MA0*/arcsvc.conf",
+     "o": "/home/student/lab/servers/MA01/arcsvc.conf:server_name = MA01\n/home/student/lab/servers/MA02/arcsvc.conf:server_name = MA02\n/home/student/lab/servers/MA03/arcsvc.conf:server_name = MA03",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ jbuild ma-ci TARGET=prod",
+     "o": "ma-ci #7: ABORTED",
+     "x": 0
+    },
+    {
+     "c": "$ jstages ma-ci | grep -E 'Approval|production|Post'",
+     "o": "Approval                     ABORTED\nDeploy to production         SKIPPED (earlier failure)\nDeclarative: Post Actions    SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-ci | grep -E '^(Deploy arcsvc|Timeout has|Nobody|deploy to|Finished)'",
+     "o": "Deploy arcsvc 1.4.7 to MA01 and MA02?\ndeploy to prod finished: ABORTED\nNobody approved in time: production was not touched\nTimeout has been exceeded\nFinished: ABORTED",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > matrix.groovy <<'EOF'\n> pipeline {\n>     agent any\n>     stages {\n>         stage('Smoke tests') {\n>             matrix {\n>                 axes {\n>                     axis { name 'SERVER';   values 'MA01', 'MA02', 'MA03' }\n>                     axis { name 'PLATFORM'; values 'linux', 'windows' }\n>                 }\n>                 excludes {\n>                     exclude {\n>                         axis { name 'SERVER';   values 'MA03' }\n>                         axis { name 'PLATFORM'; values 'windows' }\n>                     }\n>                 }\n>                 stages {\n>                     stage('Smoke') {\n>                         steps { sh 'echo \"smoke test: arcsvc on $SERVER ($PLATFORM) answers\"' }\n>                     }\n>                 }\n>             }\n>         }\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-matrix matrix.groovy",
+     "o": "created job ma-matrix: 200",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-matrix",
+     "o": "ma-matrix #1: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jstages ma-matrix | grep -E '^(Matrix|Smoke )'",
+     "o": "Smoke tests                  (group)\nMatrix - SERVER = 'MA01', PLATFORM = 'linux' (group)\nMatrix - SERVER = 'MA02', PLATFORM = 'linux' (group)\nMatrix - SERVER = 'MA03', PLATFORM = 'linux' (group)\nMatrix - SERVER = 'MA01', PLATFORM = 'windows' (group)\nMatrix - SERVER = 'MA02', PLATFORM = 'windows' (group)\nSmoke                        SUCCESS\nSmoke                        SUCCESS\nSmoke                        SUCCESS\nSmoke                        SUCCESS\nSmoke                        SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-matrix | grep '^smoke' | sort",
+     "o": "smoke test: arcsvc on MA01 (linux) answers\nsmoke test: arcsvc on MA01 (windows) answers\nsmoke test: arcsvc on MA02 (linux) answers\nsmoke test: arcsvc on MA02 (windows) answers\nsmoke test: arcsvc on MA03 (linux) answers",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > nightly.groovy <<'EOF'\n> pipeline {\n>     agent any\n>     stages {\n>         stage('Fetch index from SQL01') {\n>             steps {\n>                 sh 'rm -f attempts'\n>                 retry(3) {\n>                     sh '''\n>                         n=$(( $(cat attempts 2>/dev/null || echo 0) + 1 )); echo $n > attempts\n>                         echo \"attempt $n: connecting to SQL01\"\n>                         if [ $n -lt 3 ]; then echo \"SQL connection timeout (SQL01)\"; exit 1; fi\n>                         echo \"index fetched: 3400 items\"\n>                     '''\n>                 }\n>             }\n>         }\n>         stage('Nightly export') {\n>             options { timeout(time: 5, unit: 'SECONDS') }\n>             steps { sh 'echo \"exporting the archive index...\"; sleep 60; echo \"export done\"' }\n>         }\n>     }\n>     post {\n>         aborted { echo 'Nightly export was stopped by its time limit' }\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-nightly nightly.groovy",
+     "o": "created job ma-nightly: 200",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-nightly",
+     "o": "ma-nightly #1: ABORTED",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-nightly | grep -E '^(attempt|SQL|ERROR|Retrying|index|exporting|export done|Timeout|Sending|Nightly|Finished)'",
+     "o": "attempt 1: connecting to SQL01\nSQL connection timeout (SQL01)\nERROR: script returned exit code 1\nRetrying\nattempt 2: connecting to SQL01\nSQL connection timeout (SQL01)\nERROR: script returned exit code 1\nRetrying\nattempt 3: connecting to SQL01\nindex fetched: 3400 items\nTimeout set to expire in 5 sec\nexporting the archive index...\nSending interrupt signal to process\nNightly export was stopped by its time limit\nTimeout has been exceeded\nFinished: ABORTED",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > failfast.groovy <<'EOF'\n> pipeline {\n>     agent any\n>     stages {\n>         stage('Checks') {\n>             failFast true\n>             parallel {\n>                 stage('Security scan') { steps { sh 'sleep 1; echo \"found a hard-coded password\"; exit 1' } }\n>                 stage('Slow tests')    { steps { sh 'sleep 30; echo \"slow tests done\"' } }\n>             }\n>         }\n>         stage('Secrets') {\n>             steps {\n>                 withCredentials([string(credentialsId: 'ma-deploy-token', variable: 'TOKEN')]) {\n>                     sh 'echo \"good: the shell expands $TOKEN\"'\n>                     sh \"echo \\\"bad: Groovy expands ${TOKEN}\\\"\"\n>                 }\n>             }\n>         }\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-failfast failfast.groovy",
+     "o": "created job ma-failfast: 200",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-failfast",
+     "o": "ma-failfast #1: FAILURE",
+     "x": 0
+    },
+    {
+     "c": "$ jstages ma-failfast",
+     "o": "Checks                       (group)\nSecurity scan                FAILED\nSlow tests                   ABORTED\nSecrets                      SKIPPED (earlier failure)",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-failfast | grep -E '^(found|slow tests|Sending|Failed in branch)'",
+     "o": "found a hard-coded password\nFailed in branch Security scan\nSending interrupt signal to process\nFailed in branch Slow tests",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/exit 1/exit 0/' failfast.groovy && jjob ma-failfast failfast.groovy > /dev/null",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-failfast",
+     "o": "ma-failfast #2: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-failfast | grep -E '^(good|bad|Warning|Affected)'",
+     "o": "good: the shell expands ****\nWarning: A secret was passed to \"sh\" using Groovy String interpolation, which is insecure.\nbad: Groovy expands ****",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "56e707faf7ad787a"
+ },
+ "jenkins-8": {
+  "blocks": [
+   [
+    {
+     "c": "$ jenkins_start",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git_serve",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ curl -sI $JENKINS/ | grep -i '^x-jenkins:'",
+     "o": "X-Jenkins: 2.580.3",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ mkdir -p ~/lab/src/ma-pipeline-lib && cd ~/lab/src/ma-pipeline-lib && git init -q -b main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git config user.name \"MA Platform Team\"; git config user.email \"platform@acme.example\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ mkdir -p src/com/acme/ma vars resources/com/acme/ma",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > src/com/acme/ma/ArcConfig.groovy <<'EOF'\n> package com.acme.ma\n> \n> import com.cloudbees.groovy.cps.NonCPS\n> \n> /** Reads arcsvc.conf ('key = value', '#' comments) and checks it. Pure functions: easy to unit test. */\n> class ArcConfig implements Serializable {\n>     static final List<String> REQUIRED = ['server_name', 'sql_server', 'max_index_threads', 'log_level']\n>     static final List<String> LEVELS = ['debug', 'info', 'warn', 'error']\n> \n>     @NonCPS\n>     static Map<String, String> parse(String text) {\n>         Map<String, String> cfg = [:]\n>         for (String raw : text.readLines()) {\n>             String line = raw.split('#', 2)[0].trim()\n>             if (line) {\n>                 String[] kv = line.split('=', 2)\n>                 cfg[kv[0].trim()] = kv.length > 1 ? kv[1].trim() : ''\n>             }\n>         }\n>         return cfg\n>     }\n> \n>     @NonCPS\n>     static List<String> problems(Map<String, String> cfg) {\n>         List<String> found = REQUIRED.findAll { !cfg.containsKey(it) }.collect { \"missing ${it}\".toString() }\n>         if (cfg.log_level && !(cfg.log_level in LEVELS)) found << \"bad log_level: ${cfg.log_level}\".toString()\n>         String threads = cfg.max_index_threads ?: '1'\n>         if (!threads.isInteger() || !(threads.toInteger() in 1..32)) found << \"max_index_threads must be 1 to 32, not ${threads}\".toString()\n>         return found\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > vars/maValidateConfig.groovy <<'EOF'\n> import com.acme.ma.ArcConfig\n> \n> /** maValidateConfig 'arcsvc.conf': fail the build if the config has problems; returns the parsed config. */\n> def call(String path = 'arcsvc.conf') {\n>     Map cfg = ArcConfig.parse(readFile(path))\n>     List found = ArcConfig.problems(cfg)\n>     for (String p : found) { echo \"config problem: ${p}\" }\n>     if (found) { error \"${path} has ${found.size()} problem(s)\" }\n>     echo \"${path}: ok (server ${cfg.server_name})\"\n>     return cfg\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > vars/maDeploy.groovy <<'EOF'\n> /** maDeploy servers: ['MA01'], version: '1.5.0': render arcsvc.conf for each server and install it. */\n> def call(Map args = [:]) {\n>     if (!args.servers) { error 'maDeploy: servers is required' }\n>     String version = args.version ?: env.BUILD_NUMBER\n>     String template = libraryResource 'com/acme/ma/arcsvc.conf.template'\n>     for (String server : args.servers) {\n>         writeFile file: \"out/${server}/arcsvc.conf\", text: template.replace('@SERVER@', server).replace('@VERSION@', version)\n>         sh \"mkdir -p \\$HOME/lab/servers/${server} && cp out/${server}/arcsvc.conf \\$HOME/lab/servers/${server}/\"\n>         echo \"maDeploy: ${server} now runs arcsvc ${version}\"\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > vars/maNotify.groovy <<'EOF'\n> /** maNotify currentBuild.currentResult: one standard message for the MailArchive team. */\n> def call(String result) {\n>     echo \"[MailArchive CI] ${env.JOB_NAME} #${env.BUILD_NUMBER}: ${result}\"\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > resources/com/acme/ma/arcsvc.conf.template <<'EOF'\n> # generated by maDeploy - do not edit on the server\n> server_name = @SERVER@\n> arcsvc_version = @VERSION@\n> sql_server = SQL01\n> max_index_threads = 4\n> log_level = info\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git add -A && git commit -q -m \"ma-lib: ArcConfig, maValidateConfig, maDeploy, maNotify\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git tag v1.0",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git clone -q --bare . ~/lab/git/ma-pipeline-lib.git && git remote add origin ~/lab/git/ma-pipeline-lib.git",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ find . -path ./.git -prune -o -type f -print | sort",
+     "o": "./resources/com/acme/ma/arcsvc.conf.template\n./src/com/acme/ma/ArcConfig.groovy\n./vars/maDeploy.groovy\n./vars/maNotify.groovy\n./vars/maValidateConfig.groovy",
+     "x": 0
+    },
+    {
+     "c": "$ git tag",
+     "o": "v1.0",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cat > ~/lab/casc/20-libraries.yaml <<'EOF'\n> unclassified:\n>   globalLibraries:\n>     libraries:\n>       - name: \"ma-lib\"\n>         defaultVersion: \"v1.0\"\n>         allowVersionOverride: true\n>         implicit: false\n>         retriever:\n>           modernSCM:\n>             scm:\n>               git:\n>                 remote: \"git://127.0.0.1:9418/ma-pipeline-lib.git\"\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jpost $JENKINS/configuration-as-code/reload",
+     "o": "302",
+     "x": 0
+    },
+    {
+     "c": "$ jcurl -X POST $JENKINS/configuration-as-code/export | sed -n '/globalLibraries:/,/remote:/p'",
+     "o": "  globalLibraries:\n    libraries:\n    - defaultVersion: \"v1.0\"\n      name: \"ma-lib\"\n      retriever:\n        modernSCM:\n          scm:\n            gitSource:\n              remote: \"git://127.0.0.1:9418/ma-pipeline-lib.git\"",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ mkdir -p ~/lab/src/arcsvc && cd ~/lab/src/arcsvc && git init -q -b main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git config user.name \"MA Dev\"; git config user.email \"dev@acme.example\"",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ printf '# Acme MailArchive service settings\\nserver_name = MA01\\nsql_server = SQL01\\nmax_index_threads = 4\\nlog_level = info\\n' > arcsvc.conf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git add -A && git commit -q -m \"arcsvc config\" && git clone -q --bare . ~/lab/git/arcsvc.git && git remote add origin ~/lab/git/arcsvc.git",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ mkdir -p ~/lab/pipelines && cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > app.groovy <<'EOF'\n> @Library('ma-lib') _\n> \n> pipeline {\n>     agent any\n>     stages {\n>         stage('Checkout') { steps { git url: 'git://127.0.0.1:9418/arcsvc.git', branch: 'main' } }\n>         stage('Validate') { steps { maValidateConfig 'arcsvc.conf' } }\n>         stage('Deploy')   { steps { maDeploy servers: ['MA01', 'MA02'], version: \"1.5.${BUILD_NUMBER}\" } }\n>     }\n>     post {\n>         always { maNotify currentBuild.currentResult }\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-app app.groovy",
+     "o": "created job ma-app: 200",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-app",
+     "o": "ma-app #1: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-app | grep -E '^(Loading library|Attempting|Checking out Revision|arcsvc.conf|maDeploy|\\[MailArchive)' | sed -E 's/[0-9a-f]{40}/<commit>/'",
+     "o": "Loading library ma-lib@v1.0\nAttempting to resolve v1.0 from remote references...\nChecking out Revision <commit> (v1.0)\nChecking out Revision <commit> (refs/remotes/origin/main)\narcsvc.conf: ok (server MA01)\nmaDeploy: MA01 now runs arcsvc 1.5.1\nmaDeploy: MA02 now runs arcsvc 1.5.1\n[MailArchive CI] ma-app #1: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ cat ~/lab/servers/MA02/arcsvc.conf",
+     "o": "# generated by maDeploy - do not edit on the server\nserver_name = MA02\narcsvc_version = 1.5.1\nsql_server = SQL01\nmax_index_threads = 4\nlog_level = info",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/src/arcsvc",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/^log_level = info/log_level = verbose/; /^sql_server/d' arcsvc.conf",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -qam \"Change logging\" && git push -q origin main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-app",
+     "o": "ma-app #2: FAILURE",
+     "x": 0
+    },
+    {
+     "c": "$ jstages ma-app",
+     "o": "Checkout                     SUCCESS\nValidate                     FAILED\nDeploy                       SKIPPED (earlier failure)\nDeclarative: Post Actions    SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-app | grep -E '^(config problem|ERROR|\\[MailArchive)'",
+     "o": "config problem: missing sql_server\nconfig problem: bad log_level: verbose\n[MailArchive CI] ma-app #2: FAILURE\nERROR: arcsvc.conf has 2 problem(s)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/src/arcsvc && git revert --no-edit HEAD > /dev/null && git push -q origin main",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cd ~/lab/src/ma-pipeline-lib",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's|#${env.BUILD_NUMBER}: ${result}\"|#${env.BUILD_NUMBER}: ${result} (${env.BUILD_URL})\"|' vars/maNotify.groovy",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -qam \"maNotify: include the build URL\" && git tag v1.1",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 - <<'EOF'\n> p = \"vars/maDeploy.groovy\"; s = open(p).read()\n> s = s.replace(\"if (!args.servers) { error 'maDeploy: servers is required' }\",\n>               \"if (!args.servers) { error 'maDeploy: servers is required' }\\n    if (!(args.environment in ['test', 'prod'])) { error \\\"maDeploy: environment must be 'test' or 'prod', got: ${args.environment}\\\" }\")\n> s = s.replace('now runs arcsvc ${version}\"', 'now runs arcsvc ${version} (${args.environment})\"')\n> s = s.replace(\"maDeploy servers: ['MA01'], version: '1.5.0'\", \"maDeploy servers: ['MA01'], version: '1.5.0', environment: 'prod'\")\n> open(p, \"w\").write(s)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git commit -qam \"maDeploy: environment is now required (breaking)\" && git tag v2.0",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git push -q origin main --tags",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ git log --oneline --decorate | sed -E 's/^[0-9a-f]+ //'",
+     "o": "(HEAD -> main, tag: v2.0, origin/main) maDeploy: environment is now required (breaking)\n(tag: v1.1) maNotify: include the build URL\n(tag: v1.0) ma-lib: ArcConfig, maValidateConfig, maDeploy, maNotify",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jbuild ma-app > /dev/null; jlog ma-app | grep -E '^(Loading library|\\[MailArchive)'",
+     "o": "Loading library ma-lib@v1.0\n[MailArchive CI] ma-app #3: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ sed \"s/@Library('ma-lib')/@Library('ma-lib@v2.0')/\" app.groovy > app-v2.groovy",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-app-v2 app-v2.groovy > /dev/null && jbuild ma-app-v2",
+     "o": "ma-app-v2 #1: FAILURE",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-app-v2 | grep -E '^(Loading library|ERROR|\\[MailArchive)'",
+     "o": "Loading library ma-lib@v2.0\n[MailArchive CI] ma-app-v2 #1: FAILURE (http://127.0.0.1:8086/job/ma-app-v2/1/)\nERROR: maDeploy: environment must be 'test' or 'prod', got: null",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i \"s/version: \\\"1.5.\\${BUILD_NUMBER}\\\"/&, environment: 'prod'/\" app-v2.groovy",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ grep maDeploy app-v2.groovy",
+     "o": "        stage('Deploy')   { steps { maDeploy servers: ['MA01', 'MA02'], version: \"1.5.${BUILD_NUMBER}\", environment: 'prod' } }",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-app-v2 app-v2.groovy > /dev/null && jbuild ma-app-v2",
+     "o": "ma-app-v2 #2: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-app-v2 | grep -E '^(Loading library|maDeploy|\\[MailArchive)'",
+     "o": "Loading library ma-lib@v2.0\nmaDeploy: MA01 now runs arcsvc 1.5.2 (prod)\nmaDeploy: MA02 now runs arcsvc 1.5.2 (prod)\n[MailArchive CI] ma-app-v2 #2: SUCCESS (http://127.0.0.1:8086/job/ma-app-v2/2/)",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jcurl -X POST -F \"jenkinsfile=<app.groovy\" $JENKINS/pipeline-model-converter/validate",
+     "o": "Jenkinsfile successfully validated.",
+     "x": 0
+    },
+    {
+     "c": "$ cat > broken.groovy <<'EOF'\n> pipeline {\n>     agent any\n>     stages {\n>         stage('Validate') {\n>             step { sh 'echo checking' }\n>         }\n>         stage('Deploy') {\n>             when { branch 'main' }\n>             steps { sh 'echo deploying' }\n>             post { allways { echo 'done' } }\n>         }\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jcurl -X POST -F \"jenkinsfile=<broken.groovy\" $JENKINS/pipeline-model-converter/validate",
+     "o": "Errors encountered validating Jenkinsfile:\nWorkflowScript: 4: Unknown stage section \"step\". Starting with version 0.5, steps in a stage must be in a \u2018steps\u2019 block. @ line 4, column 9.\n           stage('Validate') {\n           ^\n\nWorkflowScript: 4: Expected one of \"steps\", \"stages\", or \"parallel\" for stage \"Validate\" @ line 4, column 9.\n           stage('Validate') {\n           ^\n\nWorkflowScript: 10: Invalid condition \"allways\" - valid conditions are [always, changed, fixed, regression, aborted, success, unsuccessful, unstable, failure, notBuilt, cleanup] @ line 10, column 20.\n               post { allways { echo 'done' } }\n                      ^",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ last=$(curl -s \"$JENKINS/job/ma-app/api/json?tree=lastBuild%5Bnumber%5D\" | python3 -c 'import sys,json; print(json.load(sys.stdin)[\"lastBuild\"][\"number\"])')",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed \"s/servers: \\['MA01', 'MA02'\\]/servers: ['MA03']/\" app.groovy > replay.groovy",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ n=$(jnext ma-app)",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jcurl -o /dev/null -w \"replay: %{http_code}\\n\" -X POST --data-urlencode \"json=$(python3 -c 'import json; print(json.dumps({\"mainScript\": open(\"replay.groovy\").read()}))')\" \"$JENKINS/job/ma-app/$last/replay/run\"",
+     "o": "replay: 302",
+     "x": 0
+    },
+    {
+     "c": "$ echo \"ma-app #$n: $(jwait ma-app $n)\"",
+     "o": "ma-app #4: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ curl -s \"$JENKINS/job/ma-app/$n/api/json\" | python3 -c 'import sys,json; d=json.load(sys.stdin); print([c[\"shortDescription\"] for a in d[\"actions\"] for c in a.get(\"causes\", [])])'",
+     "o": "['Started by user anonymous', 'Replayed #3']",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-app $n | grep -E '^maDeploy'",
+     "o": "maDeploy: MA03 now runs arcsvc 1.5.4",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ mkdir -p ~/lab/tools && cd ~/lab/tools",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ unzip -o -q -j /opt/jenkins/jenkins.war 'WEB-INF/lib/groovy-all-*.jar'",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ unzip -o -q -j /opt/jenkins/plugins/workflow-cps.jpi 'WEB-INF/lib/groovy-cps-*.jar'",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ ls ~/lab/tools",
+     "o": "groovy-all-2.4.21.jar\ngroovy-cps-4403.4405.va_b_cdb_b_d0b_89f.jar",
+     "x": 0
+    },
+    {
+     "c": "# groovy FILE: run a Groovy script with the two jars and the library's src/ folder on the class path",
+     "o": ""
+    },
+    {
+     "c": "$ groovy() { java -cp \"$(ls ~/lab/tools/*.jar | tr '\\n' ':')src\" groovy.ui.GroovyMain \"$@\"; }",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cd ~/lab/src/ma-pipeline-lib && mkdir -p test",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > test/LibraryTest.groovy <<'EOF'\n> // Unit tests for ma-lib. Run from the library folder: groovy test/LibraryTest.groovy\n> import com.acme.ma.ArcConfig\n> \n> def tests = [:]\n> tests['parse ignores comments and spaces'] = {\n>     assert ArcConfig.parse('# c\\nlog_level =  info  # inline\\n') == [log_level: 'info']\n> }\n> tests['a complete config has no problems'] = {\n>     assert ArcConfig.problems(ArcConfig.parse('server_name = MA01\\nsql_server = SQL01\\nmax_index_threads = 4\\nlog_level = info')) == []\n> }\n> tests['missing keys and bad values are reported'] = {\n>     assert ArcConfig.problems([server_name: 'MA01', max_index_threads: '64', log_level: 'loud']) ==\n>         ['missing sql_server', 'bad log_level: loud', 'max_index_threads must be 1 to 32, not 64']\n> }\n> \n> // A fake pipeline: each step records its call instead of doing anything.\n> def runStep(String name, Map args) {\n>     def calls = []\n>     def binding = new Binding(env: [BUILD_NUMBER: '7'])\n>     binding.sh = { String cmd -> calls << 'sh ' + cmd }\n>     binding.echo = { String msg -> calls << 'echo ' + msg }\n>     binding.writeFile = { Map m -> calls << 'writeFile ' + m.file; binding.lastFile = m.text }\n>     binding.libraryResource = { String path -> new File(\"resources/${path}\").text }\n>     binding.error = { String msg -> throw new IllegalStateException(msg) }\n>     def step = new GroovyShell(this.class.classLoader, binding).parse(new File(\"vars/${name}.groovy\"))\n>     step.call(args)\n>     return [calls: calls, lastFile: binding.lastFile]\n> }\n> tests['maDeploy writes one config per server and copies it'] = {\n>     def r = runStep('maDeploy', [servers: ['MA01', 'MA02'], version: '2.0.1', environment: 'test'])\n>     assert r.calls.count { it.startsWith('sh ') } == 2\n>     assert r.calls.contains('echo maDeploy: MA02 now runs arcsvc 2.0.1 (test)')\n>     assert r.lastFile.contains('server_name = MA02') && r.lastFile.contains('arcsvc_version = 2.0.1')\n> }\n> tests['maDeploy rejects an unknown environment'] = {\n>     try { runStep('maDeploy', [servers: ['MA01'], environment: 'staging']); assert false, 'no error raised' }\n>     catch (IllegalStateException e) { assert e.message.contains(\"must be 'test' or 'prod'\") }\n> }\n> \n> int failed = 0\n> tests.each { name, body ->\n>     try { body(); println \"PASS  ${name}\" }\n>     catch (Throwable t) { failed++; println \"FAIL  ${name}\\n      ${t.message?.readLines()?.first()}\" }\n> }\n> println \"${tests.size() - failed} passed, ${failed} failed\"\n> System.exit(failed ? 1 : 0)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ groovy test/LibraryTest.groovy",
+     "o": "PASS  parse ignores comments and spaces\nPASS  a complete config has no problems\nPASS  missing keys and bad values are reported\nPASS  maDeploy writes one config per server and copies it\nPASS  maDeploy rejects an unknown environment\n5 passed, 0 failed",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/src/ma-pipeline-lib",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i 's/!(threads.toInteger() in 1..32)/threads.toInteger() < 1/' src/com/acme/ma/ArcConfig.groovy",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ groovy test/LibraryTest.groovy; echo \"exit code: $?\"",
+     "o": "PASS  parse ignores comments and spaces\nPASS  a complete config has no problems\nFAIL  missing keys and bad values are reported\n      assert ArcConfig.problems([server_name: 'MA01', max_index_threads: '64', log_level: 'loud']) == ['missing sql_server', 'bad log_level: loud', 'max_index_threads must be 1 to 32, not 64']\nPASS  maDeploy writes one config per server and copies it\nPASS  maDeploy rejects an unknown environment\n4 passed, 1 failed\nexit code: 1",
+     "x": 0
+    },
+    {
+     "c": "$ git checkout -q src/com/acme/ma/ArcConfig.groovy",
+     "o": "",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/src/ma-pipeline-lib",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > vars/maSmokeTest.groovy <<'EOF'\n> /** maSmokeTest servers: ['MA01']: each server's installed config must name that server. */\n> def call(Map args = [:]) {\n>     for (String server : args.servers) {\n>         int rc = sh(script: \"grep -qx 'server_name = ${server}' \\$HOME/lab/servers/${server}/arcsvc.conf\", returnStatus: true)\n>         if (rc != 0) { error \"maSmokeTest: ${server} does not run a config for ${server}\" }\n>         echo \"maSmokeTest: ${server} ok\"\n>     }\n> }\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > test/SmokeTest.groovy <<'EOF'\n> def run(int rc) {\n>     def calls = []\n>     def b = new Binding()\n>     b.sh = { Map m -> calls << m.script; rc }\n>     b.echo = { String s -> calls << s }\n>     b.error = { String s -> throw new IllegalStateException(s) }\n>     new GroovyShell(b).parse(new File('vars/maSmokeTest.groovy')).call(servers: ['MA01', 'MA03'])\n>     calls\n> }\n> assert run(0) == [\"grep -qx 'server_name = MA01' \\$HOME/lab/servers/MA01/arcsvc.conf\", 'maSmokeTest: MA01 ok',\n>                   \"grep -qx 'server_name = MA03' \\$HOME/lab/servers/MA03/arcsvc.conf\", 'maSmokeTest: MA03 ok']\n> try { run(1); assert false } catch (IllegalStateException e) { assert e.message == 'maSmokeTest: MA01 does not run a config for MA01' }\n> println 'PASS  maSmokeTest checks every server and fails on the first bad one'\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ groovy test/SmokeTest.groovy",
+     "o": "PASS  maSmokeTest checks every server and fails on the first bad one",
+     "x": 0
+    },
+    {
+     "c": "$ git add -A && git commit -qm \"maSmokeTest step\" && git tag v2.1 && git push -q origin main --tags",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cd ~/lab/pipelines",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ sed -i \"s/ma-lib@v2.0/ma-lib@v2.1/; s/stage('Deploy') .*/&\\n        stage('Smoke test') { steps { maSmokeTest servers: ['MA01', 'MA02'] } }/\" app-v2.groovy",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ jcurl -X POST -F \"jenkinsfile=<app-v2.groovy\" $JENKINS/pipeline-model-converter/validate",
+     "o": "Jenkinsfile successfully validated.",
+     "x": 0
+    },
+    {
+     "c": "$ jjob ma-app-v2 app-v2.groovy > /dev/null && jbuild ma-app-v2",
+     "o": "ma-app-v2 #3: SUCCESS",
+     "x": 0
+    },
+    {
+     "c": "$ jlog ma-app-v2 | grep -E '^(Loading library|maDeploy|maSmokeTest|\\[MailArchive)'",
+     "o": "Loading library ma-lib@v2.1\nmaDeploy: MA01 now runs arcsvc 1.5.3 (prod)\nmaDeploy: MA02 now runs arcsvc 1.5.3 (prod)\nmaSmokeTest: MA01 ok\nmaSmokeTest: MA02 ok\n[MailArchive CI] ma-app-v2 #3: SUCCESS (http://127.0.0.1:8086/job/ma-app-v2/3/)",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "f0f36090f503e222"
+ },
  "kubernetes-1": {
   "blocks": [
    [
