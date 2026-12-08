@@ -31,6 +31,22 @@ A widely shared ten-topic GenAI engineer roadmap was compared with this course. 
 
 Suggested order if you start from zero: 1, 2, 3, 4 (understand), then 8 (measure), then 5 and 6 (frameworks), then 9 and 7, then build the projects in 10. Do the **flashcards** for each lesson in the Study view as you go.
 
+## The seven-project build ladder
+
+A second roadmap that is widely shared puts the same skills in the order you would **build** them, one project per step. Here is where each step is taught and built in this course:
+
+| # | Step and project | Where to build it |
+| --- | --- | --- |
+| 1 | **LLM APIs**: a basic chatbot | [Deep dive 26](#aideep-26): messages and roles, history, streaming, token budgets, cost, and a Streamlit UI |
+| 2 | **Tool calling**: an assistant that searches the web and uses tools | [Deep dive 27](#aideep-27): search and fetch tools, the tool loop, checked citations, prompt-injection defences; tools from scratch in [Chapter 11](#ch11) |
+| 3 | **RAG**: answer questions from PDFs | [Deep dive 28](#aideep-28): per-page extraction, tables, OCR for scans, page citations; retrieval in [Deep dive 6](#aideep-6) and [16](#aideep-16), measuring it in [20](#aideep-20) |
+| 4 | **Memory**: an assistant that remembers conversations | history in [Deep dive 26](#aideep-26); state and memory in [Deep dive 7](#aideep-7); checkpointers in [18](#aideep-18); summarising in [22](#aideep-22); long-term memory in [Field guide 9](#aifield-9) |
+| 5 | **Agentic workflows**: an automated research assistant | the five workflow patterns in [Deep dive 8](#aideep-8); graphs and human approval in [18](#aideep-18); the research loop in [27](#aideep-27) |
+| 6 | **Evaluations**: measure agent reliability | [Chapter 9](#ch9), [Deep dive 9](#aideep-9) (capability versus reliability, pass^k), RAG evaluation in [20](#aideep-20) |
+| 7 | **Multi-agent systems**: a team of research agents | supervisor and workers in [Deep dive 18](#aideep-18); crews in [Field guide 9](#aifield-9); the multi-agent project in [Deep dive 21](#aideep-21) |
+
+Build them in this order: each project reuses the previous one (the chatbot loop becomes the tool loop, the tool loop gains retrieval and memory, and evaluation tells you whether the multi-agent version is actually better).
+
 ## How to study this roadmap
 
 1. For each topic, read the lesson, **run its code**, then explain it in your own words without notes.

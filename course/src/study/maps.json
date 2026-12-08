@@ -1907,6 +1907,27 @@
     "lessons": [
      25
     ]
+   },
+   {
+    "label": "Build a chatbot",
+    "text": "Roles and a system prompt, resent history, streaming and time to first token, token budgets, cost, a Streamlit UI.",
+    "lessons": [
+     26
+    ]
+   },
+   {
+    "label": "Web research tools",
+    "text": "search and fetch tools, the tool-call loop, verified citations, indirect prompt injection blocked in code.",
+    "lessons": [
+     27
+    ]
+   },
+   {
+    "label": "RAG over PDFs",
+    "text": "Per-page extraction, header removal, tables as rows, OCR for scans, page citations, a calibrated not-found threshold.",
+    "lessons": [
+     28
+    ]
    }
   ],
   "tips": [
@@ -1914,7 +1935,9 @@
    "Do the 'Practice' answers last, after writing yours.",
    "Keep a glossary of every symbol (d_model, d_k, temperature).",
    "When a formula is confusing, compute it with tiny numbers by hand.",
-   "Link each deep dive back to its overview chapter and write one sentence of what it added."
+   "Link each deep dive back to its overview chapter and write one sentence of what it added.",
+   "Build the seven-project ladder in order (chatbot, tools, RAG, memory, workflows, evaluation, multi-agent): each one reuses the last.",
+   "The model never reads PDFs or browses: your code extracts and fetches, so that is where quality and security are won."
   ],
   "docs": [
    {
@@ -1934,7 +1957,9 @@
    "Re-derive softmax with temperature and cross-entropy by hand.",
    "Implement attention from scratch without looking.",
    "Explain DPO in four sentences.",
-   "Build and run a small evaluation harness for any prompt."
+   "Build and run a small evaluation harness for any prompt.",
+   "Build a chatbot that stays inside a token budget and prove it remembers the first exchange after 40 turns.",
+   "Answer questions over five of your own PDFs with page citations and a recall@3 test set, including unanswerable questions."
   ]
  },
  "lectures": {

@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 25 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 28 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -42,6 +42,9 @@ The deep-dive companions: each lesson opens one hop of the AI map with runnable 
 14. **Beyond chunks**: Vectorless (tree-index) RAG that navigates a document like a reader. Lessons: [23](#aideep-23).
 15. **Long tasks**: Deep agents: a to-do plan, a file system and sub-agents with their own context. Lessons: [24](#aideep-24).
 16. **Gateways**: One door to every model: routing, fallbacks, caching, budgets, cost logs. Lessons: [25](#aideep-25).
+17. **Build a chatbot**: Roles and a system prompt, resent history, streaming and time to first token, token budgets, cost, a Streamlit UI. Lessons: [26](#aideep-26).
+18. **Web research tools**: search and fetch tools, the tool-call loop, verified citations, indirect prompt injection blocked in code. Lessons: [27](#aideep-27).
+19. **RAG over PDFs**: Per-page extraction, header removal, tables as rows, OCR for scans, page citations, a calibrated not-found threshold. Lessons: [28](#aideep-28).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/aideep), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 
@@ -58,6 +61,8 @@ Cards are generated from the track's quiz questions, recap sentences (with the k
 - Keep a glossary of every symbol (d_model, d_k, temperature).
 - When a formula is confusing, compute it with tiny numbers by hand.
 - Link each deep dive back to its overview chapter and write one sentence of what it added.
+- Build the seven-project ladder in order (chatbot, tools, RAG, memory, workflows, evaluation, multi-agent): each one reuses the last.
+- The model never reads PDFs or browses: your code extracts and fetches, so that is where quality and security are won.
 
 ## 5. Read only these pages
 
@@ -73,6 +78,8 @@ When documentation links to eight more resources, you usually need one to three 
 - Implement attention from scratch without looking.
 - Explain DPO in four sentences.
 - Build and run a small evaluation harness for any prompt.
+- Build a chatbot that stays inside a token budget and prove it remembers the first exchange after 40 turns.
+- Answer questions over five of your own PDFs with page citations and a recall@3 test set, including unanswerable questions.
 
 :::try Your turn
 1. Without opening the lessons, write the map for this track on one page. Then compare it with section 2 and mark the hops you forgot.

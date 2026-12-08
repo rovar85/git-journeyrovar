@@ -496,10 +496,13 @@ M["aideep"] = dict(
   H("Beyond chunks", "Vectorless (tree-index) RAG that navigates a document like a reader.", 23),
   H("Long tasks", "Deep agents: a to-do plan, a file system and sub-agents with their own context.", 24),
   H("Gateways", "One door to every model: routing, fallbacks, caching, budgets, cost logs.", 25),
+ H("Build a chatbot", "Roles and a system prompt, resent history, streaming and time to first token, token budgets, cost, a Streamlit UI.", 26),
+ H("Web research tools", "search and fetch tools, the tool-call loop, verified citations, indirect prompt injection blocked in code.", 27),
+ H("RAG over PDFs", "Per-page extraction, header removal, tables as rows, OCR for scans, page citations, a calibrated not-found threshold.", 28),
  ],
- tips=["Run each script, then change one number and predict the result before you rerun.", "Do the 'Practice' answers last, after writing yours.", "Keep a glossary of every symbol (d_model, d_k, temperature).", "When a formula is confusing, compute it with tiny numbers by hand.", "Link each deep dive back to its overview chapter and write one sentence of what it added."],
+ tips=["Run each script, then change one number and predict the result before you rerun.", "Do the 'Practice' answers last, after writing yours.", "Keep a glossary of every symbol (d_model, d_k, temperature).", "When a formula is confusing, compute it with tiny numbers by hand.", "Link each deep dive back to its overview chapter and write one sentence of what it added.", "Build the seven-project ladder in order (chatbot, tools, RAG, memory, workflows, evaluation, multi-agent): each one reuses the last.", "The model never reads PDFs or browses: your code extracts and fetches, so that is where quality and security are won."],
  docs=[D("Attention Is All You Need", "https://arxiv.org/abs/1706.03762"), D("LoRA", "https://arxiv.org/abs/2106.09685"), D("Chinchilla scaling laws", "https://arxiv.org/abs/2203.15556")],
- round2=["Re-derive softmax with temperature and cross-entropy by hand.", "Implement attention from scratch without looking.", "Explain DPO in four sentences.", "Build and run a small evaluation harness for any prompt."],
+ round2=["Re-derive softmax with temperature and cross-entropy by hand.", "Implement attention from scratch without looking.", "Explain DPO in four sentences.", "Build and run a small evaluation harness for any prompt.", "Build a chatbot that stays inside a token budget and prove it remembers the first exchange after 40 turns.", "Answer questions over five of your own PDFs with page citations and a recall@3 test set, including unanswerable questions."],
 )
 
 M["lectures"] = dict(
