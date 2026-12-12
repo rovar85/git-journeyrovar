@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 44 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 45 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -31,6 +31,7 @@ Whatever the topic, a strong answer has the same four beats. Use the topic lesso
 3. **Show the evidence**: Name the exact command or metric you would check first, and what a bad result looks like. Lessons: [12](#qbank-12), [13](#qbank-13), [37](#qbank-37).
 4. **Give the fix and the trade-off**: A fix without a trade-off sounds junior. Say what it costs and when you would not use it. Lessons: [19](#qbank-19), [20](#qbank-20), [25](#qbank-25), [28](#qbank-28).
 5. **Close with the sentence**: Finish with the two or three sentences from 'What to say to the interviewer', in your own words. Lessons: [34](#qbank-34), [40](#qbank-40), [42](#qbank-42).
+6. **Senior scenarios**: Git, Terraform, Ansible, Jenkins and monitoring at senior level: recovery, safe refactors, rollouts, alert design and SLOs. Lessons: [45](#qbank-45).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/qbank), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 

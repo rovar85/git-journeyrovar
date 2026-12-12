@@ -632,6 +632,7 @@ M["aibank"] = dict(
   H("Production", "Releases, observability, cost and capacity, safety: how a model service is operated.", *_a("production-mlops", "cost-capacity", "safety")),
   H("Rounds", "System design, coding and behavioural rounds: structure your answer, state assumptions and trade-offs.", *_a("system-design", "coding", "behavioral")),
   H("Incidents", "Read the evidence first, form a hypothesis, find the root cause, then say what you would change.", *_a("scenarios")),
+  H("Applied AI and GPU operations", "Chatbots in production, tool-using agents, PDF RAG, edge and video AI, accelerated data science and GPU clusters: work from numbers and evidence.", 55),
  ],
  tips=[
   "Cover the answer, say yours, then open it. Note the wrong answers: interviewers hear them often.",
@@ -871,6 +872,7 @@ M["qbank"] = dict(
   H("Show the evidence", "Name the exact command or metric you would check first, and what a bad result looks like.", *_q("03")[:2], *_q("08")[:1]),
   H("Give the fix and the trade-off", "A fix without a trade-off sounds junior. Say what it costs and when you would not use it.", *_q("04")[:2], *_q("05")[:1], *_q("06")[:1]),
   H("Close with the sentence", "Finish with the two or three sentences from 'What to say to the interviewer', in your own words.", *_q("07")[:1], *_q("09")[:1], *_q("10")[:1]),
+  H("Senior scenarios", "Git, Terraform, Ansible, Jenkins and monitoring at senior level: recovery, safe refactors, rollouts, alert design and SLOs.", 45),
  ],
  tips=[
   "Cover the answer, say yours out loud, then compare. Reading is not remembering.",

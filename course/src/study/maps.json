@@ -2532,6 +2532,13 @@
      53,
      54
     ]
+   },
+   {
+    "label": "Applied AI and GPU operations",
+    "text": "Chatbots in production, tool-using agents, PDF RAG, edge and video AI, accelerated data science and GPU clusters: work from numbers and evidence.",
+    "lessons": [
+     55
+    ]
    }
   ],
   "tips": [
@@ -3486,6 +3493,13 @@
      34,
      40,
      42
+    ]
+   },
+   {
+    "label": "Senior scenarios",
+    "text": "Git, Terraform, Ansible, Jenkins and monitoring at senior level: recovery, safe refactors, rollouts, alert design and SLOs.",
+    "lessons": [
+     45
     ]
    }
   ],

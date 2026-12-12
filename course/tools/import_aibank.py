@@ -120,7 +120,8 @@ def main():
     byc = {}
     for q in qs: byc.setdefault(q["card"], []).append(q)
     os.makedirs(OUT, exist_ok=True)
-    for f in glob.glob(os.path.join(OUT, "[0-9][0-9]-*.md")): os.remove(f)
+    for f in glob.glob(os.path.join(OUT, "[0-9][0-9]-*.md")):
+        if "handwritten: true" not in open(f, encoding="utf-8").read(600): os.remove(f)   # keep hand-written lessons
     plan = []                      # (title, short, card id, [md blocks])
     gtitle = dict(groups)
     skipped = []

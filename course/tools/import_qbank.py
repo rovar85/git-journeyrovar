@@ -90,7 +90,8 @@ def main():
     kept = [q for q in qs if f"{q['topic']}Q{q['n']}" not in SKIP]
     skipped = [q for q in qs if f"{q['topic']}Q{q['n']}" in SKIP]
     os.makedirs(OUT, exist_ok=True)
-    for f in glob.glob(os.path.join(OUT, "[0-9][0-9]-*.md")): os.remove(f)
+    for f in glob.glob(os.path.join(OUT, "[0-9][0-9]-*.md")):
+        if "handwritten: true" not in open(f, encoding="utf-8").read(600): os.remove(f)   # keep hand-written lessons
     lessons, num = [], 1
     index = {}
     plan = []                                        # (topic, level, part, questions)
