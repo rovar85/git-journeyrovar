@@ -752,6 +752,8 @@ M["dsa"] = dict(
   H("Connections", "BFS, shortest paths, topological sort, Dijkstra.", 8),
   H("Smaller problems", "Dynamic programming tables and backtracking.", 9),
   H("Practice round", "Sessions, top per group, validation, k-way merge, an LRU cache.", 10),
+  H("More connections", "Union-find, two-colouring, loops in directed graphs, minimum spanning trees, Bellman-Ford and multi-source BFS.", 11),
+  H("More trees", "Diameter, lowest common ancestor, distances, tree DP, path sums, rebuilding a tree, rerooting and binary lifting.", 12),
  ],
  tips=[
   "Say the brute force and its Big-O before optimising.",

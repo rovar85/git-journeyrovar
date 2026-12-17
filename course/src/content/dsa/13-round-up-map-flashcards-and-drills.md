@@ -15,7 +15,7 @@ roundup: true
 
 ## 1. The loop, for this track
 
-1. **Gather (fast pass).** Go through lessons 1 to 10 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
+1. **Gather (fast pass).** Go through lessons 1 to 12 quickly: read the goals and the recap, run the commands, skim the rest. Use the **notes box** at the top of each lesson to dump what you learn and what confuses you.
 2. **Refine.** Turn the notes into a map and cards (section 2 and section 3). Draw the map from memory first, then compare.
 3. **Drill.** Work the flashcards (section 3), then the **Your turn** tasks and quizzes in each lesson.
 4. **Round 2.** Run it again only on what is left (section 6): long scenarios, new tools, edge cases, odd details.
@@ -36,6 +36,8 @@ Every coding question follows the same route: understand it, work an example, st
 8. **Connections**: BFS, shortest paths, topological sort, Dijkstra. Lessons: [8](#dsa-8).
 9. **Smaller problems**: Dynamic programming tables and backtracking. Lessons: [9](#dsa-9).
 10. **Practice round**: Sessions, top per group, validation, k-way merge, an LRU cache. Lessons: [10](#dsa-10).
+11. **More connections**: Union-find, two-colouring, loops in directed graphs, minimum spanning trees, Bellman-Ford and multi-source BFS. Lessons: [11](#dsa-11).
+12. **More trees**: Diameter, lowest common ancestor, distances, tree DP, path sums, rebuilding a tree, rerooting and binary lifting. Lessons: [12](#dsa-12).
 
 **Do this now:** [open the sketch pad for this track](#study/maps/dsa), draw the path from memory, then reveal the map and fix what you missed. Paper or an iPad canvas works just as well. The map is a scaffold for recall: every topic in this track should hang from one of these hops.
 

@@ -20,7 +20,7 @@ You can write Python functions with loops, lists and dictionaries ([Python essen
 
 ## How the practice works
 
-Every lesson has the folder `~/lab/dsa` ready in the **Lab**, with `check.py` (the checker), `ds.py` (the node types used in lessons 7) and the test data. For each problem, write a file that defines a function called `solve`, then check it:
+Every lesson has the folder `~/lab/dsa` ready in the **Lab**, with `check.py` (the checker), `ds.py` (the node types used in lessons 7 and 12) and the test data. For each problem, write a file that defines a function called `solve`, then check it:
 
 ```term
 cat > my.py <<'EOF'

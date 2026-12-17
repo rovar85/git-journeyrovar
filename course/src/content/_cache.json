@@ -9771,7 +9771,7 @@
     },
     {
      "c": "$ python3 bigo.py",
-     "o": "      n   pairs O(n^2)   set O(n)\n    500         2.8 ms    0.05 ms\n   1000        10.9 ms    0.05 ms\n   2000        41.6 ms    0.21 ms\n   4000       168.3 ms    0.25 ms",
+     "o": "      n   pairs O(n^2)   set O(n)\n    500         4.2 ms    0.05 ms\n   1000        17.2 ms    0.06 ms\n   2000        69.4 ms    0.20 ms\n   4000       271.9 ms    0.32 ms",
      "x": 0
     }
    ],
@@ -9810,7 +9810,7 @@
     }
    ]
   ],
-  "key": "83b85744abebf28b"
+  "key": "52ceaa46124656e4"
  },
  "dsa-10": {
   "blocks": [
@@ -9900,7 +9900,289 @@
     }
    ]
   ],
-  "key": "022aefe401ac1767"
+  "key": "c5047fc83218b6b0"
+ },
+ "dsa-11": {
+  "blocks": [
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s11_1.py <<'EOF'\n> def solve(n, links):\n>     graph = [[] for _ in range(n)]\n>     for a, b in links:\n>         graph[a].append(b)\n>         graph[b].append(a)\n>     seen = set()\n>     groups = 0\n>     for start in range(n):\n>         if start in seen:\n>             continue\n>         groups += 1                    # a new group: visit everything it can reach\n>         seen.add(start)\n>         stack = [start]\n>         while stack:\n>             node = stack.pop()\n>             for nxt in graph[node]:\n>                 if nxt not in seen:\n>                     seen.add(nxt)\n>                     stack.append(nxt)\n>     return max(groups - 1, 0)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 11.1 s11_1.py",
+     "o": "ok   5 of 5 tests correct\nPASS 11.1",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s11_2.py <<'EOF'\n> def solve(n, links):\n>     parent = list(range(n))            # everyone starts as their own root\n>     size = [1] * n\n> \n>     def find(x):\n>         while parent[x] != x:\n>             parent[x] = parent[parent[x]]   # path compression: skip a level each time\n>             x = parent[x]\n>         return x\n> \n>     groups = n\n>     counts = []\n>     for a, b in links:\n>         ra, rb = find(a), find(b)\n>         if ra != rb:                   # two different groups: merge them\n>             if size[ra] < size[rb]:\n>                 ra, rb = rb, ra        # hang the smaller tree under the bigger one\n>             parent[rb] = ra\n>             size[ra] += size[rb]\n>             groups -= 1\n>         counts.append(groups)\n>     return counts\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 11.2 s11_2.py",
+     "o": "ok   4 of 4 tests correct\nPASS 11.2",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s11_3.py <<'EOF'\n> from collections import deque\n> \n> def solve(n, pairs):\n>     graph = [[] for _ in range(n)]\n>     for a, b in pairs:\n>         graph[a].append(b)\n>         graph[b].append(a)\n>     team = [-1] * n                    # -1 means \"not placed yet\"\n>     for start in range(n):\n>         if team[start] != -1:\n>             continue\n>         team[start] = 0\n>         queue = deque([start])\n>         while queue:\n>             person = queue.popleft()\n>             for rival in graph[person]:\n>                 if team[rival] == -1:\n>                     team[rival] = 1 - team[person]\n>                     queue.append(rival)\n>                 elif team[rival] == team[person]:\n>                     return False       # two rivals on the same team\n>     return True\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 11.3 s11_3.py",
+     "o": "ok   5 of 5 tests correct\nPASS 11.3",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s11_4.py <<'EOF'\n> def solve(n, edges):\n>     graph = [[] for _ in range(n)]\n>     for a, b in edges:\n>         graph[a].append(b)\n>     WHITE, GREY, BLACK = 0, 1, 2\n>     state = [WHITE] * n\n>     for start in range(n):\n>         if state[start] != WHITE:\n>             continue\n>         state[start] = GREY\n>         stack = [(start, iter(graph[start]))]   # an explicit stack avoids Python's recursion limit\n>         while stack:\n>             node, calls = stack[-1]\n>             nxt = next(calls, None)\n>             if nxt is None:            # all of node's calls explored\n>                 state[node] = BLACK\n>                 stack.pop()\n>             elif state[nxt] == GREY:   # back on the current path: a loop\n>                 return True\n>             elif state[nxt] == WHITE:\n>                 state[nxt] = GREY\n>                 stack.append((nxt, iter(graph[nxt])))\n>     return False\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 11.4 s11_4.py",
+     "o": "ok   5 of 5 tests correct\nPASS 11.4",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s11_5.py <<'EOF'\n> def solve(n, cables):\n>     parent = list(range(n))\n> \n>     def find(x):\n>         while parent[x] != x:\n>             parent[x] = parent[parent[x]]\n>             x = parent[x]\n>         return x\n> \n>     total = used = 0\n>     for a, b, cost in sorted(cables, key=lambda c: c[2]):\n>         ra, rb = find(a), find(b)\n>         if ra != rb:                   # this cable joins two groups: keep it\n>             parent[ra] = rb\n>             total += cost\n>             used += 1\n>     return total if used == n - 1 else -1\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 11.5 s11_5.py",
+     "o": "ok   4 of 4 tests correct\nPASS 11.5",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s11_6.py <<'EOF'\n> def solve(n, edges):\n>     INF = float(\"inf\")\n>     dist = [INF] * n\n>     dist[0] = 0\n>     for _ in range(n - 1):             # n - 1 rounds of relaxing every edge\n>         changed = False\n>         for a, b, cost in edges:\n>             if dist[a] != INF and dist[a] + cost < dist[b]:\n>                 dist[b] = dist[a] + cost\n>                 changed = True\n>         if not changed:\n>             break                      # nothing improved: finished early\n>     if dist[n - 1] == INF:\n>         return None\n>     endless = set()                    # places a negative loop can keep making cheaper\n>     for _ in range(n):\n>         for a, b, cost in edges:\n>             if dist[a] != INF and (dist[a] + cost < dist[b] or a in endless):\n>                 dist[b] = min(dist[b], dist[a] + cost)\n>                 endless.add(b)\n>     return \"unbounded\" if n - 1 in endless else dist[n - 1]\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 11.6 s11_6.py",
+     "o": "ok   5 of 5 tests correct\nPASS 11.6",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s11_7.py <<'EOF'\n> from collections import deque\n> \n> def solve(grid):\n>     rows, cols = len(grid), len(grid[0])\n>     queue = deque()\n>     unpatched = 0\n>     for r in range(rows):\n>         for c in range(cols):\n>             if grid[r][c] == \"P\":\n>                 queue.append((r, c, 0))    # every source starts at minute 0\n>             elif grid[r][c] == \"U\":\n>                 unpatched += 1\n>     seen = {(r, c) for r, c, _ in queue}\n>     minutes = 0\n>     while queue:\n>         y, x, t = queue.popleft()\n>         minutes = max(minutes, t)\n>         for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):\n>             if 0 <= ny < rows and 0 <= nx < cols and grid[ny][nx] == \"U\" and (ny, nx) not in seen:\n>                 seen.add((ny, nx))\n>                 unpatched -= 1\n>                 queue.append((ny, nx, t + 1))\n>     return minutes if unpatched == 0 else -1\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 11.7 s11_7.py",
+     "o": "ok   5 of 5 tests correct\nPASS 11.7",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "b20cb7ceda4bbff7"
+ },
+ "dsa-12": {
+  "blocks": [
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_1.py <<'EOF'\n> from collections import deque\n> \n> def solve(n, edges):\n>     if n <= 1:\n>         return 0\n>     graph = [[] for _ in range(n)]\n>     for a, b in edges:\n>         graph[a].append(b)\n>         graph[b].append(a)\n> \n>     def farthest(start):\n>         dist = {start: 0}\n>         queue = deque([start])\n>         last = start\n>         while queue:\n>             node = queue.popleft()\n>             last = node                # BFS visits nodes in order of distance\n>             for nxt in graph[node]:\n>                 if nxt not in dist:\n>                     dist[nxt] = dist[node] + 1\n>                     queue.append(nxt)\n>         return last, dist[last]\n> \n>     end, _ = farthest(0)\n>     _, length = farthest(end)\n>     return length\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.1 s12_1.py",
+     "o": "ok   4 of 4 tests correct\nPASS 12.1",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_2.py <<'EOF'\n> def solve(root, p, q):\n>     def find(node):\n>         if node is None or node.val in (p, q):\n>             return node                # found one of them (or nothing)\n>         left, right = find(node.left), find(node.right)\n>         if left and right:\n>             return node                # p on one side, q on the other\n>         return left or right\n>     answer = find(root)\n>     return answer.val if answer else None\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.2 s12_2.py",
+     "o": "ok   4 of 4 tests correct\nPASS 12.2",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_3.py <<'EOF'\n> def solve(root, p, q):\n>     def lca(node):\n>         if node is None or node.val in (p, q):\n>             return node\n>         left, right = lca(node.left), lca(node.right)\n>         return node if left and right else (left or right)\n> \n>     def depth(node, target, d):\n>         if node is None:\n>             return -1\n>         if node.val == target:\n>             return d\n>         found = depth(node.left, target, d + 1)\n>         return found if found != -1 else depth(node.right, target, d + 1)\n> \n>     top = lca(root)\n>     return depth(top, p, 0) + depth(top, q, 0)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.3 s12_3.py",
+     "o": "ok   4 of 4 tests correct\nPASS 12.3",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_4.py <<'EOF'\n> def solve(root, target, k):\n>     parent, start = {}, None\n>     stack = [root] if root else []\n>     while stack:                       # one pass: parents, and find the target\n>         node = stack.pop()\n>         if node.val == target:\n>             start = node\n>         for child in (node.left, node.right):\n>             if child:\n>                 parent[child] = node\n>                 stack.append(child)\n>     if start is None:\n>         return []\n>     seen = {start}\n>     frontier = [start]\n>     for _ in range(k):                 # BFS, one ring at a time\n>         ring = []\n>         for node in frontier:\n>             for nxt in (node.left, node.right, parent.get(node)):\n>                 if nxt and nxt not in seen:\n>                     seen.add(nxt)\n>                     ring.append(nxt)\n>         frontier = ring\n>     return sorted(node.val for node in frontier)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.4 s12_4.py",
+     "o": "ok   5 of 5 tests correct\nPASS 12.4",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_5.py <<'EOF'\n> def solve(root):\n>     def best(node):\n>         if node is None:\n>             return 0, 0                # (taken, not taken)\n>         left_taken, left_free = best(node.left)\n>         right_taken, right_free = best(node.right)\n>         taken = node.val + left_free + right_free\n>         free = max(left_taken, left_free) + max(right_taken, right_free)\n>         return taken, free\n>     return max(best(root))\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.5 s12_5.py",
+     "o": "ok   4 of 4 tests correct\nPASS 12.5",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_6.py <<'EOF'\n> from collections import defaultdict\n> \n> def solve(root, target):\n>     seen = defaultdict(int)\n>     seen[0] = 1                        # the empty path before the root\n> \n>     def walk(node, running):\n>         if node is None:\n>             return 0\n>         running += node.val\n>         found = seen[running - target] # paths that end here and add up to target\n>         seen[running] += 1\n>         found += walk(node.left, running) + walk(node.right, running)\n>         seen[running] -= 1             # leaving this node: it is no longer on the path\n>         return found\n> \n>     return walk(root, 0)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.6 s12_6.py",
+     "o": "ok   5 of 5 tests correct\nPASS 12.6",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_7.py <<'EOF'\n> from ds import Tree\n> \n> def solve(preorder, inorder):\n>     where = {v: i for i, v in enumerate(inorder)}\n>     next_root = [0]                    # position in preorder of the next root to place\n> \n>     def build(lo, hi):                 # build the subtree whose values are inorder[lo..hi]\n>         if lo > hi:\n>             return None\n>         value = preorder[next_root[0]]\n>         next_root[0] += 1\n>         node = Tree(value)\n>         node.left = build(lo, where[value] - 1)\n>         node.right = build(where[value] + 1, hi)\n>         return node\n> \n>     return build(0, len(inorder) - 1)\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.7 s12_7.py",
+     "o": "ok   5 of 5 tests correct\nPASS 12.7",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_8.py <<'EOF'\n> def solve(n, edges):\n>     graph = [[] for _ in range(n)]\n>     for a, b in edges:\n>         graph[a].append(b)\n>         graph[b].append(a)\n>     order, parent = [], [-1] * n       # an order where every parent comes before its children\n>     seen = [False] * n\n>     stack = [0] if n else []\n>     if n:\n>         seen[0] = True\n>     while stack:\n>         node = stack.pop()\n>         order.append(node)\n>         for nxt in graph[node]:\n>             if not seen[nxt]:\n>                 seen[nxt] = True\n>                 parent[nxt] = node\n>                 stack.append(nxt)\n>     size = [1] * n                     # nodes in each subtree\n>     down = [0] * n                     # sum of distances from a node to its own subtree\n>     for node in reversed(order):       # children first\n>         p = parent[node]\n>         if p >= 0:\n>             size[p] += size[node]\n>             down[p] += down[node] + size[node]\n>     answer = [0] * n\n>     for node in order:                 # parents first: move the root one step at a time\n>         p = parent[node]\n>         answer[node] = down[node] if p < 0 else answer[p] - size[node] + (n - size[node])\n>     return answer\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.8 s12_8.py",
+     "o": "ok   4 of 4 tests correct\nPASS 12.8",
+     "x": 0
+    }
+   ],
+   [
+    {
+     "c": "$ cd ~/lab/dsa",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ cat > s12_9.py <<'EOF'\n> def solve(boss, queries):\n>     n = len(boss)\n>     levels = max(1, n.bit_length())    # 2**levels > n, so longer jumps always leave the tree\n>     up = [boss[:]]                     # up[j][v] = the 2**j-th manager of v\n>     for j in range(1, levels):\n>         prev = up[-1]\n>         up.append([-1 if prev[v] == -1 else prev[prev[v]] for v in range(n)])\n>     answers = []\n>     for x, k in queries:\n>         j = 0\n>         while k and x != -1:\n>             if k & 1:                  # this power of two is part of k\n>                 x = up[j][x] if j < levels else -1\n>             k >>= 1\n>             j += 1\n>         answers.append(x)\n>     return answers\n> EOF",
+     "o": "",
+     "x": 0
+    },
+    {
+     "c": "$ python3 check.py 12.9 s12_9.py",
+     "o": "ok   3 of 3 tests correct\nPASS 12.9",
+     "x": 0
+    }
+   ]
+  ],
+  "key": "5f1250485582532e"
  },
  "dsa-2": {
   "blocks": [
@@ -9917,7 +10199,7 @@
     },
     {
      "c": "$ python3 check.py 2.1 s2_1.py",
-     "o": "ok   5 of 5 tests correct\nok   large input of 60,000 items in 0.03 s\nPASS 2.1",
+     "o": "ok   5 of 5 tests correct\nok   large input of 60,000 items in 0.02 s\nPASS 2.1",
      "x": 0
     }
    ],
@@ -9951,7 +10233,7 @@
     },
     {
      "c": "$ python3 check.py 2.3 s2_3.py",
-     "o": "ok   5 of 5 tests correct\nok   large input of 200,000 items in 0.06 s\nPASS 2.3",
+     "o": "ok   5 of 5 tests correct\nok   large input of 200,000 items in 0.04 s\nPASS 2.3",
      "x": 0
     }
    ],
@@ -10007,7 +10289,7 @@
     }
    ]
   ],
-  "key": "4ad9ef26246371e7"
+  "key": "a739c53d12dee521"
  },
  "dsa-3": {
   "blocks": [
@@ -10092,7 +10374,7 @@
     },
     {
      "c": "$ python3 check.py 3.5 s3_5.py",
-     "o": "ok   5 of 5 tests correct\nok   large input of 200,000 items in 0.08 s\nPASS 3.5",
+     "o": "ok   5 of 5 tests correct\nok   large input of 200,000 items in 0.09 s\nPASS 3.5",
      "x": 0
     }
    ],
@@ -10109,12 +10391,12 @@
     },
     {
      "c": "$ python3 check.py 3.6 s3_6.py",
-     "o": "ok   5 of 5 tests correct\nok   large input of 100,000 items in 0.03 s\nPASS 3.6",
+     "o": "ok   5 of 5 tests correct\nok   large input of 100,000 items in 0.02 s\nPASS 3.6",
      "x": 0
     }
    ]
   ],
-  "key": "fac58ce00df12c1b"
+  "key": "e5245897f3fd5448"
  },
  "dsa-4": {
   "blocks": [
@@ -10131,7 +10413,7 @@
     },
     {
      "c": "$ python3 check.py 4.1 s4_1.py",
-     "o": "ok   4 of 4 tests correct\nok   large input of 200,000 items in 0.06 s\nPASS 4.1",
+     "o": "ok   4 of 4 tests correct\nok   large input of 200,000 items in 0.04 s\nPASS 4.1",
      "x": 0
     }
    ],
@@ -10148,7 +10430,7 @@
     },
     {
      "c": "$ python3 check.py 4.2 s4_2.py",
-     "o": "ok   6 of 6 tests correct\nok   large input of 200,000 items in 0.03 s\nPASS 4.2",
+     "o": "ok   6 of 6 tests correct\nok   large input of 200,000 items in 0.02 s\nPASS 4.2",
      "x": 0
     }
    ],
@@ -10165,7 +10447,7 @@
     },
     {
      "c": "$ python3 check.py 4.3 s4_3.py",
-     "o": "ok   4 of 4 tests correct\nok   large input of 200,000 items in 0.07 s\nPASS 4.3",
+     "o": "ok   4 of 4 tests correct\nok   large input of 200,000 items in 0.05 s\nPASS 4.3",
      "x": 0
     }
    ],
@@ -10204,7 +10486,7 @@
     }
    ]
   ],
-  "key": "771fd37597ee4a8c"
+  "key": "9630a300193db4ce"
  },
  "dsa-5": {
   "blocks": [
@@ -10238,7 +10520,7 @@
     },
     {
      "c": "$ python3 check.py 5.2 s5_2.py",
-     "o": "ok   4 of 4 tests correct\nok   large input of 200,000 items in 0.05 s\nPASS 5.2",
+     "o": "ok   4 of 4 tests correct\nok   large input of 200,000 items in 0.04 s\nPASS 5.2",
      "x": 0
     }
    ],
@@ -10277,7 +10559,7 @@
     }
    ]
   ],
-  "key": "70fd9401cd663110"
+  "key": "8174e7730e09daef"
  },
  "dsa-6": {
   "blocks": [
@@ -10345,12 +10627,12 @@
     },
     {
      "c": "$ python3 check.py 6.4 s6_4.py",
-     "o": "ok   4 of 4 tests correct\nok   large input of 200,000 items in 0.07 s\nPASS 6.4",
+     "o": "ok   4 of 4 tests correct\nok   large input of 200,000 items in 0.06 s\nPASS 6.4",
      "x": 0
     }
    ]
   ],
-  "key": "c9e436b620e07986"
+  "key": "6165b5f66fef31d3"
  },
  "dsa-7": {
   "blocks": [
@@ -10440,7 +10722,7 @@
     }
    ]
   ],
-  "key": "e1f81c140c2ac825"
+  "key": "480a769708b6431b"
  },
  "dsa-8": {
   "blocks": [
@@ -10513,7 +10795,7 @@
     }
    ]
   ],
-  "key": "7f76c1d35641dc42"
+  "key": "90324dee0482d30c"
  },
  "dsa-9": {
   "blocks": [
@@ -10603,7 +10885,7 @@
     }
    ]
   ],
-  "key": "9c5a4cc62c49c21f"
+  "key": "7e285a3e7d6e9890"
  },
  "git-1": {
   "blocks": [

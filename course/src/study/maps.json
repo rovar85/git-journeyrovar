@@ -2955,6 +2955,20 @@
     "lessons": [
      10
     ]
+   },
+   {
+    "label": "More connections",
+    "text": "Union-find, two-colouring, loops in directed graphs, minimum spanning trees, Bellman-Ford and multi-source BFS.",
+    "lessons": [
+     11
+    ]
+   },
+   {
+    "label": "More trees",
+    "text": "Diameter, lowest common ancestor, distances, tree DP, path sums, rebuilding a tree, rerooting and binary lifting.",
+    "lessons": [
+     12
+    ]
    }
   ],
   "tips": [
